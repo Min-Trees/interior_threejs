@@ -26,7 +26,9 @@ import {
   Briefcase,
   Armchair,
   Download,
-  X
+  X,
+  Save,
+  FolderOpen
 } from 'lucide-react';
 import api from '../api/client';
 import RoomScene3D from '../components/RoomScene3D';
@@ -129,6 +131,68 @@ export default function RoomConceptPage() {
   const [renderLightboxOpen, setRenderLightboxOpen] = useState(false);
   const [addAllSuccess, setAddAllSuccess] = useState(false);
   const [activeZoneFilter, setActiveZoneFilter] = useState('ALL');
+  const [hasSavedDesign, setHasSavedDesign] = useState(() => Boolean(localStorage.getItem('phuquy_saved_room_design')));
+  const [designSavedMsg, setDesignSavedMsg] = useState('');
+
+  const handleSaveDesign = () => {
+    if (!layoutData) return;
+    const payload = {
+      currentRoomType,
+      roomDims,
+      lightingMode,
+      wallColor,
+      productIds: (layoutData.items || []).map((i) => i.productId),
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem('phuquy_saved_room_design', JSON.stringify(payload));
+    setHasSavedDesign(true);
+    setDesignSavedMsg('Đã lưu thiết kế phòng 3D!');
+    setTimeout(() => setDesignSavedMsg(''), 2500);
+  };
+
+  const handleLoadDesign = async () => {
+    const raw = localStorage.getItem('phuquy_saved_room_design');
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw);
+      setCurrentRoomType(saved.currentRoomType || 'LIVING_ROOM');
+      setRoomDims(saved.roomDims || { widthM: 6.0, lengthM: 5.2, heightM: 3.0 });
+      setLightingMode(saved.lightingMode || 'day');
+      setWallColor(saved.wallColor || '#25262a');
+
+      const res = await api.post('/ai/room-concept/layout', {
+        productIds: saved.productIds || [],
+        roomDimensions: saved.roomDims,
+        roomType: saved.currentRoomType || 'LIVING_ROOM',
+      });
+      const layout = res?.data?.items ? res.data : (res?.items ? res : res?.data);
+      if (layout) {
+        setLayoutData(layout);
+        setDesignSavedMsg('Đã khôi phục thiết kế đã lưu!');
+        setTimeout(() => setDesignSavedMsg(''), 2500);
+      }
+    } catch (err) {
+      alert('Không thể tải thiết kế đã lưu: ' + err.message);
+    }
+  };
+
+  const handleApplyCustomDims = async (e) => {
+    e.preventDefault();
+    const w = Math.max(3.0, Math.min(20.0, Number(roomDims.widthM) || 6.0));
+    const l = Math.max(3.0, Math.min(20.0, Number(roomDims.lengthM) || 5.2));
+    setRoomDims((prev) => ({ ...prev, widthM: w, lengthM: l }));
+    if (layoutData?.items?.length) {
+      const res = await api.post('/ai/room-concept/layout', {
+        productIds: layoutData.items.map((i) => i.productId),
+        roomDimensions: { widthM: w, lengthM: l, heightM: roomDims.heightM || 3.0 },
+        roomType: currentRoomType,
+      });
+      const layout = res?.data?.items ? res.data : (res?.items ? res : res?.data);
+      if (layout) setLayoutData(layout);
+    } else {
+      fetchConcept(currentRoomType, w, l);
+    }
+  };
 
   const currentTypeDef = ROOM_TYPES.find((t) => t.id === currentRoomType) || ROOM_TYPES[0];
 
@@ -286,8 +350,31 @@ export default function RoomConceptPage() {
             </div>
           </div>
 
-          {/* Action Header Buttons: AR & 2D/3D Mode Switcher */}
-          <div className="flex items-center gap-2.5 self-start lg:self-auto">
+          {/* Action Header Buttons: Save/Load Design, AR & 2D/3D Mode Switcher */}
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+            {designSavedMsg && (
+              <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
+                ✓ {designSavedMsg}
+              </span>
+            )}
+            <button
+              onClick={handleSaveDesign}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-emerald-300 border border-stone-700/80 text-xs font-bold transition shadow"
+              title="Lưu thiết kế phòng hiện tại"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Lưu Thiết Kế</span>
+            </button>
+            {hasSavedDesign && (
+              <button
+                onClick={handleLoadDesign}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-sky-300 border border-stone-700/80 text-xs font-bold transition shadow"
+                title="Mở thiết kế đã lưu"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>Tải Thiết Kế</span>
+              </button>
+            )}
             <button
               onClick={() => setArModalOpen(true)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-amber-400 border border-stone-700/80 text-xs font-bold transition shadow-lg"
@@ -402,6 +489,35 @@ export default function RoomConceptPage() {
                   </button>
                 );
               })}
+
+              {/* Custom Room Dimension Input */}
+              <form onSubmit={handleApplyCustomDims} className="flex items-center gap-1.5 ml-2 bg-stone-950/70 px-2.5 py-1 rounded-xl border border-stone-800">
+                <input
+                  type="number"
+                  step="0.2"
+                  min="3"
+                  max="20"
+                  value={roomDims.widthM}
+                  onChange={(e) => setRoomDims((prev) => ({ ...prev, widthM: e.target.value }))}
+                  className="w-12 bg-transparent text-amber-300 font-mono text-xs text-center focus:outline-none"
+                  title="Chiều rộng (mét)"
+                />
+                <span className="text-stone-500 text-[10px]">x</span>
+                <input
+                  type="number"
+                  step="0.2"
+                  min="3"
+                  max="20"
+                  value={roomDims.lengthM}
+                  onChange={(e) => setRoomDims((prev) => ({ ...prev, lengthM: e.target.value }))}
+                  className="w-12 bg-transparent text-amber-300 font-mono text-xs text-center focus:outline-none"
+                  title="Chiều dài (mét)"
+                />
+                <span className="text-stone-500 text-[10px]">m</span>
+                <button type="submit" className="px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 rounded-lg text-[10px] font-bold transition">
+                  Áp dụng
+                </button>
+              </form>
             </div>
 
             {/* Wall Colors */}

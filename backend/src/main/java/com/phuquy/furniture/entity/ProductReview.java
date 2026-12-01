@@ -43,6 +43,15 @@ public class ProductReview {
     @Column(columnDefinition = "TEXT")
     private String moderationReason;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean isVerifiedPurchase = false;
+
+    @Column(columnDefinition = "TEXT")
+    private String shopReply;
+
+    private LocalDateTime repliedAt;
+
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;

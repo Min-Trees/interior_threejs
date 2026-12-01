@@ -57,9 +57,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/reviews/**").permitAll()
                 .requestMatchers("/api/v1/ai/**").permitAll()
                 .requestMatchers("/api/v1/chat/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/cms/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/appointments").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/orders/shipping-quote").permitAll()
                 .requestMatchers("/api/v1/payments/**").permitAll()
-                .requestMatchers("/error", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers("/uploads/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/upload/image").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/info", "/error", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                 // Admin endpoints
                 .requestMatchers("/api/v1/admin/**", "/api/v1/appointments/admin/**").hasRole("ADMIN")
@@ -72,6 +76,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/orders/**").authenticated()
                 .requestMatchers("/api/v1/users/**").authenticated()
                 .requestMatchers("/api/v1/wishlist/**").authenticated()
+                .requestMatchers("/api/v1/returns/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/reviews").authenticated()
 
                 .anyRequest().authenticated()

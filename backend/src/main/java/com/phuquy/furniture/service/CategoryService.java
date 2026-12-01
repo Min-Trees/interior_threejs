@@ -7,6 +7,8 @@ import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
 
     @Transactional(readOnly = true)
+    @Cacheable("categories")
     public List<CategoryDTO> getAllCategories() {
         return categoryRepository.findAllByOrderByDisplayOrderAsc()
                 .stream()
@@ -45,6 +48,7 @@ public class CategoryService {
     }
 
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public CategoryDTO createCategory(CategoryRequest request) {
         String slug = request.getSlug() != null && !request.getSlug().isBlank()
                 ? request.getSlug()
@@ -66,6 +70,7 @@ public class CategoryService {
     }
 
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public CategoryDTO updateCategory(Long id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id));
@@ -84,6 +89,7 @@ public class CategoryService {
     }
 
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id);

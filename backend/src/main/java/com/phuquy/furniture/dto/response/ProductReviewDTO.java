@@ -23,6 +23,9 @@ public class ProductReviewDTO {
     private String comment;
     private String status;
     private String moderationReason;
+    private Boolean isVerifiedPurchase;
+    private String shopReply;
+    private LocalDateTime repliedAt;
     private LocalDateTime createdAt;
 
     public static ProductReviewDTO fromEntity(ProductReview review) {
@@ -37,6 +40,9 @@ public class ProductReviewDTO {
                 .comment(review.getComment())
                 .status(review.getStatus().name())
                 .moderationReason(review.getModerationReason())
+                .isVerifiedPurchase(review.getIsVerifiedPurchase())
+                .shopReply(review.getShopReply())
+                .repliedAt(review.getRepliedAt())
                 .createdAt(review.getCreatedAt())
                 .build();
     }

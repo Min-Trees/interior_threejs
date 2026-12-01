@@ -164,6 +164,14 @@ const Navbar = () => {
                       <ShoppingBag className="w-4 h-4 text-stone-400" /> Đơn hàng của tôi
                     </Link>
 
+                    <Link
+                      to="/profile"
+                      onClick={() => setUserDropdown(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-stone-700 hover:bg-stone-50 transition"
+                    >
+                      <UserIcon className="w-4 h-4 text-stone-400" /> Hồ sơ & Bảo mật
+                    </Link>
+
                     <button
                       onClick={() => {
                         setUserDropdown(false);

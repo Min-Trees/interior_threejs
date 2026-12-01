@@ -39,6 +39,19 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    public String generateRefreshToken(String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + 7L * 24 * 60 * 60 * 1000); // 7 ngày
+
+        return Jwts.builder()
+                .subject(email)
+                .claim("type", "REFRESH")
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(secretKey)
+                .compact();
+    }
+
     public String getEmailFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
@@ -47,6 +60,16 @@ public class JwtTokenProvider {
                 .getPayload();
 
         return claims.getSubject();
+    }
+
+    public long getExpirationMsFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+        return claims.getExpiration() != null ? claims.getExpiration().getTime() : System.currentTimeMillis();
     }
 
     public boolean validateToken(String token) {

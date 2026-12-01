@@ -44,4 +44,14 @@ public class UserController {
         UserResponse response = userService.toggleUserStatus(id);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật trạng thái người dùng thành công", response));
     }
+
+    @PutMapping("/admin/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserRole(
+            @PathVariable Long id,
+            @RequestParam String role
+    ) {
+        UserResponse response = userService.updateUserRole(id, role);
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật phân quyền tài khoản thành công", response));
+    }
 }

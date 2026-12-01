@@ -24,13 +24,21 @@ import WishlistPage from './pages/WishlistPage';
 import ComparePage from './pages/ComparePage';
 import RoomConceptPage from './pages/RoomConceptPage';
 import VNPayCallback from './pages/VNPayCallback';
+import ProfilePage from './pages/ProfilePage';
 
 // Admin Pages
 import Dashboard from './pages/admin/Dashboard';
 import ProductManage from './pages/admin/ProductManage';
 import CategoryManage from './pages/admin/CategoryManage';
 import OrderManage from './pages/admin/OrderManage';
+import UserManage from './pages/admin/UserManage';
+import VoucherManage from './pages/admin/VoucherManage';
+import ReviewManage from './pages/admin/ReviewManage';
 import AppointmentManage from './pages/admin/AppointmentManage';
+import AuditLogManage from './pages/admin/AuditLogManage';
+import ReturnManage from './pages/admin/ReturnManage';
+import AiKnowledgeManage from './pages/admin/AiKnowledgeManage';
+import CmsManage from './pages/admin/CmsManage';
 
 // Customer layout wrapper
 const CustomerLayout = () => (
@@ -62,6 +70,7 @@ function App() {
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/payment/vnpay/callback" element={<VNPayCallback />} />
                   <Route path="/orders" element={<OrderHistory />} />
+                  <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/yeu-thich" element={<WishlistPage />} />
                   <Route path="/so-sanh" element={<ComparePage />} />
                   <Route path="/phong-3d" element={<RoomConceptPage />} />
@@ -77,7 +86,14 @@ function App() {
                     <Route path="products" element={<ProductManage />} />
                     <Route path="categories" element={<CategoryManage />} />
                     <Route path="orders" element={<OrderManage />} />
+                    <Route path="users" element={<UserManage />} />
+                    <Route path="vouchers" element={<VoucherManage />} />
+                    <Route path="reviews" element={<ReviewManage />} />
+                    <Route path="returns" element={<ReturnManage />} />
+                    <Route path="ai-knowledge" element={<AiKnowledgeManage />} />
+                    <Route path="cms" element={<CmsManage />} />
                     <Route path="appointments" element={<AppointmentManage />} />
+                    <Route path="audit-logs" element={<AuditLogManage />} />
                   </Route>
                 </Route>
 

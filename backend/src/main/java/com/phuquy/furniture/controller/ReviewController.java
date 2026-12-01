@@ -61,4 +61,14 @@ public class ReviewController {
         return ResponseEntity.ok(ApiResponse.success("Cập nhật trạng thái đánh giá thành công",
                 reviewService.updateReviewStatus(id, status)));
     }
+
+    @PutMapping("/admin/reviews/{id}/reply")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductReviewDTO>> replyToReview(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("Đã phản hồi đánh giá khách hàng thành công",
+                reviewService.replyToReview(id, body.get("reply"))));
+    }
 }

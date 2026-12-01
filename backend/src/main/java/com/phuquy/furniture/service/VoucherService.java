@@ -4,10 +4,13 @@ import com.phuquy.furniture.dto.request.ApplyVoucherRequest;
 import com.phuquy.furniture.dto.request.VoucherRequest;
 import com.phuquy.furniture.dto.response.ApplyVoucherResponse;
 import com.phuquy.furniture.dto.response.VoucherDTO;
+import com.phuquy.furniture.entity.User;
 import com.phuquy.furniture.entity.Voucher;
+import com.phuquy.furniture.entity.VoucherUsage;
 import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.VoucherRepository;
+import com.phuquy.furniture.repository.VoucherUsageRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,8 @@ import java.util.stream.Collectors;
 public class VoucherService {
 
     private final VoucherRepository voucherRepository;
+    private final VoucherUsageRepository voucherUsageRepository;
+    private final AuditLogService auditLogService;
 
     @Transactional(readOnly = true)
     public List<VoucherDTO> getValidVouchers() {
@@ -44,12 +49,21 @@ public class VoucherService {
 
     @Transactional(readOnly = true)
     public ApplyVoucherResponse calculateDiscount(ApplyVoucherRequest request) {
+        return calculateDiscount(request, null);
+    }
+
+    @Transactional(readOnly = true)
+    public ApplyVoucherResponse calculateDiscount(ApplyVoucherRequest request, Long userId) {
         String cleanCode = request.getCode().trim().toUpperCase();
         Voucher voucher = voucherRepository.findByCodeIgnoreCase(cleanCode)
                 .orElseThrow(() -> new BadRequestException("Mã voucher '" + cleanCode + "' không tồn tại"));
 
         if (!voucher.getIsActive()) {
             throw new BadRequestException("Mã voucher này hiện đang bị tạm khóa");
+        }
+
+        if (userId != null && voucherUsageRepository.existsByVoucherIdAndUserId(voucher.getId(), userId)) {
+            throw new BadRequestException("Bạn đã từng sử dụng mã giảm giá '" + cleanCode + "' trên tài khoản này rồi");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -98,12 +112,36 @@ public class VoucherService {
     }
 
     @Transactional
-    public void recordVoucherUsage(String code) {
+    public void recordVoucherUsage(String code, User user, String orderCode) {
         if (code == null || code.isBlank()) return;
         voucherRepository.findByCodeIgnoreCase(code.trim().toUpperCase())
                 .ifPresent(v -> {
                     v.setUsedCount(v.getUsedCount() + 1);
                     voucherRepository.save(v);
+
+                    if (user != null) {
+                        VoucherUsage usage = VoucherUsage.builder()
+                                .voucher(v)
+                                .user(user)
+                                .orderCode(orderCode)
+                                .build();
+                        voucherUsageRepository.save(usage);
+                    }
+                });
+    }
+
+    @Transactional
+    public void revertVoucherUsage(String code, String orderCode) {
+        if (code == null || code.isBlank()) return;
+        voucherRepository.findByCodeIgnoreCase(code.trim().toUpperCase())
+                .ifPresent(v -> {
+                    if (v.getUsedCount() > 0) {
+                        v.setUsedCount(v.getUsedCount() - 1);
+                        voucherRepository.save(v);
+                    }
+                    if (orderCode != null && !orderCode.isBlank()) {
+                        voucherUsageRepository.deleteByVoucherCodeAndOrderCode(code.trim().toUpperCase(), orderCode);
+                    }
                 });
     }
 
@@ -129,7 +167,10 @@ public class VoucherService {
                 .isActive(request.getIsActive() != null ? request.getIsActive() : true)
                 .build();
 
-        return VoucherDTO.fromEntity(voucherRepository.save(voucher));
+        Voucher saved = voucherRepository.save(voucher);
+        auditLogService.log("CREATE_VOUCHER", "VOUCHER", saved.getCode(),
+                "Tạo mã khuyến mãi " + saved.getCode() + " (" + saved.getTitle() + ")");
+        return VoucherDTO.fromEntity(saved);
     }
 
     @Transactional
@@ -148,7 +189,10 @@ public class VoucherService {
         voucher.setEndDate(request.getEndDate());
         if (request.getIsActive() != null) voucher.setIsActive(request.getIsActive());
 
-        return VoucherDTO.fromEntity(voucherRepository.save(voucher));
+        Voucher saved = voucherRepository.save(voucher);
+        auditLogService.log("CREATE_VOUCHER", "VOUCHER", saved.getCode(),
+                "Tạo mã khuyến mãi " + saved.getCode() + " (" + saved.getTitle() + ")");
+        return VoucherDTO.fromEntity(saved);
     }
 
     @Transactional
@@ -156,6 +200,7 @@ public class VoucherService {
         Voucher voucher = voucherRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy voucher ID: " + id));
         voucher.setIsActive(false);
-        voucherRepository.save(voucher);
+        Voucher saved = voucherRepository.save(voucher);
+        auditLogService.log("DELETE_VOUCHER", "VOUCHER", saved.getCode(), "Tạm khóa mã voucher " + saved.getCode());
     }
 }

@@ -5,12 +5,14 @@ import com.phuquy.furniture.dto.response.CartDTO;
 import com.phuquy.furniture.entity.Cart;
 import com.phuquy.furniture.entity.CartItem;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.entity.ProductVariant;
 import com.phuquy.furniture.entity.User;
 import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.CartItemRepository;
 import com.phuquy.furniture.repository.CartRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductVariantRepository;
 import com.phuquy.furniture.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +31,7 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
 
     @Transactional
     public Cart getOrCreateCart(User user) {
@@ -56,23 +59,40 @@ public class CartService {
             throw new BadRequestException("Sản phẩm hiện đang tạm ngừng kinh doanh");
         }
 
-        if (product.getStockQuantity() < request.getQuantity()) {
-            throw new BadRequestException("Số lượng trong kho không đủ (Hiện còn: " + product.getStockQuantity() + ")");
+        ProductVariant variant = null;
+        int availableStock = product.getStockQuantity();
+        BigDecimal currentPrice = product.getDiscountPrice() != null ? product.getDiscountPrice() : product.getPrice();
+
+        if (request.getVariantId() != null) {
+            variant = productVariantRepository.findById(request.getVariantId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiên bản SKU sản phẩm"));
+            if (!variant.getProduct().getId().equals(product.getId()) || !Boolean.TRUE.equals(variant.getIsActive())) {
+                throw new BadRequestException("Phiên bản sản phẩm không hợp lệ");
+            }
+            availableStock = variant.getStockQuantity();
+            currentPrice = variant.getDiscountPrice() != null ? variant.getDiscountPrice() : variant.getPrice();
+        }
+
+        if (availableStock < request.getQuantity()) {
+            throw new BadRequestException("Số lượng trong kho không đủ (Hiện còn: " + availableStock + ")");
         }
 
         Cart cart = getOrCreateCart(user);
-
-        BigDecimal currentPrice = product.getDiscountPrice() != null ? product.getDiscountPrice() : product.getPrice();
+        final Long targetVariantId = variant != null ? variant.getId() : null;
 
         Optional<CartItem> existingItemOpt = cart.getItems().stream()
                 .filter(item -> item.getProduct().getId().equals(product.getId()))
+                .filter(item -> {
+                    Long itemVarId = item.getVariant() != null ? item.getVariant().getId() : null;
+                    return (targetVariantId == null && itemVarId == null) || (targetVariantId != null && targetVariantId.equals(itemVarId));
+                })
                 .findFirst();
 
         if (existingItemOpt.isPresent()) {
             CartItem item = existingItemOpt.get();
             int newQty = item.getQuantity() + request.getQuantity();
-            if (newQty > product.getStockQuantity()) {
-                throw new BadRequestException("Số lượng vượt quá tồn kho hiện có (" + product.getStockQuantity() + ")");
+            if (newQty > availableStock) {
+                throw new BadRequestException("Số lượng vượt quá tồn kho hiện có (" + availableStock + ")");
             }
             item.setQuantity(newQty);
             item.setPrice(currentPrice);
@@ -81,6 +101,7 @@ public class CartService {
             CartItem newItem = CartItem.builder()
                     .cart(cart)
                     .product(product)
+                    .variant(variant)
                     .quantity(request.getQuantity())
                     .price(currentPrice)
                     .build();
@@ -109,8 +130,9 @@ public class CartService {
             cart.getItems().remove(item);
             cartItemRepository.delete(item);
         } else {
-            if (quantity > item.getProduct().getStockQuantity()) {
-                throw new BadRequestException("Số lượng tồn kho không đủ (Còn: " + item.getProduct().getStockQuantity() + ")");
+            int maxStock = item.getVariant() != null ? item.getVariant().getStockQuantity() : item.getProduct().getStockQuantity();
+            if (quantity > maxStock) {
+                throw new BadRequestException("Số lượng tồn kho không đủ (Còn: " + maxStock + ")");
             }
             item.setQuantity(quantity);
             cartItemRepository.save(item);

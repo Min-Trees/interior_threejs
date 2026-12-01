@@ -30,6 +30,11 @@ public class ChatRateLimiterService {
         long now = Instant.now().getEpochSecond();
         String key = (clientIdentifier != null && !clientIdentifier.isBlank()) ? clientIdentifier : "anonymous";
 
+        // Dọn dẹp các bucket đã hết hạn để chống Memory Leak khi chạy lâu dài
+        if (clientBuckets.size() > 500) {
+            clientBuckets.entrySet().removeIf(e -> (now - e.getValue().windowStart) > WINDOW_SECONDS);
+        }
+
         ClientCounter counter = clientBuckets.compute(key, (k, v) -> {
             if (v == null || (now - v.windowStart) > WINDOW_SECONDS) {
                 return new ClientCounter(now);

@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 public class CartItemDTO {
     private Long id;
     private Long productId;
+    private Long variantId;
+    private String variantLabel;
     private String productName;
     private String productSlug;
     private String productThumbnail;
@@ -28,18 +30,22 @@ public class CartItemDTO {
     public static CartItemDTO fromEntity(CartItem item) {
         BigDecimal unit = item.getPrice();
         BigDecimal total = unit.multiply(BigDecimal.valueOf(item.getQuantity()));
+        var variant = item.getVariant();
         return CartItemDTO.builder()
                 .id(item.getId())
                 .productId(item.getProduct().getId())
-                .productName(item.getProduct().getName())
+                .variantId(variant != null ? variant.getId() : null)
+                .variantLabel(variant != null ? variant.getDisplayLabel() : null)
+                .productName(item.getProduct().getName() + (variant != null ? " (" + variant.getColorName() + ")" : ""))
                 .productSlug(item.getProduct().getSlug())
-                .productThumbnail(item.getProduct().getThumbnail())
-                .material(item.getProduct().getMaterial())
-                .dimensions(item.getProduct().getDimensions())
+                .productThumbnail(variant != null && variant.getImageUrl() != null && !variant.getImageUrl().isBlank()
+                        ? variant.getImageUrl() : item.getProduct().getThumbnail())
+                .material(variant != null && variant.getMaterialName() != null ? variant.getMaterialName() : item.getProduct().getMaterial())
+                .dimensions(variant != null && variant.getDimensions() != null ? variant.getDimensions() : item.getProduct().getDimensions())
                 .unitPrice(unit)
                 .quantity(item.getQuantity())
                 .totalPrice(total)
-                .stockQuantity(item.getProduct().getStockQuantity())
+                .stockQuantity(variant != null ? variant.getStockQuantity() : item.getProduct().getStockQuantity())
                 .build();
     }
 }

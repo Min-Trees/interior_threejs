@@ -12,6 +12,7 @@ import {
   BarChart3,
   Search,
   CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import api from '../../api/client';
 import { Link } from 'react-router-dom';
@@ -26,25 +27,31 @@ const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
+  const [lowStockProducts, setLowStockProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // A/B Benchmark state
   const [benchmarkQuery, setBenchmarkQuery] = useState('sofa da bò ý phòng khách');
   const [benchmarkData, setBenchmarkData] = useState(null);
+  const [ragEvalData, setRagEvalData] = useState(null);
   const [benchmarkLoading, setBenchmarkLoading] = useState(false);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [statsRes, ordersRes, analyticsRes] = await Promise.all([
+        const [statsRes, ordersRes, analyticsRes, productsRes] = await Promise.all([
           api.get('/orders/admin/dashboard-stats'),
           api.get('/orders/admin/all?page=0&size=5'),
           api.get('/admin/analytics').catch(() => ({ success: false })),
+          api.get('/products?size=100').catch(() => ({ success: false })),
         ]);
 
         if (statsRes.success) setStats(statsRes.data);
         if (ordersRes.success) setRecentOrders(ordersRes.data?.content || []);
         if (analyticsRes.success && analyticsRes.data) setAnalytics(analyticsRes.data);
+        if (productsRes.success && productsRes.data?.content) {
+          setLowStockProducts(productsRes.data.content.filter((p) => p.stockQuantity <= 5));
+        }
       } catch (err) {
         console.error('Error fetching admin dashboard data:', err);
       } finally {
@@ -59,9 +66,15 @@ const Dashboard = () => {
     if (!q) return;
     setBenchmarkLoading(true);
     try {
-      const res = await api.get(`/ai/benchmark?query=${encodeURIComponent(q)}&topK=4`);
-      if (res.success && res.data) {
-        setBenchmarkData(res.data);
+      const [benchRes, evalRes] = await Promise.all([
+        api.get(`/ai/benchmark?query=${encodeURIComponent(q)}&topK=4`),
+        api.get('/ai/evaluate?topK=4')
+      ]);
+      if (benchRes.success && benchRes.data) {
+        setBenchmarkData(benchRes.data);
+      }
+      if (evalRes.success && evalRes.data) {
+        setRagEvalData(evalRes.data);
       }
     } catch (err) {
       console.error('Benchmark failed:', err);
@@ -330,6 +343,38 @@ const Dashboard = () => {
               </div>
             )}
           </div>
+
+          {/* Low Stock Inventory Alerts */}
+          {lowStockProducts.length > 0 && (
+            <div className="bg-amber-50/80 rounded-3xl border border-amber-200 p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900 font-serif flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600" /> Cảnh Báo Tồn Kho Thấp (≤ 5 sản phẩm)
+                </h2>
+                <Link to="/admin/products" className="text-xs font-bold text-amber-800 hover:underline">
+                  Nhập thêm kho →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {lowStockProducts.slice(0, 6).map((p) => (
+                  <div key={p.id} className="bg-white p-3 rounded-2xl border border-amber-200/80 flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img src={p.thumbnail} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-bold text-stone-900 truncate">{p.name}</p>
+                        <p className="text-[11px] text-stone-500 font-mono">{formatPrice(p.discountPrice || p.price)}</p>
+                      </div>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex-shrink-0 ${
+                      p.stockQuantity === 0 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'
+                    }`}>
+                      Còn {p.stockQuantity}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -543,6 +588,50 @@ const Dashboard = () => {
                     ))}
                   </div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {ragEvalData && ragEvalData.metrics && (
+            <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+              <div className="p-6 border-b border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h4 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <Scale className="w-5 h-5 text-amber-600" />
+                    Đánh giá định lượng IR (Precision@{ragEvalData.topK}, Recall@{ragEvalData.topK}, MRR)
+                  </h4>
+                  <p className="text-xs text-stone-500 mt-1">
+                    Chạy trên bộ {ragEvalData.totalTestQueries} truy vấn kiểm thử chuẩn cho danh mục sản phẩm hiện tại
+                  </p>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-stone-50 border-b border-stone-200 text-xs uppercase tracking-wider text-stone-500">
+                      <th className="py-3.5 px-6 font-semibold">Thuật toán truy xuất</th>
+                      <th className="py-3.5 px-6 font-semibold text-right">Precision@{ragEvalData.topK}</th>
+                      <th className="py-3.5 px-6 font-semibold text-right">Recall@{ragEvalData.topK}</th>
+                      <th className="py-3.5 px-6 font-semibold text-right">MRR</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100 text-sm">
+                    {ragEvalData.metrics.map((m) => (
+                      <tr key={m.algorithm} className="hover:bg-stone-50/70">
+                        <td className="py-3.5 px-6 font-medium text-stone-900">{m.algorithm}</td>
+                        <td className="py-3.5 px-6 text-right font-mono text-stone-700">
+                          {(Number(m.precisionAtK) * 100).toFixed(1)}%
+                        </td>
+                        <td className="py-3.5 px-6 text-right font-mono text-stone-700">
+                          {(Number(m.recallAtK) * 100).toFixed(1)}%
+                        </td>
+                        <td className="py-3.5 px-6 text-right font-mono font-semibold text-amber-700">
+                          {Number(m.mrr).toFixed(3)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

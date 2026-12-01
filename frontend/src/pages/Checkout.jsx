@@ -5,6 +5,7 @@ import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import VietQRCodeModal from '../components/VietQRCodeModal';
+import MomoPaymentModal from '../components/MomoPaymentModal';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -24,7 +25,12 @@ const Checkout = () => {
     note: '',
     paymentMethod: 'COD',
     voucherCode: location.state?.voucherCode || '',
+    companyName: '',
+    taxCode: '',
+    invoiceEmail: user?.email || '',
+    installmentMonths: 0,
   });
+  const [needInvoice, setNeedInvoice] = useState(false);
 
   // Voucher states
   const [voucherInput, setVoucherInput] = useState(location.state?.voucherCode || '');
@@ -35,6 +41,23 @@ const Checkout = () => {
   const [loading, setLoading] = useState(false);
   const [successOrder, setSuccessOrder] = useState(null);
   const [showVietQrModal, setShowVietQrModal] = useState(false);
+  const [showMomoModal, setShowMomoModal] = useState(false);
+  const [shippingQuote, setShippingQuote] = useState({ shippingFee: 0, freeShipping: true, zone: 'Nội thành', estimatedDelivery: '24 - 48 giờ' });
+
+  useEffect(() => {
+    const subtotalAfterDiscount = appliedVoucher ? appliedVoucher.finalAmount : cart.totalPrice;
+    if (!subtotalAfterDiscount) return;
+    const timer = setTimeout(() => {
+      api.get(`/orders/shipping-quote?address=${encodeURIComponent(formData.shippingAddress || '')}&orderAmount=${subtotalAfterDiscount}`)
+        .then((res) => {
+          if (res.success && res.data) {
+            setShippingQuote(res.data);
+          }
+        })
+        .catch(() => {});
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [formData.shippingAddress, cart.totalPrice, appliedVoucher]);
 
   useEffect(() => {
     // Tải danh sách voucher đang hiệu lực
@@ -78,9 +101,10 @@ const Checkout = () => {
     setFormData((prev) => ({ ...prev, voucherCode: '' }));
   };
 
-  const finalAmount = appliedVoucher
+  const subtotalAfterDiscount = appliedVoucher
     ? appliedVoucher.finalAmount
     : cart.totalPrice;
+  const finalAmount = subtotalAfterDiscount + (shippingQuote?.shippingFee || 0);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -105,6 +129,10 @@ const Checkout = () => {
         if (formData.paymentMethod === 'BANKING') {
           setShowVietQrModal(true);
         }
+
+        if (formData.paymentMethod === 'MOMO') {
+          setShowMomoModal(true);
+        }
       }
     } catch (err) {
       alert(err.message);
@@ -113,7 +141,7 @@ const Checkout = () => {
     }
   };
 
-  if (successOrder && !showVietQrModal) {
+  if (successOrder && !showVietQrModal && !showMomoModal) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
         <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
@@ -350,6 +378,90 @@ const Checkout = () => {
                   <div className="text-[11px] text-stone-500">Mô phỏng quét mã thanh toán qua ví MoMo một chạm.</div>
                 </div>
               </label>
+
+              {/* Trả góp 0% (BNPL) */}
+              <label className={`flex flex-col gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+                formData.paymentMethod === 'INSTALLMENT' ? 'border-indigo-600 bg-indigo-50/50' : 'border-stone-200 hover:bg-stone-50'
+              }`}>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="INSTALLMENT"
+                    checked={formData.paymentMethod === 'INSTALLMENT'}
+                    onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value, installmentMonths: 6 })}
+                    className="w-4 h-4 text-indigo-600"
+                  />
+                  <CreditCard className="w-5 h-5 text-indigo-600" />
+                  <div className="flex-1">
+                    <div className="text-xs font-bold text-stone-900 flex items-center gap-2">
+                      <span>Trả góp 0% Lãi suất (BNPL / Thẻ tín dụng)</span>
+                      <span className="bg-indigo-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold">0% Lãi</span>
+                    </div>
+                    <div className="text-[11px] text-stone-500">Chia nhỏ kỳ thanh toán 3, 6 hoặc 12 tháng không phụ phí.</div>
+                  </div>
+                </div>
+                {formData.paymentMethod === 'INSTALLMENT' && (
+                  <div className="ml-7 flex flex-wrap gap-2 pt-1">
+                    {[3, 6, 12].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, installmentMonths: m })}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${
+                          formData.installmentMonths === m
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-white text-stone-700 border-stone-200 hover:bg-indigo-50'
+                        }`}
+                      >
+                        {m} tháng (~{formatPrice(Math.round(finalAmount / m))}/tháng)
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </label>
+
+              {/* Xuất Hóa Đơn Điện Tử VAT */}
+              <div className="pt-3 border-t border-stone-200/70 space-y-3">
+                <label className="flex items-center gap-2 text-xs font-bold text-stone-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={needInvoice}
+                    onChange={(e) => setNeedInvoice(e.target.checked)}
+                    className="w-4 h-4 text-brand-600 rounded"
+                  />
+                  <span>🧾 Yêu cầu xuất Hóa Đơn Giá Trị Gia Tăng Điện Tử (VAT e-Invoice)</span>
+                </label>
+
+                {needInvoice && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200 text-xs">
+                    <input
+                      type="text"
+                      placeholder="Tên công ty / Đơn vị *"
+                      required={needInvoice}
+                      value={formData.companyName}
+                      onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                      className="px-3 py-2 bg-white border border-stone-200 rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Mã số thuế (MST) *"
+                      required={needInvoice}
+                      value={formData.taxCode}
+                      onChange={(e) => setFormData({ ...formData, taxCode: e.target.value })}
+                      className="px-3 py-2 bg-white border border-stone-200 rounded-xl font-mono"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Email nhận hóa đơn *"
+                      required={needInvoice}
+                      value={formData.invoiceEmail}
+                      onChange={(e) => setFormData({ ...formData, invoiceEmail: e.target.value })}
+                      className="px-3 py-2 bg-white border border-stone-200 rounded-xl"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -460,8 +572,12 @@ const Checkout = () => {
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-stone-500">Vận chuyển & lắp đặt:</span>
-                <span className="font-bold text-emerald-600">Miễn phí</span>
+                <span className="text-stone-500">Vận chuyển ({shippingQuote?.zone || 'Tiêu chuẩn'}):</span>
+                {shippingQuote?.freeShipping || !shippingQuote?.shippingFee ? (
+                  <span className="font-bold text-emerald-600">Miễn phí</span>
+                ) : (
+                  <span className="font-bold text-stone-800">{formatPrice(shippingQuote.shippingFee)}</span>
+                )}
               </div>
               <div className="flex justify-between pt-2 border-t text-sm font-extrabold text-stone-900">
                 <span>Tổng thanh toán:</span>
@@ -488,6 +604,19 @@ const Checkout = () => {
           onClose={() => setShowVietQrModal(false)}
           onPaymentConfirmed={() => {
             setShowVietQrModal(false);
+            navigate('/orders');
+          }}
+        />
+      )}
+
+      {/* MoMo Payment Modal */}
+      {showMomoModal && successOrder && (
+        <MomoPaymentModal
+          isOpen={showMomoModal}
+          order={successOrder}
+          onClose={() => setShowMomoModal(false)}
+          onPaymentConfirmed={() => {
+            setShowMomoModal(false);
             navigate('/orders');
           }}
         />

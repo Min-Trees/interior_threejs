@@ -1,17 +1,41 @@
 import React, { useState, useEffect } from 'react';
+import api from '../api/client';
 
 const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
   const [copiedField, setCopiedField] = useState(null);
   const [timeLeft, setTimeLeft] = useState(900); // 15 phút
+  const [isPaidSuccess, setIsPaidSuccess] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !order?.orderCode) return;
     setTimeLeft(900);
-    const interval = setInterval(() => {
+    setIsPaidSuccess(false);
+
+    const timerInterval = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
-    return () => clearInterval(interval);
-  }, [isOpen]);
+
+    // Tự động Polling kiểm tra trạng thái thanh toán từ Webhook mỗi 3 giây
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await api.get(`/payments/status/${order.orderCode}`);
+        if (res.success && res.data?.paymentStatus === 'PAID') {
+          setIsPaidSuccess(true);
+          clearInterval(pollInterval);
+          setTimeout(() => {
+            onPaymentConfirmed();
+          }, 1600);
+        }
+      } catch (err) {
+        // quiet error
+      }
+    }, 3000);
+
+    return () => {
+      clearInterval(timerInterval);
+      clearInterval(pollInterval);
+    };
+  }, [isOpen, order?.orderCode]);
 
   if (!isOpen || !order) return null;
 
@@ -59,6 +83,16 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
 
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-5">
+          {isPaidSuccess && (
+            <div className="p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-2xl flex items-center gap-3 animate-bounce">
+              <span className="text-2xl">🎉</span>
+              <div>
+                <h4 className="text-sm font-bold text-emerald-300">Đã nhận được tiền chuyển khoản!</h4>
+                <p className="text-xs text-emerald-200/80">Hệ thống đang hoàn tất đơn hàng và tự động chuyển trang...</p>
+              </div>
+            </div>
+          )}
+
           {/* Countdown badge */}
           <div className="flex items-center justify-between px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs">
             <span className="text-stone-300 flex items-center gap-1.5">

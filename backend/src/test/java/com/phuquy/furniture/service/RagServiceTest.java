@@ -4,6 +4,7 @@ import com.phuquy.furniture.entity.Category;
 import com.phuquy.furniture.entity.Product;
 import com.phuquy.furniture.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -94,5 +95,19 @@ class RagServiceTest {
         assertTrue(context.contains("Bàn Ăn Gỗ Óc Chó 6 Ghế Royal"));
         assertTrue(context.contains("Da bò Ý"));
         assertTrue(context.contains("Gỗ óc chó"));
+    }
+
+    @Test
+    @DisplayName("Sinh Dense Vector chuẩn hóa L2 và tính Cosine Similarity chuẩn xác")
+    void testDenseEmbeddingAndCosineSimilarity() {
+        float[] v1 = ragService.generateDenseEmbedding("sofa da bò ý màu nâu phòng khách");
+        float[] v2 = ragService.generateDenseEmbedding("sofa da bò ý cao cấp phòng khách");
+        float[] v3 = ragService.generateDenseEmbedding("bàn làm việc nâng hạ thông minh");
+
+        double simSameDomain = ragService.computeCosineSimilarity(v1, v2);
+        double simDiffDomain = ragService.computeCosineSimilarity(v1, v3);
+
+        assertEquals(RagService.VECTOR_DIM, v1.length);
+        assertTrue(simSameDomain > simDiffDomain);
     }
 }

@@ -28,6 +28,12 @@ public class OrderItem {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @Column(name = "variant_id")
+    private Long variantId;
+
+    @Column(length = 150)
+    private String variantLabel;
+
     @Column(nullable = false, length = 255)
     private String productName;
 

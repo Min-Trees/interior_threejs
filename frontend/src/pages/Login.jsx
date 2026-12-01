@@ -1,15 +1,70 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Armchair, Mail, Lock, ArrowRight, Shield, User } from 'lucide-react';
+import { Armchair, Mail, Lock, ArrowRight, Shield, User, X, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/client';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Forgot password modal state
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetStep, setResetStep] = useState(1); // 1: enter email, 2: enter OTP & new password
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [forgotMsg, setForgotMsg] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const handleRequestOtp = async (e) => {
+    e.preventDefault();
+    setForgotLoading(true);
+    setForgotMsg('');
+    try {
+      const res = await api.post('/auth/forgot-password', { email: forgotEmail });
+      if (res.success) {
+        const sandboxHint = res.data?.sandboxOtp ? ` (Mã OTP Sandbox: ${res.data.sandboxOtp})` : '';
+        setForgotMsg(`Mã OTP đã được gửi tới ${forgotEmail}${sandboxHint}`);
+        if (res.data?.sandboxOtp) setOtpCode(res.data.sandboxOtp);
+        setResetStep(2);
+      }
+    } catch (err) {
+      setForgotMsg(err.message || 'Không thể gửi mã OTP');
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setForgotLoading(true);
+    setForgotMsg('');
+    try {
+      const res = await api.post('/auth/reset-password', {
+        email: forgotEmail,
+        otpCode,
+        newPassword,
+      });
+      if (res.success) {
+        alert('Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.');
+        setForgotOpen(false);
+        setEmail(forgotEmail);
+        setResetStep(1);
+        setOtpCode('');
+        setNewPassword('');
+      }
+    } catch (err) {
+      setForgotMsg(err.message || 'Đặt lại mật khẩu thất bại');
+    } finally {
+      setForgotLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,7 +125,21 @@ const Login = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-stone-700 block mb-1">Mật khẩu</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-stone-700">Mật khẩu</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotEmail(email);
+                  setResetStep(1);
+                  setForgotMsg('');
+                  setForgotOpen(true);
+                }}
+                className="text-[11px] font-semibold text-brand-600 hover:underline"
+              >
+                Quên mật khẩu?
+              </button>
+            </div>
             <div className="relative">
               <input
                 type="password"
@@ -123,6 +192,83 @@ const Login = () => {
           </Link>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      {forgotOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h3 className="font-bold text-base text-stone-900 font-serif flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-brand-600" /> Khôi Phục Mật Khẩu
+              </h3>
+              <button onClick={() => setForgotOpen(false)} className="text-stone-400 hover:text-stone-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {forgotMsg && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+                {forgotMsg}
+              </div>
+            )}
+
+            {resetStep === 1 ? (
+              <form onSubmit={handleRequestOtp} className="space-y-4 text-xs">
+                <div>
+                  <label className="font-semibold text-stone-700 block mb-1">Nhập email đã đăng ký *</label>
+                  <input
+                    type="email"
+                    required
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="email@example.com"
+                    className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={forgotLoading}
+                  className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow"
+                >
+                  {forgotLoading ? 'Đang gửi OTP...' : 'Gửi Mã OTP Qua Email'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleResetPassword} className="space-y-3 text-xs">
+                <div>
+                  <label className="font-semibold text-stone-700 block mb-1">Mã OTP (6 chữ số) *</label>
+                  <input
+                    type="text"
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="123456"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono tracking-widest"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-stone-700 block mb-1">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={forgotLoading}
+                  className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow"
+                >
+                  {forgotLoading ? 'Đang đặt lại...' : 'Xác Nhận Đặt Lại Mật Khẩu'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

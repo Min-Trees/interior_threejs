@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, FileText, RotateCcw, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import EInvoiceModal from '../components/EInvoiceModal';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -32,14 +33,81 @@ const STATUS_MAP = {
 const OrderHistory = () => {
   const { user } = useAuth();
   const [orders, setOrders] = useState([]);
+  const [returns, setReturns] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingCode, setCancellingCode] = useState(null);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [rmaOrder, setRmaOrder] = useState(null);
+  const [rmaForm, setRmaForm] = useState({ requestType: 'EXCHANGE', reason: '', evidenceImageUrl: '' });
+  const [uploadingEvidence, setUploadingEvidence] = useState(false);
+
+  const handleEvidenceUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      setUploadingEvidence(true);
+      const res = await api.post('/upload/image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      if (res.success && res.data?.url) {
+        setRmaForm((prev) => ({ ...prev, evidenceImageUrl: res.data.url }));
+      }
+    } catch (err) {
+      alert('Không thể tải ảnh minh chứng');
+    } finally {
+      setUploadingEvidence(false);
+    }
+  };
+
+  const handleRmaSubmit = async (e) => {
+    e.preventDefault();
+    if (!rmaOrder) return;
+    try {
+      const res = await api.post('/returns', {
+        orderCode: rmaOrder.orderCode,
+        ...rmaForm,
+      });
+      if (res.success && res.data) {
+        alert('Đã gửi yêu cầu đổi trả / bảo hành thành công!');
+        setReturns((prev) => [res.data, ...prev]);
+        setRmaOrder(null);
+        setRmaForm({ requestType: 'EXCHANGE', reason: '', evidenceImageUrl: '' });
+      }
+    } catch (err) {
+      alert(err.message || 'Không thể gửi yêu cầu');
+    }
+  };
+
+  const handleCancelOrder = async (orderCode) => {
+    if (!window.confirm(`Bạn có chắc chắn muốn hủy đơn hàng ${orderCode}?`)) return;
+    try {
+      setCancellingCode(orderCode);
+      const res = await api.post(`/orders/${orderCode}/cancel?reason=Khách hàng hủy trên trang lịch sử`);
+      if (res.success) {
+        alert('Đã hủy đơn hàng thành công! Số lượng sản phẩm đã được hoàn trả về kho.');
+        setOrders((prev) =>
+          prev.map((o) => (o.orderCode === orderCode ? { ...o, status: 'CANCELLED' } : o))
+        );
+      }
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Không thể hủy đơn hàng');
+    } finally {
+      setCancellingCode(null);
+    }
+  };
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const res = await api.get('/orders/my-orders');
+        const [res, rmaRes] = await Promise.all([
+          api.get('/orders/my-orders'),
+          api.get('/returns/my-requests').catch(() => null),
+        ]);
         if (res.success && res.data) {
           setOrders(res.data);
+        }
+        if (rmaRes?.success && rmaRes.data) {
+          setReturns(rmaRes.data);
         }
       } catch (err) {
         console.error('Error fetching orders:', err);
@@ -124,13 +192,85 @@ const OrderHistory = () => {
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-[11px] text-stone-500 block">Tổng tiền:</span>
-                    <span className="text-base font-extrabold text-brand-700 font-mono">
-                      {formatPrice(order.totalAmount)}
-                    </span>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <span className="text-[11px] text-stone-500 block">Tổng tiền:</span>
+                      <span className="text-base font-extrabold text-brand-700 font-mono">
+                        {formatPrice(order.totalAmount)}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setInvoiceOrder(order)}
+                      className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-xl transition flex items-center gap-1"
+                      title="Xem hóa đơn VAT điện tử"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> Hóa Đơn
+                    </button>
+                    {order.status === 'COMPLETED' && (
+                      <button
+                        onClick={() => setRmaOrder(order)}
+                        className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-bold rounded-xl transition flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Đổi trả / BH
+                      </button>
+                    )}
+                    {order.status === 'PENDING' && (
+                      <button
+                        onClick={() => handleCancelOrder(order.orderCode)}
+                        disabled={cancellingCode === order.orderCode}
+                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-50"
+                      >
+                        {cancellingCode === order.orderCode ? 'Đang hủy...' : 'Hủy đơn'}
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {/* Delivery Tracking Stepper Timeline */}
+                {order.status !== 'CANCELLED' && (
+                  <div className="px-5 py-3.5 bg-white border-b border-stone-100">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      {[
+                        { key: 'PENDING', label: 'Đặt hàng' },
+                        { key: 'CONFIRMED', label: 'Đã xác nhận' },
+                        { key: 'SHIPPING', label: 'Đang giao hàng' },
+                        { key: 'COMPLETED', label: 'Hoàn thành' },
+                      ].map((step, idx, arr) => {
+                        const orderIdx = ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED'].indexOf(order.status);
+                        const active = idx <= orderIdx;
+                        return (
+                          <React.Fragment key={step.key}>
+                            <div className="flex flex-col items-center gap-1">
+                              <span
+                                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                                  active ? 'bg-emerald-500 text-white' : 'bg-stone-200 text-stone-500'
+                                }`}
+                              >
+                                {active ? '✓' : idx + 1}
+                              </span>
+                              <span className={active ? 'text-emerald-700 font-bold' : 'text-stone-400'}>
+                                {step.label}
+                              </span>
+                            </div>
+                            {idx < arr.length - 1 && (
+                              <div className={`flex-1 h-0.5 mx-2 ${idx < orderIdx ? 'bg-emerald-500' : 'bg-stone-200'}`} />
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
+                    {order.trackingCode && (
+                      <div className="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between text-[11px] text-stone-600">
+                        <span>
+                          🚚 Đơn vị vận chuyển: <strong>{order.shippingCarrier || 'Phú Quý Express'}</strong>
+                        </span>
+                        <span>
+                          Mã vận đơn: <span className="font-mono font-bold text-brand-700">{order.trackingCode}</span>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Items */}
                 <div className="p-5 divide-y divide-stone-100">
@@ -174,6 +314,98 @@ const OrderHistory = () => {
           })}
         </div>
       )}
+
+      {/* Danh sách yêu cầu Đổi trả / Bảo hành đã gửi */}
+      {returns.length > 0 && (
+        <div className="mt-10 bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
+          <h2 className="text-base font-bold text-stone-900 font-serif flex items-center gap-2">
+            <RotateCcw className="w-4 h-4 text-brand-600" /> Yêu Cầu Đổi Trả / Bảo Hành Của Bạn
+          </h2>
+          <div className="divide-y divide-stone-100 text-xs">
+            {returns.map((r) => (
+              <div key={r.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="font-mono font-bold text-brand-700 mr-2">{r.orderCode}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[10px] mr-2">{r.requestType}</span>
+                  <span className="text-stone-700">{r.reason}</span>
+                  {r.adminNote && <p className="text-[11px] text-amber-700 mt-0.5">Phản hồi từ Phú Quý: {r.adminNote}</p>}
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">
+                  {r.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Yêu cầu Đổi trả / Bảo hành */}
+      {rmaOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h3 className="font-bold text-base text-stone-900 font-serif">
+                Yêu Cầu Đổi Trả / Bảo Hành #{rmaOrder.orderCode}
+              </h3>
+              <button onClick={() => setRmaOrder(null)} className="text-stone-400 hover:text-stone-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleRmaSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-stone-700 block mb-1">Hình thức yêu cầu</label>
+                <select
+                  value={rmaForm.requestType}
+                  onChange={(e) => setRmaForm({ ...rmaForm, requestType: e.target.value })}
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"
+                >
+                  <option value="EXCHANGE">Đổi mẫu / màu / kích thước (trong 30 ngày)</option>
+                  <option value="RETURN">Trả hàng hoàn tiền (trong 30 ngày)</option>
+                  <option value="WARRANTY">Bảo hành kỹ thuật chính hãng (3 năm)</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-semibold text-stone-700 block mb-1">Lý do chi tiết *</label>
+                <textarea
+                  rows="3"
+                  required
+                  value={rmaForm.reason}
+                  onChange={(e) => setRmaForm({ ...rmaForm, reason: e.target.value })}
+                  placeholder="Mô tả tình trạng sản phẩm hoặc nhu cầu đổi trả..."
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-stone-700 block mb-1">Ảnh minh chứng (nếu có)</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingEvidence}
+                    onChange={handleEvidenceUpload}
+                    className="text-xs"
+                  />
+                  {uploadingEvidence && <span className="text-amber-600">Đang tải...</span>}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button type="button" onClick={() => setRmaOrder(null)} className="px-4 py-2 bg-stone-100 rounded-xl font-bold">
+                  Hủy
+                </button>
+                <button type="submit" className="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow">
+                  Gửi Yêu Cầu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <EInvoiceModal
+        isOpen={Boolean(invoiceOrder)}
+        order={invoiceOrder}
+        onClose={() => setInvoiceOrder(null)}
+      />
     </div>
   );
 };

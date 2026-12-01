@@ -7,9 +7,9 @@ spring:
   application:
     name: furniture-backend
   datasource:
-    url: jdbc:postgresql://${RAILWAY_TCP_PROXY_DOMAIN:${PGHOST:${DB_HOST:localhost}}}:${RAILWAY_TCP_PROXY_PORT:${PGPORT:${DB_PORT:5432}}}/${PGDATABASE:${DB_NAME:phuquy_db}}
-    username: ${PGUSER:${DB_USER:postgres}}
-    password: ${PGPASSWORD:${DB_PASSWORD:postgres}}
+    url: "${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:phuquy_db}}"
+    username: "${DB_USER:postgres}"
+    password: "${DB_PASSWORD:postgres}"
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -22,19 +22,41 @@ spring:
         jdbc:
           lob:
             non_contextual_creation: true
+  mail:
+    host: "${MAIL_HOST:smtp.gmail.com}"
+    port: "${MAIL_PORT:587}"
+    username: "${MAIL_USERNAME:}"
+    password: "${MAIL_PASSWORD:}"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
 
 app:
   jwt:
-    secret: ${JWT_SECRET:9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b}
+    secret: "${JWT_SECRET:9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b}"
     expiration-ms: 86400000 # 24 hours
   groq:
-    api-key: ${GROQ_API_KEY:}
-    api-url: https://api.groq.com/openai/v1/chat/completions
-    model: ${GROQ_MODEL:llama-3.3-70b-versatile}
+    api-key: "${GROQ_API_KEY:}"
+    api-url: "https://api.groq.com/openai/v1/chat/completions"
+    model: "${GROQ_MODEL:llama-3.3-70b-versatile}"
   cors:
-    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://*.railway.app,https://*.up.railway.app}
+    allowed-origins: "${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://*.railway.app,https://*.up.railway.app}"
   vnpay:
-    tmn-code: ${VNP_TMN_CODE:2QXUI4J4}
-    hash-secret: ${VNP_HASH_SECRET:RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE}
-    pay-url: ${VNP_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
-    return-url: ${VNP_RETURN_URL:http://localhost:5173/payment/vnpay/callback}
+    tmn-code: "${VNP_TMN_CODE:2QXUI4J4}"
+    hash-secret: "${VNP_HASH_SECRET:RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE}"
+    pay-url: "${VNP_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}"
+    return-url: "${VNP_RETURN_URL:http://localhost:5173/payment/vnpay/callback}"
+  vietqr:
+    checksum-key: "${VIETQR_CHECKSUM_KEY:}"

@@ -54,4 +54,21 @@ public class ChatFaqCacheService {
         }
         return Optional.empty();
     }
+
+    public Map<String, String> getAllFaqs() {
+        return Map.copyOf(faqCache);
+    }
+
+    public void upsertFaq(String keyword, String answer) {
+        if (keyword == null || keyword.isBlank() || answer == null || answer.isBlank()) {
+            throw new IllegalArgumentException("Từ khóa và nội dung câu trả lời FAQ không được để trống");
+        }
+        faqCache.put(keyword.trim().toLowerCase(), answer.trim());
+        log.info("Updated dynamic AI FAQ knowledge for keyword: '{}'", keyword.trim().toLowerCase());
+    }
+
+    public boolean deleteFaq(String keyword) {
+        if (keyword == null || keyword.isBlank()) return false;
+        return faqCache.remove(keyword.trim().toLowerCase()) != null;
+    }
 }

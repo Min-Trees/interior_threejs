@@ -1,17 +1,24 @@
 package com.phuquy.furniture.service;
 
 import com.phuquy.furniture.dto.request.ProductRequest;
+import com.phuquy.furniture.dto.request.ProductVariantRequest;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.dto.response.ProductDTO;
+import com.phuquy.furniture.dto.response.ProductVariantDTO;
 import com.phuquy.furniture.entity.Category;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.entity.ProductVariant;
+import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.CategoryRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +38,10 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
+    private final RagService ragService;
+    private final AuditLogService auditLogService;
 
     @Transactional(readOnly = true)
     public PageResponse<ProductDTO> getProducts(
@@ -89,6 +99,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable("featuredProducts")
     public List<ProductDTO> getFeaturedProducts() {
         return productRepository.findByIsFeaturedTrueAndIsActiveTrue()
                 .stream()
@@ -111,6 +122,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(value = "featuredProducts", allEntries = true)
     public ProductDTO createProduct(ProductRequest request) {
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + request.getCategoryId()));
@@ -146,10 +158,15 @@ public class ProductService {
                 .isActive(request.getIsActive() != null ? request.getIsActive() : true)
                 .build();
 
-        return ProductDTO.fromEntity(productRepository.save(product));
+        Product saved = productRepository.save(product);
+        ragService.refreshProductEmbedding(saved);
+        auditLogService.log("CREATE_PRODUCT", "PRODUCT", String.valueOf(saved.getId()),
+                "Thêm sản phẩm mới: " + saved.getName() + " (Giá: " + saved.getPrice() + ")");
+        return ProductDTO.fromEntity(saved);
     }
 
     @Transactional
+    @CacheEvict(value = "featuredProducts", allEntries = true)
     public ProductDTO updateProduct(Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id));
@@ -184,14 +201,68 @@ public class ProductService {
         if (request.getIsFeatured() != null) product.setIsFeatured(request.getIsFeatured());
         if (request.getIsActive() != null) product.setIsActive(request.getIsActive());
 
-        return ProductDTO.fromEntity(productRepository.save(product));
+        Product saved = productRepository.save(product);
+        ragService.refreshProductEmbedding(saved);
+        auditLogService.log("UPDATE_PRODUCT", "PRODUCT", String.valueOf(saved.getId()),
+                "Cập nhật sản phẩm: " + saved.getName() + " (Giá: " + saved.getPrice() + ", Tồn kho: " + saved.getStockQuantity() + ")");
+        return ProductDTO.fromEntity(saved);
     }
 
     @Transactional
+    @CacheEvict(value = "featuredProducts", allEntries = true)
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id));
         product.setIsActive(false); // Xóa mềm để không làm hỏng dữ liệu đơn hàng
         productRepository.save(product);
+        ragService.evictProductEmbedding(id);
+        auditLogService.log("DELETE_PRODUCT", "PRODUCT", String.valueOf(id), "Ẩn sản phẩm: " + product.getName());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductVariantDTO> getProductVariants(Long productId) {
+        return productVariantRepository.findByProductIdAndIsActiveTrueOrderByIdAsc(productId)
+                .stream()
+                .map(ProductVariantDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public ProductVariantDTO addProductVariant(Long productId, ProductVariantRequest request) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + productId));
+
+        String cleanSku = request.getSku().trim().toUpperCase();
+        if (productVariantRepository.existsBySkuIgnoreCase(cleanSku)) {
+            throw new BadRequestException("Mã SKU '" + cleanSku + "' đã tồn tại trên hệ thống");
+        }
+
+        ProductVariant variant = ProductVariant.builder()
+                .product(product)
+                .sku(cleanSku)
+                .colorName(request.getColorName().trim())
+                .materialName(request.getMaterialName())
+                .dimensions(request.getDimensions())
+                .price(request.getPrice())
+                .discountPrice(request.getDiscountPrice())
+                .stockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0)
+                .imageUrl(request.getImageUrl())
+                .isActive(true)
+                .build();
+
+        ProductVariant saved = productVariantRepository.save(variant);
+        auditLogService.log("ADD_VARIANT", "PRODUCT", String.valueOf(productId),
+                "Thêm biến thể SKU " + saved.getSku() + " (" + saved.getColorName() + ")");
+        return ProductVariantDTO.fromEntity(saved);
+    }
+
+    @Transactional
+    public void deleteProductVariant(Long variantId) {
+        ProductVariant variant = productVariantRepository.findById(variantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy biến thể ID: " + variantId));
+        variant.setIsActive(false);
+        productVariantRepository.save(variant);
+        auditLogService.log("DELETE_VARIANT", "PRODUCT", String.valueOf(variantId),
+                "Ẩn biến thể SKU " + variant.getSku());
     }
 }

@@ -1,6 +1,7 @@
 package com.phuquy.furniture.controller;
 
 import com.phuquy.furniture.config.VnpayConfig;
+import com.phuquy.furniture.dto.request.VietQrWebhookDTO;
 import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.PaymentResultDTO;
 import com.phuquy.furniture.entity.Order;
@@ -11,8 +12,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -78,5 +83,67 @@ public class PaymentController {
             response.put("Message", "Payment Failed");
         }
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Webhook nhận tín hiệu thanh toán chuyển khoản ngân hàng VietQR tự động (PayOS, Casso, SePay)
+     */
+    @PostMapping("/webhook/vietqr")
+    public ResponseEntity<ApiResponse<PaymentResultDTO>> handleVietQrWebhook(
+            @RequestBody VietQrWebhookDTO webhook
+    ) {
+        log.info("Nhận Webhook chuyển khoản VietQR: {}", webhook);
+        PaymentResultDTO result = vnpayService.processVietQrWebhook(webhook);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
+    }
+
+    /**
+     * Webhook xác nhận thanh toán Ví điện tử MoMo
+     */
+    @PostMapping("/webhook/momo")
+    public ResponseEntity<ApiResponse<PaymentResultDTO>> handleMomoWebhook(
+            @RequestBody VietQrWebhookDTO webhook
+    ) {
+        log.info("Nhận Webhook MoMo: {}", webhook);
+        PaymentResultDTO result = vnpayService.processMomoWebhook(webhook);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
+    }
+
+    /**
+     * Tra cứu trạng thái thanh toán đơn hàng (phục vụ Polling từ Modal VietQR)
+     */
+    @GetMapping("/status/{orderCode}")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getPaymentStatus(
+            @PathVariable String orderCode
+    ) {
+        Map<String, Object> status = vnpayService.getOrderPaymentStatus(orderCode);
+        return ResponseEntity.ok(ApiResponse.ok("Tra cứu trạng thái đơn hàng thành công", status));
+    }
+
+    /**
+     * Đối soát giao dịch với cổng VNPAY (QueryDR)
+     */
+    @GetMapping("/vnpay/query")
+    public ResponseEntity<ApiResponse<PaymentResultDTO>> queryVnpayTransaction(
+            @RequestParam String orderCode
+    ) {
+        PaymentResultDTO result = vnpayService.queryVnpayTransaction(orderCode);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
+    }
+
+    /**
+     * Hoàn tiền giao dịch VNPAY (Chỉ dành cho Admin)
+     */
+    @PostMapping("/vnpay/refund")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<PaymentResultDTO>> refundVnpay(
+            @RequestParam String orderCode,
+            @RequestParam(required = false) BigDecimal amount,
+            @RequestParam(required = false, defaultValue = "Admin yêu cầu hoàn tiền") String reason,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        String adminEmail = userDetails != null ? userDetails.getUsername() : "admin";
+        PaymentResultDTO result = vnpayService.refundVnpayTransaction(orderCode, amount, reason, adminEmail);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
     }
 }

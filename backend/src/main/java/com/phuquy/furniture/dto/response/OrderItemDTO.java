@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 public class OrderItemDTO {
     private Long id;
     private Long productId;
+    private Long variantId;
+    private String variantLabel;
     private String productName;
     private String productThumbnail;
     private Integer quantity;
@@ -25,6 +27,8 @@ public class OrderItemDTO {
         return OrderItemDTO.builder()
                 .id(item.getId())
                 .productId(item.getProduct() != null ? item.getProduct().getId() : null)
+                .variantId(item.getVariantId())
+                .variantLabel(item.getVariantLabel())
                 .productName(item.getProductName())
                 .productThumbnail(item.getProductThumbnail())
                 .quantity(item.getQuantity())

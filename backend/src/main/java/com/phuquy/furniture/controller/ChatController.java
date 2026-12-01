@@ -20,6 +20,7 @@ public class ChatController {
     private final GroqChatService groqChatService;
     private final com.phuquy.furniture.service.ChatRateLimiterService rateLimiterService;
     private final com.phuquy.furniture.service.ChatFaqCacheService faqCacheService;
+    private final com.phuquy.furniture.service.RagService ragService;
 
     @PostMapping("/message")
     public ResponseEntity<ApiResponse<ChatMessageResponse>> sendMessage(
@@ -69,5 +70,63 @@ public class ChatController {
     public ResponseEntity<ApiResponse<ChatSessionDTO>> getHistory(@PathVariable String sessionId) {
         ChatSessionDTO history = groqChatService.getSessionHistory(sessionId);
         return ResponseEntity.ok(ApiResponse.ok(history));
+    }
+
+    @GetMapping("/faqs")
+    public ResponseEntity<ApiResponse<java.util.Map<String, String>>> getAllFaqs() {
+        return ResponseEntity.ok(ApiResponse.ok(faqCacheService.getAllFaqs()));
+    }
+
+    @PostMapping("/admin/faqs")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<java.util.Map<String, String>>> upsertFaq(
+            @RequestBody java.util.Map<String, String> body
+    ) {
+        faqCacheService.upsertFaq(body.get("keyword"), body.get("answer"));
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật tri thức FAQ cho AI thành công", faqCacheService.getAllFaqs()));
+    }
+
+    @DeleteMapping("/admin/faqs")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<java.util.Map<String, String>>> deleteFaq(@RequestParam String keyword) {
+        faqCacheService.deleteFaq(keyword);
+        return ResponseEntity.ok(ApiResponse.ok("Đã xóa mục FAQ thành công", faqCacheService.getAllFaqs()));
+    }
+
+    @GetMapping("/knowledge")
+    public ResponseEntity<ApiResponse<java.util.List<com.phuquy.furniture.entity.KnowledgeDocument>>> getAllKnowledge() {
+        return ResponseEntity.ok(ApiResponse.ok(ragService.getAllKnowledgeDocuments()));
+    }
+
+    @PostMapping("/admin/knowledge")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<com.phuquy.furniture.entity.KnowledgeDocument>> ingestKnowledgeText(
+            @RequestBody java.util.Map<String, String> body
+    ) {
+        var doc = ragService.ingestKnowledgeDocument(body.get("title"), body.get("category"), body.get("content"));
+        return ResponseEntity.ok(ApiResponse.ok("Đã nạp tài liệu tri thức vào RAG Vector Index", doc));
+    }
+
+    @PostMapping(value = "/admin/knowledge/upload", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<com.phuquy.furniture.entity.KnowledgeDocument>> uploadKnowledgeFile(
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false, defaultValue = "CẨM NANG") String category
+    ) throws java.io.IOException {
+        if (file == null || file.isEmpty()) {
+            throw new com.phuquy.furniture.exception.BadRequestException("Tệp tài liệu không được để trống");
+        }
+        String content = new String(file.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        String docTitle = (title != null && !title.isBlank()) ? title : file.getOriginalFilename();
+        var doc = ragService.ingestKnowledgeDocument(docTitle, category, content);
+        return ResponseEntity.ok(ApiResponse.ok("Đã đọc tệp và lập chỉ mục Vector RAG thành công", doc));
+    }
+
+    @DeleteMapping("/admin/knowledge/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deleteKnowledge(@PathVariable Long id) {
+        ragService.deleteKnowledgeDocument(id);
+        return ResponseEntity.ok(ApiResponse.ok("Đã xóa tài liệu tri thức", null));
     }
 }

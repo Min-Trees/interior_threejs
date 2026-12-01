@@ -3,9 +3,11 @@ package com.phuquy.furniture.service;
 import com.phuquy.furniture.dto.request.UpdateProfileRequest;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.dto.response.UserResponse;
+import com.phuquy.furniture.entity.Role;
 import com.phuquy.furniture.entity.User;
 import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
+import com.phuquy.furniture.repository.RoleRepository;
 import com.phuquy.furniture.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public UserResponse updateProfile(String email, UpdateProfileRequest request) {
@@ -50,6 +54,35 @@ public class UserService {
         }
 
         user.setStatus(user.getStatus() == User.UserStatus.ACTIVE ? User.UserStatus.BLOCKED : User.UserStatus.ACTIVE);
-        return UserResponse.fromEntity(userRepository.save(user));
+        User saved = userRepository.save(user);
+        auditLogService.log("TOGGLE_USER_STATUS", "USER", String.valueOf(saved.getId()),
+                "Đổi trạng thái tài khoản " + saved.getEmail() + " sang " + saved.getStatus().name());
+        return UserResponse.fromEntity(saved);
+    }
+
+    @Transactional
+    public UserResponse updateUserRole(Long userId, String roleName) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+
+        String normalized = roleName != null ? roleName.trim().toUpperCase() : "";
+        if (!normalized.startsWith("ROLE_")) {
+            normalized = "ROLE_" + normalized;
+        }
+        final String targetRoleName = normalized;
+
+        if (!java.util.Set.of(Role.ROLE_CUSTOMER, Role.ROLE_STAFF, Role.ROLE_WAREHOUSE, Role.ROLE_ACCOUNTANT, Role.ROLE_ADMIN)
+                .contains(targetRoleName)) {
+            throw new BadRequestException("Vai trò không hợp lệ: " + targetRoleName);
+        }
+
+        Role role = roleRepository.findByName(targetRoleName)
+                .orElseGet(() -> roleRepository.save(Role.builder().name(targetRoleName).build()));
+
+        user.setRole(role);
+        User saved = userRepository.save(user);
+        auditLogService.log("UPDATE_USER_ROLE", "USER", String.valueOf(saved.getId()),
+                "Cấp quyền " + targetRoleName + " cho tài khoản " + saved.getEmail());
+        return UserResponse.fromEntity(saved);
     }
 }

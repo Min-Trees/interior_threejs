@@ -7,17 +7,26 @@ import ProductCard from '../components/ProductCard';
 const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [heroBanner, setHeroBanner] = useState(null);
+  const [promoBanner, setPromoBanner] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [prodRes, catRes] = await Promise.all([
+        const [prodRes, catRes, cmsRes] = await Promise.all([
           api.get('/products/featured'),
           api.get('/categories'),
+          api.get('/cms/banners').catch(() => null),
         ]);
         if (prodRes.success) setFeaturedProducts(prodRes.data || []);
         if (catRes.success) setCategories(catRes.data || []);
+        if (cmsRes?.success && Array.isArray(cmsRes.data)) {
+          const hero = cmsRes.data.find((b) => b.slotKey === 'HERO_MAIN');
+          const promo = cmsRes.data.find((b) => b.slotKey === 'PROMO_STRIP');
+          if (hero) setHeroBanner(hero);
+          if (promo) setPromoBanner(promo);
+        }
       } catch (err) {
         console.error('Error fetching homepage data:', err);
       } finally {
@@ -29,12 +38,18 @@ const Home = () => {
 
   return (
     <div className="space-y-20 pb-20">
+      {promoBanner && (
+        <div className="bg-amber-500 text-stone-950 text-xs font-bold py-2 px-4 text-center">
+          🎉 {promoBanner.title} {promoBanner.subtitle ? `— ${promoBanner.subtitle}` : ''}
+        </div>
+      )}
+
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-stone-900 via-stone-900 to-stone-950 text-white py-24 sm:py-32">
         {/* Background Overlay */}
         <div className="absolute inset-0 opacity-40 mix-blend-overlay">
           <img
-            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80"
+            src={heroBanner?.imageUrl || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80'}
             alt="Hero Background"
             className="w-full h-full object-cover"
           />
@@ -48,22 +63,32 @@ const Home = () => {
             </div>
 
             <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight font-serif">
-              Nội Thất Tinh Tế, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-brand-400">
-                Tư Vấn Thông Minh
-              </span>
+              {heroBanner?.title ? (
+                <span>{heroBanner.title}</span>
+              ) : (
+                <>
+                  Nội Thất Tinh Tế, <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-brand-400">
+                    Tư Vấn Thông Minh
+                  </span>
+                </>
+              )}
             </h1>
 
             <p className="text-base sm:text-lg text-stone-300 leading-relaxed font-light">
-              Khám phá bộ sưu tập sofa da Ý, bàn ăn gỗ óc chó nguyên khối và giường ngủ phong cách Bắc Âu. Trải nghiệm trợ lý ảo <strong>Phú Quý AI</strong> tư vấn theo kích thước và phong cách phòng khách của bạn trong vài giây.
+              {heroBanner?.subtitle || (
+                <>
+                  Khám phá bộ sưu tập sofa da Ý, bàn ăn gỗ óc chó nguyên khối và giường ngủ phong cách Bắc Âu. Trải nghiệm trợ lý ảo <strong>Phú Quý AI</strong> tư vấn theo kích thước và phong cách phòng khách của bạn trong vài giây.
+                </>
+              )}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <Link
-                to="/products"
+                to={heroBanner?.ctaLink || '/products'}
                 className="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-7 py-3.5 rounded-xl shadow-lg hover:shadow-brand-500/30 transition flex items-center gap-2 text-sm"
               >
-                Khám phá bộ sưu tập <ArrowRight className="w-4 h-4" />
+                {heroBanner?.ctaText || 'Khám phá bộ sưu tập'} <ArrowRight className="w-4 h-4" />
               </Link>
               <button
                 onClick={() => {

@@ -74,6 +74,31 @@ public class Order {
     @Column(columnDefinition = "TEXT")
     private String note;
 
+    // Thông tin Hóa đơn điện tử GTGT (e-Invoice)
+    @Column(length = 200)
+    private String companyName;
+
+    @Column(length = 32)
+    private String taxCode;
+
+    @Column(length = 120)
+    private String invoiceEmail;
+
+    // Trả góp 0% (0 = thanh toán thẳng, 3/6/12 = số kỳ trả góp)
+    @Builder.Default
+    private Integer installmentMonths = 0;
+
+    // Thông tin Vận đơn & Lộ trình giao hàng (Tracking)
+    @Column(length = 80)
+    private String shippingCarrier;
+
+    @Column(length = 64)
+    private String trackingCode;
+
+    private LocalDateTime confirmedAt;
+    private LocalDateTime shippedAt;
+    private LocalDateTime completedAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
@@ -97,7 +122,8 @@ public class Order {
         COD,         // Thanh toán khi nhận hàng
         BANKING,     // Chuyển khoản ngân hàng / VietQR
         MOMO,        // Ví điện tử MoMo
-        VNPAY        // Cổng thanh toán VNPAY
+        VNPAY,       // Cổng thanh toán VNPAY
+        INSTALLMENT  // Trả góp 0% lãi suất (BNPL / Thẻ tín dụng)
     }
 
     public enum PaymentStatus {

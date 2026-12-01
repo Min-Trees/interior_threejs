@@ -7,14 +7,9 @@ import com.phuquy.furniture.dto.request.ChatMessageRequest;
 import com.phuquy.furniture.dto.response.ChatMessageResponse;
 import com.phuquy.furniture.dto.response.ChatProductCardDTO;
 import com.phuquy.furniture.dto.response.ChatSessionDTO;
-import com.phuquy.furniture.entity.ChatMessage;
-import com.phuquy.furniture.entity.ChatSession;
-import com.phuquy.furniture.entity.Product;
-import com.phuquy.furniture.entity.User;
+import com.phuquy.furniture.entity.*;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
-import com.phuquy.furniture.repository.ChatMessageRepository;
-import com.phuquy.furniture.repository.ChatSessionRepository;
-import com.phuquy.furniture.repository.UserRepository;
+import com.phuquy.furniture.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +33,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,6 +46,8 @@ public class GroqChatService {
     private final ChatSessionRepository chatSessionRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final UserRepository userRepository;
+    private final OrderRepository orderRepository;
+    private final VoucherRepository voucherRepository;
     private final UserPreferenceService userPreferenceService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
@@ -102,17 +101,27 @@ public class GroqChatService {
                     .build();
         }
 
-        // 4. RAG Pipeline: Truy xuất sản phẩm phù hợp nhất
+        // 4. RAG Pipeline: Truy xuất sản phẩm + Tài liệu tri thức qua Vector & Hybrid Search
         String queryForRag = hasImage && userText.isBlank() ? "sofa bàn ghế phòng khách hiện đại cao cấp" : userText;
         List<Product> relevantProducts = ragService.retrieveRelevantProducts(queryForRag, 4);
         String ragContext = ragService.buildRagContext(relevantProducts);
+        String knowledgeContext = ragService.buildKnowledgeContext(ragService.retrieveRelevantKnowledge(queryForRag, 2));
+        if (!knowledgeContext.isBlank()) {
+            ragContext = ragContext + "\n" + knowledgeContext;
+        }
 
-        // 5. Long-Term Customer Memory (Feature 16)
+        // 5. Agentic Tool Calling (Order Tracking, Live Voucher Lookup)
+        String toolExecutionResults = detectAndExecuteTools(userText, userEmail);
+        if (!toolExecutionResults.isBlank()) {
+            ragContext = ragContext + "\n" + toolExecutionResults;
+        }
+
+        // 6. Long-Term Customer Memory (Feature 16)
         String customerProfile = userPreferenceService.getPreference(userEmail, session.getId())
                 .map(p -> "\n[HỒ SƠ KHÁCH HÀNG: " + p.getSummary() + " -> Hãy ưu tiên gợi ý sản phẩm đúng phong cách và phân khúc này]\n")
                 .orElse("");
 
-        // 6. Xử lý phản hồi (Vision Multimodal hoặc Chat thông thường)
+        // 7. Xử lý phản hồi (Vision Multimodal hoặc Chat thông thường)
         String botReply;
         if (hasImage) {
             String imageSource = request.getImageBase64() != null ? request.getImageBase64() : request.getImageUrl();
@@ -125,18 +134,18 @@ public class GroqChatService {
             if (groqApiKey != null && !groqApiKey.isBlank() && !groqApiKey.equalsIgnoreCase("your_groq_api_key_here")) {
                 botReply = callGroqApi(userText, ragContext + customerProfile, recentHistory);
             } else {
-                botReply = generateSmartFallbackReply(userText, relevantProducts);
+                botReply = generateSmartFallbackReply(userText, relevantProducts, toolExecutionResults);
             }
         }
 
         if (botReply == null || botReply.isBlank()) {
-            botReply = generateSmartFallbackReply(userText, relevantProducts);
+            botReply = generateSmartFallbackReply(userText, relevantProducts, toolExecutionResults);
         }
 
         // Cập nhật hồ sơ khách hàng
         userPreferenceService.updateUserPreference(userEmail, session.getId(), userText);
 
-        // 7. Chuyển đổi danh sách sản phẩm gợi ý sang Card DTO và lưu metadata JSON
+        // 8. Chuyển đổi danh sách sản phẩm gợi ý sang Card DTO và lưu metadata JSON
         List<ChatProductCardDTO> productCards = relevantProducts.stream()
                 .map(ChatProductCardDTO::fromEntity)
                 .collect(Collectors.toList());
@@ -348,13 +357,23 @@ public class GroqChatService {
      * Fallback thông minh khi chưa có GROQ_API_KEY hoặc mất mạng:
      * Tự động tổng hợp câu trả lời tư vấn nội thất dựa trên đúng các sản phẩm vừa RAG được.
      */
-    private String generateSmartFallbackReply(String userMessage, List<Product> products) {
+    private String generateSmartFallbackReply(String userMessage, List<Product> products, String toolResults) {
+        StringBuilder sb = new StringBuilder();
+        if (toolResults != null && !toolResults.isBlank()) {
+            sb.append("📋 **Thông Tin Hệ Thống Tra Cứu:**\n")
+              .append(toolResults.trim())
+              .append("\n\n");
+        }
+
         if (products.isEmpty()) {
+            if (sb.length() > 0) {
+                sb.append("Anh/Chị có cần Phú Quý hỗ trợ thêm thông tin gì khác về đơn hàng hay sản phẩm nội thất không ạ?");
+                return sb.toString();
+            }
             return "Dạ chào bạn, hiện tại Showroom Phú Quý chưa tìm thấy sản phẩm hoàn toàn khớp với yêu cầu này. Bạn có thể cho Phú Quý biết rõ hơn về kích thước căn phòng hoặc mức ngân sách dự kiến để chuyên viên tư vấn hỗ trợ chu đáo nhất nhé!";
         }
 
         DecimalFormat df = new DecimalFormat("#,###");
-        StringBuilder sb = new StringBuilder();
         sb.append("Dạ chào bạn! Showroom Nội thất Phú Quý xin giới thiệu đến bạn các mẫu nội thất cao cấp rất phù hợp với nhu cầu của bạn:\n\n");
 
         for (Product p : products) {
@@ -373,6 +392,48 @@ public class GroqChatService {
         return sb.toString();
     }
 
+    private String detectAndExecuteTools(String userText, String userEmail) {
+        if (userText == null || userText.isBlank()) return "";
+        StringBuilder toolOutput = new StringBuilder();
+
+        // 1. Tool tra cứu đơn hàng (Order Tracking)
+        Pattern orderPattern = Pattern.compile("PQ[-_\\d]+", Pattern.CASE_INSENSITIVE);
+        Matcher orderMatcher = orderPattern.matcher(userText);
+        if (orderMatcher.find()) {
+            String orderCode = orderMatcher.group().toUpperCase();
+            Optional<Order> orderOpt = orderRepository.findByOrderCode(orderCode);
+            if (orderOpt.isPresent()) {
+                Order o = orderOpt.get();
+                DecimalFormat df = new DecimalFormat("#,###");
+                toolOutput.append("\n[KẾT QUẢ THỰC THI TOOL - TRA CỨU ĐƠN HÀNG]:\n")
+                        .append("- Mã đơn: ").append(o.getOrderCode()).append("\n")
+                        .append("- Trạng thái xử lý: ").append(o.getStatus().name()).append("\n")
+                        .append("- Trạng thái thanh toán: ").append(o.getPaymentStatus().name()).append(" (Hình thức: ").append(o.getPaymentMethod().name()).append(")\n")
+                        .append("- Tổng thanh toán: ").append(df.format(o.getTotalAmount())).append(" VNĐ\n")
+                        .append("- Người nhận: ").append(o.getRecipientName()).append(" (SĐT: ").append(o.getRecipientPhone()).append(")\n")
+                        .append("- Địa chỉ giao: ").append(o.getShippingAddress()).append("\n");
+            }
+        }
+
+        // 2. Tool tra cứu mã giảm giá (Active Vouchers)
+        String lower = userText.toLowerCase();
+        if (lower.contains("voucher") || lower.contains("mã giảm giá") || lower.contains("khuyến mãi") || lower.contains("giam gia")) {
+            List<Voucher> validVouchers = voucherRepository.findValidVouchers(LocalDateTime.now());
+            if (!validVouchers.isEmpty()) {
+                toolOutput.append("\n[KẾT QUẢ THỰC THI TOOL - DANH SÁCH VOUCHER KHUYẾN MÃI HIỆN TẠI]:\n");
+                for (Voucher v : validVouchers) {
+                    toolOutput.append("• Mã `").append(v.getCode()).append("`: ")
+                            .append(v.getTitle()).append(" - Giảm ")
+                            .append(v.getDiscountType() == Voucher.DiscountType.PERCENTAGE ? v.getDiscountValue() + "%" : String.format("%,.0fđ", v.getDiscountValue()))
+                            .append(" cho đơn từ ").append(String.format("%,.0fđ", v.getMinOrderValue() != null ? v.getMinOrderValue() : BigDecimal.ZERO))
+                            .append("\n");
+                }
+            }
+        }
+
+        return toolOutput.toString();
+    }
+
     /**
      * Phương thức phản hồi streaming SSE (Server-Sent Events) thời gian thực
      */
@@ -389,9 +450,14 @@ public class GroqChatService {
                 .build();
         chatMessageRepository.save(userMsg);
 
-        // 2. RAG
+        // 2. RAG & Tools
         List<Product> relevantProducts = ragService.retrieveRelevantProducts(request.getMessage(), 4);
-        String ragContext = ragService.buildRagContext(relevantProducts);
+        String baseRagContext = ragService.buildRagContext(relevantProducts);
+        String knowledgeContext = ragService.buildKnowledgeContext(ragService.retrieveRelevantKnowledge(request.getMessage(), 2));
+        String toolExecutionResults = detectAndExecuteTools(request.getMessage(), userEmail);
+        final String finalRagContext = baseRagContext
+                + (!knowledgeContext.isBlank() ? "\n" + knowledgeContext : "")
+                + (!toolExecutionResults.isBlank() ? "\n" + toolExecutionResults : "");
 
         List<ChatMessage> history = chatMessageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
         int historySize = history.size();
@@ -411,9 +477,9 @@ public class GroqChatService {
                 emitter.send(SseEmitter.event().name("meta").data(objectMapper.writeValueAsString(meta)));
 
                 if (groqApiKey != null && !groqApiKey.isBlank() && !groqApiKey.equalsIgnoreCase("your_groq_api_key_here")) {
-                    streamFromGroq(request.getMessage(), ragContext, recentHistory, emitter, fullReply);
+                    streamFromGroq(request.getMessage(), finalRagContext, recentHistory, emitter, fullReply);
                 } else {
-                    String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts);
+                    String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts, toolExecutionResults);
                     String[] words = fallbackText.split("(?<=\\s)|(?<=\\n)");
                     for (String word : words) {
                         fullReply.append(word);

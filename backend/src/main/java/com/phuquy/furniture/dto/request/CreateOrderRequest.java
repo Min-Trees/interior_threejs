@@ -21,6 +21,11 @@ public class CreateOrderRequest {
 
     private String voucherCode;
 
+    private String companyName;
+    private String taxCode;
+    private String invoiceEmail;
+    private Integer installmentMonths = 0;
+
     @NotNull(message = "Phương thức thanh toán không được để trống")
     private Order.PaymentMethod paymentMethod = Order.PaymentMethod.COD;
 }

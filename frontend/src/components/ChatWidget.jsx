@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bot, X, Send, Sparkles, RefreshCw, ShoppingBag, ExternalLink, Mic, MicOff, Calendar, Check, CheckCircle2, Image as ImageIcon } from 'lucide-react';
+import { Bot, X, Send, Sparkles, RefreshCw, ShoppingBag, ExternalLink, Mic, MicOff, Calendar, Check, CheckCircle2, Image as ImageIcon, Volume2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
@@ -112,6 +112,16 @@ const ChatWidget = () => {
         console.error('Failed to start speech recognition:', err);
       }
     }
+  };
+
+  const speakMessage = (text) => {
+    if (!window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/[*_`#>-]/g, ' ').replace(/\s+/g, ' ').trim();
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'vi-VN';
+    utterance.rate = 1.02;
+    window.speechSynthesis.speak(utterance);
   };
 
   // Welcome message
@@ -457,8 +467,20 @@ const ChatWidget = () => {
                     />
                   )}
                   {msg.content ? (
-                    <div className="prose prose-stone prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0.5 text-xs sm:text-sm">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <div className="space-y-1.5">
+                      <div className="prose prose-stone prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0.5 text-xs sm:text-sm">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      </div>
+                      {msg.sender === 'ASSISTANT' && (
+                        <button
+                          type="button"
+                          onClick={() => speakMessage(msg.content)}
+                          className="text-[10px] text-stone-400 hover:text-brand-600 flex items-center gap-1 pt-1 transition"
+                          title="Nghe trợ lý ảo đọc phản hồi"
+                        >
+                          <Volume2 className="w-3 h-3" /> Nghe tư vấn
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="flex items-center gap-1.5 py-1 text-stone-400">

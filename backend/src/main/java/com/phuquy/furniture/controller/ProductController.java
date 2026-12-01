@@ -1,9 +1,11 @@
 package com.phuquy.furniture.controller;
 
 import com.phuquy.furniture.dto.request.ProductRequest;
+import com.phuquy.furniture.dto.request.ProductVariantRequest;
 import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.dto.response.ProductDTO;
+import com.phuquy.furniture.dto.response.ProductVariantDTO;
 import com.phuquy.furniture.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -78,5 +80,27 @@ public class ProductController {
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.ok(ApiResponse.ok("Xóa sản phẩm thành công", null));
+    }
+
+    @GetMapping("/{id}/variants")
+    public ResponseEntity<ApiResponse<List<ProductVariantDTO>>> getProductVariants(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(productService.getProductVariants(id)));
+    }
+
+    @PostMapping("/{id}/variants")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductVariantDTO>> addProductVariant(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductVariantRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("Thêm biến thể SKU thành công", productService.addProductVariant(id, request)));
+    }
+
+    @DeleteMapping("/variants/{variantId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deleteProductVariant(@PathVariable Long variantId) {
+        productService.deleteProductVariant(variantId);
+        return ResponseEntity.ok(ApiResponse.ok("Xóa biến thể thành công", null));
     }
 }

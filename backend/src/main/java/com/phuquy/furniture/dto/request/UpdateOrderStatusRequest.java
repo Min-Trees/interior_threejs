@@ -11,4 +11,7 @@ public class UpdateOrderStatusRequest {
     private Order.OrderStatus status;
 
     private Order.PaymentStatus paymentStatus;
+
+    private String shippingCarrier;
+    private String trackingCode;
 }

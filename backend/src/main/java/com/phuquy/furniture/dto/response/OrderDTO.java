@@ -32,6 +32,15 @@ public class OrderDTO {
     private String recipientPhone;
     private String shippingAddress;
     private String note;
+    private String companyName;
+    private String taxCode;
+    private String invoiceEmail;
+    private Integer installmentMonths;
+    private String shippingCarrier;
+    private String trackingCode;
+    private LocalDateTime confirmedAt;
+    private LocalDateTime shippedAt;
+    private LocalDateTime completedAt;
     private String paymentUrl;
     private List<OrderItemDTO> items;
     private LocalDateTime createdAt;
@@ -57,6 +66,15 @@ public class OrderDTO {
                 .recipientPhone(order.getRecipientPhone())
                 .shippingAddress(order.getShippingAddress())
                 .note(order.getNote())
+                .companyName(order.getCompanyName())
+                .taxCode(order.getTaxCode())
+                .invoiceEmail(order.getInvoiceEmail())
+                .installmentMonths(order.getInstallmentMonths())
+                .shippingCarrier(order.getShippingCarrier())
+                .trackingCode(order.getTrackingCode())
+                .confirmedAt(order.getConfirmedAt())
+                .shippedAt(order.getShippedAt())
+                .completedAt(order.getCompletedAt())
                 .items(itemDTOs)
                 .createdAt(order.getCreatedAt())
                 .build();

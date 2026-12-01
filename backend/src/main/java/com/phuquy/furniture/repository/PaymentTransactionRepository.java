@@ -12,5 +12,11 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
 
     List<PaymentTransaction> findByOrderCodeOrderByCreatedAtDesc(String orderCode);
 
+    Optional<PaymentTransaction> findFirstByOrderCodeOrderByCreatedAtDesc(String orderCode);
+
+    default Optional<PaymentTransaction> findByOrderCode(String orderCode) {
+        return findFirstByOrderCodeOrderByCreatedAtDesc(orderCode);
+    }
+
     Optional<PaymentTransaction> findByTransactionNo(String transactionNo);
 }

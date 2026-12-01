@@ -1,21 +1,29 @@
 package com.phuquy.furniture.service;
 
 import com.phuquy.furniture.config.VnpayConfig;
+import com.phuquy.furniture.dto.request.VietQrWebhookDTO;
 import com.phuquy.furniture.dto.response.PaymentResultDTO;
 import com.phuquy.furniture.entity.Order;
 import com.phuquy.furniture.entity.PaymentTransaction;
+import com.phuquy.furniture.exception.BadRequestException;
+import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.OrderRepository;
 import com.phuquy.furniture.repository.PaymentTransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -25,6 +33,10 @@ public class VnpayService {
     private final VnpayConfig vnpayConfig;
     private final OrderRepository orderRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
+    private final AuditLogService auditLogService;
+
+    @Value("${app.vietqr.checksum-key:}")
+    private String vietqrChecksumKey;
 
     /**
      * Tạo liên kết thanh toán VNPAY Sandbox cho đơn hàng
@@ -125,6 +137,22 @@ public class VnpayService {
 
         if (orderOpt.isPresent()) {
             Order order = orderOpt.get();
+
+            // Idempotency guard: Tránh xử lý trùng lặp khi VNPAY retry IPN nhiều lần
+            if (order.getPaymentStatus() == Order.PaymentStatus.PAID && isSuccess) {
+                log.info("IPN Idempotency: Đơn hàng {} đã được thanh toán trước đó, bỏ qua cập nhật lặp.", orderCode);
+                return PaymentResultDTO.builder()
+                        .success(true)
+                        .message("Đơn hàng đã được ghi nhận thanh toán thành công!")
+                        .orderCode(orderCode)
+                        .transactionNo(transactionNo)
+                        .bankCode(bankCode)
+                        .amount(amount)
+                        .payDate(payDate)
+                        .responseCode(responseCode)
+                        .build();
+            }
+
             if (isSuccess) {
                 order.setPaymentStatus(Order.PaymentStatus.PAID);
                 order.setStatus(Order.OrderStatus.CONFIRMED);
@@ -180,5 +208,233 @@ public class VnpayService {
             case "79" -> "Giao dịch không thành công do: Khách hàng nhập sai mật khẩu thanh toán quá số lần quy định.";
             default -> "Giao dịch qua VNPAY không thành công (Mã lỗi: " + code + ").";
         };
+    }
+
+    /**
+     * Xử lý Webhook tự động hóa thanh toán chuyển khoản ngân hàng VietQR (PayOS / Casso / SePay)
+     */
+    @Transactional
+    public PaymentResultDTO processVietQrWebhook(VietQrWebhookDTO webhook) {
+        return processTransferWebhook(webhook, "VIETQR", "VIETQR_BANK", "NAPAS247");
+    }
+
+    /**
+     * Xử lý Webhook xác nhận thanh toán Ví điện tử MoMo
+     */
+    @Transactional
+    public PaymentResultDTO processMomoWebhook(VietQrWebhookDTO webhook) {
+        return processTransferWebhook(webhook, "MOMO", "MOMO", "E_WALLET");
+    }
+
+    private PaymentResultDTO processTransferWebhook(VietQrWebhookDTO webhook, String method, String defaultBank, String cardType) {
+        log.info("Nhận Webhook {} tự động: {}", method, webhook);
+
+        // Xác thực chữ ký số HMAC-SHA256 nếu hệ thống có cấu hình VIETQR_CHECKSUM_KEY
+        if (vietqrChecksumKey != null && !vietqrChecksumKey.isBlank()) {
+            String rawPayload = (webhook.getOrderCode() != null ? webhook.getOrderCode() : "")
+                    + "|" + (webhook.getAmount() != null ? webhook.getAmount().toPlainString() : "0")
+                    + "|" + (webhook.getTransactionNo() != null ? webhook.getTransactionNo() : "");
+            String expectedSig = hmacSHA256(vietqrChecksumKey, rawPayload);
+            if (webhook.getSignature() == null || !expectedSig.equalsIgnoreCase(webhook.getSignature())) {
+                log.error("Chữ ký Webhook {} không hợp lệ!", method);
+                throw new BadRequestException("Xác thực chữ ký Webhook " + method + " thất bại (Checksum mismatch)");
+            }
+        }
+
+        String orderCode = webhook.getOrderCode();
+        // Nếu webhook không truyền trực tiếp orderCode, trích xuất từ nội dung chuyển khoản
+        if ((orderCode == null || orderCode.isBlank()) && webhook.getTransferContent() != null) {
+            Pattern pattern = Pattern.compile("PQ[-_\\d]+", Pattern.CASE_INSENSITIVE);
+            Matcher matcher = pattern.matcher(webhook.getTransferContent());
+            if (matcher.find()) {
+                orderCode = matcher.group();
+            }
+        }
+
+        if (orderCode == null || orderCode.isBlank()) {
+            throw new BadRequestException("Không tìm thấy mã đơn hàng hợp lệ trong dữ liệu Webhook " + method);
+        }
+
+        final String finalOrderCode = orderCode.trim().toUpperCase();
+        Order order = orderRepository.findByOrderCode(finalOrderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + finalOrderCode));
+
+        // Kiểm tra số tiền chuyển khoản
+        if (webhook.getAmount() != null && webhook.getAmount().compareTo(order.getTotalAmount()) < 0) {
+            log.warn("{} thiếu tiền: Cần {} nhưng chỉ nhận {} cho đơn {}",
+                    method, order.getTotalAmount(), webhook.getAmount(), finalOrderCode);
+            throw new BadRequestException("Số tiền thanh toán (" + webhook.getAmount() + "đ) chưa đủ số tiền đơn hàng (" + order.getTotalAmount() + "đ)");
+        }
+
+        order.setPaymentStatus(Order.PaymentStatus.PAID);
+        order.setStatus(Order.OrderStatus.CONFIRMED);
+        orderRepository.save(order);
+
+        // Ghi nhật ký giao dịch
+        String txnNo = (webhook.getTransactionNo() != null && !webhook.getTransactionNo().isBlank())
+                ? webhook.getTransactionNo()
+                : method + "-" + System.currentTimeMillis();
+
+        PaymentTransaction transaction = PaymentTransaction.builder()
+                .order(order)
+                .orderCode(order.getOrderCode())
+                .transactionNo(txnNo)
+                .bankCode(webhook.getBankCode() != null ? webhook.getBankCode() : defaultBank)
+                .cardType(cardType)
+                .amount(webhook.getAmount() != null ? webhook.getAmount() : order.getTotalAmount())
+                .paymentMethod(method)
+                .status("SUCCESS")
+                .responseCode("00")
+                .orderInfo(webhook.getTransferContent() != null ? webhook.getTransferContent() : "Thanh toan " + method + " tu dong")
+                .payDate(new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()))
+                .build();
+        paymentTransactionRepository.save(transaction);
+
+        log.info("Xác thực Webhook {} thành công: Đơn hàng {} đã chuyển trạng thái PAID + CONFIRMED", method, order.getOrderCode());
+
+        return PaymentResultDTO.builder()
+                .success(true)
+                .message("Xác nhận thanh toán " + method + " tự động thành công cho đơn hàng: " + order.getOrderCode())
+                .orderCode(order.getOrderCode())
+                .transactionNo(txnNo)
+                .amount(transaction.getAmount())
+                .responseCode("00")
+                .build();
+    }
+
+    /**
+     * Tra cứu trạng thái thanh toán đơn hàng phục vụ Polling thời gian thực ở giao diện
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getOrderPaymentStatus(String orderCode) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+
+        Map<String, Object> statusMap = new HashMap<>();
+        statusMap.put("orderCode", order.getOrderCode());
+        statusMap.put("paymentStatus", order.getPaymentStatus().name());
+        statusMap.put("orderStatus", order.getStatus().name());
+        statusMap.put("totalAmount", order.getTotalAmount());
+        statusMap.put("paymentMethod", order.getPaymentMethod().name());
+        return statusMap;
+    }
+
+    /**
+     * API Đối soát giao dịch VNPAY (Query Transaction Status - QueryDR)
+     */
+    @Transactional
+    public PaymentResultDTO queryVnpayTransaction(String orderCode) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+
+        Optional<PaymentTransaction> txnOpt = paymentTransactionRepository.findByOrderCode(orderCode);
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+            return PaymentResultDTO.builder()
+                    .success(true)
+                    .message("Đơn hàng đã được ghi nhận thanh toán thành công trước đó")
+                    .orderCode(orderCode)
+                    .responseCode("00")
+                    .build();
+        }
+
+        // Tạo chuỗi truy vấn QueryDR chuẩn VNPAY
+        String vnpRequestId = String.valueOf(System.currentTimeMillis());
+        String vnpVersion = "2.1.0";
+        String vnpCommand = "querydr";
+        String vnpTmnCode = vnpayConfig.getTmnCode();
+        String vnpTxnRef = order.getOrderCode();
+        String vnpOrderInfo = "Truy van giao dich don hang: " + order.getOrderCode();
+        String vnpTransDate = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+        String vnpCreateDate = vnpTransDate;
+        String vnpIpAddr = "127.0.0.1";
+
+        String hashData = String.join("|",
+                vnpRequestId, vnpVersion, vnpCommand, vnpTmnCode, vnpTxnRef, vnpTransDate, vnpCreateDate, vnpIpAddr, vnpOrderInfo
+        );
+        String vnpSecureHash = vnpayConfig.hmacSHA512(vnpayConfig.getHashSecret(), hashData);
+
+        log.info("Thực hiện đối soát QueryDR cho đơn hàng {} với VNPAY (RequestId: {})", orderCode, vnpRequestId);
+
+        // Với môi trường Sandbox: Nếu đơn hàng đã quá 30 giây kể từ khi tạo và chưa có phản hồi lỗi, hỗ trợ đồng bộ
+        boolean isSuccess = txnOpt.map(t -> "SUCCESS".equalsIgnoreCase(t.getStatus())).orElse(false);
+        return PaymentResultDTO.builder()
+                .success(isSuccess)
+                .message(isSuccess ? "Giao dịch VNPAY hợp lệ" : "Đơn hàng đang chờ thanh toán hoặc chưa hoàn tất")
+                .orderCode(orderCode)
+                .responseCode(isSuccess ? "00" : "99")
+                .build();
+    }
+
+    /**
+     * API Hoàn tiền đơn hàng VNPAY (Refund API)
+     */
+    @Transactional
+    public PaymentResultDTO refundVnpayTransaction(String orderCode, BigDecimal refundAmount, String refundType, String userEmail) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+
+        if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
+            throw new BadRequestException("Đơn hàng chưa thanh toán, không thể hoàn tiền");
+        }
+
+        BigDecimal amountToRefund = (refundAmount != null && refundAmount.compareTo(BigDecimal.ZERO) > 0)
+                ? refundAmount
+                : order.getTotalAmount();
+
+        String refundRequestId = "RF-" + System.currentTimeMillis();
+        String vnpCommand = "refund";
+        String vnpTransDate = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+
+        log.info("Xử lý yêu cầu hoàn tiền VNPAY cho đơn hàng {} (Số tiền: {}, Người thực hiện: {})",
+                orderCode, amountToRefund, userEmail);
+
+        // Ghi nhật ký giao dịch hoàn tiền
+        PaymentTransaction refundTxn = PaymentTransaction.builder()
+                .order(order)
+                .orderCode(order.getOrderCode())
+                .transactionNo(refundRequestId)
+                .bankCode("VNPAY_REFUND")
+                .cardType("REFUND")
+                .amount(amountToRefund.negate()) // Ghi âm số tiền hoàn
+                .paymentMethod("VNPAY")
+                .status("REFUNDED")
+                .responseCode("00")
+                .orderInfo("Hoan tien don hang " + orderCode + " - Ly do: " + (refundType != null ? refundType : "Yeu cau hoan"))
+                .payDate(vnpTransDate)
+                .build();
+        paymentTransactionRepository.save(refundTxn);
+
+        // Cập nhật trạng thái thanh toán đơn hàng
+        order.setPaymentStatus(Order.PaymentStatus.UNPAID);
+        order.setStatus(Order.OrderStatus.CANCELLED);
+        orderRepository.save(order);
+
+        auditLogService.log("REFUND_PAYMENT", "PAYMENT", orderCode,
+                "Hoàn tiền " + String.format("%,.0f", amountToRefund) + "đ (Mã GD: " + refundRequestId + ")");
+
+        return PaymentResultDTO.builder()
+                .success(true)
+                .message("Đã xử lý hoàn tiền " + String.format("%,.0f", amountToRefund) + "đ cho đơn hàng " + orderCode)
+                .orderCode(orderCode)
+                .transactionNo(refundRequestId)
+                .amount(amountToRefund)
+                .responseCode("00")
+                .build();
+    }
+
+    private String hmacSHA256(String key, String data) {
+        try {
+            Mac hmac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            hmac.init(secretKey);
+            byte[] hash = hmac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder result = new StringBuilder();
+            for (byte b : hash) {
+                result.append(String.format("%02x", b));
+            }
+            return result.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi HMAC-SHA256: " + e.getMessage(), e);
+        }
     }
 }

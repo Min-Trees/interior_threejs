@@ -37,8 +37,12 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final VoucherService voucherService;
     private final VnpayService vnpayService;
+    private final ShippingService shippingService;
+    private final EmailService emailService;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public OrderDTO createOrder(String email, CreateOrderRequest request) {
@@ -71,17 +75,44 @@ public class OrderService {
                 .recipientPhone(request.getRecipientPhone())
                 .shippingAddress(request.getShippingAddress())
                 .note(request.getNote())
+                .companyName(request.getCompanyName())
+                .taxCode(request.getTaxCode())
+                .invoiceEmail(request.getInvoiceEmail())
+                .installmentMonths(request.getInstallmentMonths() != null ? request.getInstallmentMonths() : 0)
                 .build();
 
         for (CartItem cartItem : cart.getItems()) {
-            Product product = cartItem.getProduct();
-            if (product.getStockQuantity() < cartItem.getQuantity()) {
-                throw new BadRequestException("Sản phẩm '" + product.getName() + "' không đủ số lượng trong kho");
-            }
+            Long prodId = cartItem.getProduct().getId();
+            Product product = productRepository.findByIdWithLock(prodId)
+                    .orElseThrow(() -> new BadRequestException("Sản phẩm ID: " + prodId + " không tồn tại"));
 
-            // Trừ số lượng tồn kho
-            product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
-            productRepository.save(product);
+            Long variantId = null;
+            String variantLabel = null;
+            String itemName = product.getName();
+            String itemThumb = product.getThumbnail();
+
+            if (cartItem.getVariant() != null) {
+                ProductVariant variant = productVariantRepository.findByIdWithLock(cartItem.getVariant().getId())
+                        .orElseThrow(() -> new BadRequestException("Biến thể SKU không tồn tại"));
+                if (variant.getStockQuantity() < cartItem.getQuantity()) {
+                    throw new BadRequestException("Phiên bản '" + variant.getDisplayLabel() + "' của sản phẩm '" + product.getName() + "' không đủ tồn kho");
+                }
+                variant.setStockQuantity(variant.getStockQuantity() - cartItem.getQuantity());
+                productVariantRepository.save(variant);
+                variantId = variant.getId();
+                variantLabel = variant.getDisplayLabel();
+                itemName = product.getName() + " (" + variant.getColorName() + ")";
+                if (variant.getImageUrl() != null && !variant.getImageUrl().isBlank()) {
+                    itemThumb = variant.getImageUrl();
+                }
+            } else {
+                if (product.getStockQuantity() < cartItem.getQuantity()) {
+                    throw new BadRequestException("Sản phẩm '" + product.getName() + "' không đủ số lượng trong kho");
+                }
+                // Trừ số lượng tồn kho an toàn với khóa bi quan
+                product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
+                productRepository.save(product);
+            }
 
             BigDecimal unitPrice = cartItem.getPrice();
             BigDecimal itemTotal = unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
@@ -90,8 +121,10 @@ public class OrderService {
             OrderItem orderItem = OrderItem.builder()
                     .order(order)
                     .product(product)
-                    .productName(product.getName())
-                    .productThumbnail(product.getThumbnail())
+                    .variantId(variantId)
+                    .variantLabel(variantLabel)
+                    .productName(itemName)
+                    .productThumbnail(itemThumb)
                     .quantity(cartItem.getQuantity())
                     .unitPrice(unitPrice)
                     .totalPrice(itemTotal)
@@ -107,14 +140,20 @@ public class OrderService {
             com.phuquy.furniture.dto.request.ApplyVoucherRequest applyReq = new com.phuquy.furniture.dto.request.ApplyVoucherRequest();
             applyReq.setCode(voucherCode);
             applyReq.setOrderAmount(totalAmount);
-            com.phuquy.furniture.dto.response.ApplyVoucherResponse voucherRes = voucherService.calculateDiscount(applyReq);
+            com.phuquy.furniture.dto.response.ApplyVoucherResponse voucherRes = voucherService.calculateDiscount(applyReq, user.getId());
             discountAmount = voucherRes.getDiscountAmount();
             totalAmount = voucherRes.getFinalAmount();
-            voucherService.recordVoucherUsage(voucherCode);
+            voucherService.recordVoucherUsage(voucherCode, user, orderCode);
         }
+
+        // Tính phí vận chuyển tự động theo vùng & giá trị đơn hàng
+        ShippingService.ShippingQuote shippingQuote = shippingService.calculateShipping(request.getShippingAddress(), totalAmount);
+        BigDecimal shippingFee = shippingQuote.getShippingFee();
+        totalAmount = totalAmount.add(shippingFee);
 
         order.setDiscountAmount(discountAmount);
         order.setVoucherCode(voucherCode);
+        order.setShippingFee(shippingFee);
         order.setTotalAmount(totalAmount);
         order.setItems(orderItems);
 
@@ -123,6 +162,9 @@ public class OrderService {
         // Làm rỗng giỏ hàng
         cart.getItems().clear();
         cartItemRepository.deleteByCartId(cart.getId());
+
+        // Gửi email xác nhận đơn hàng bất đồng bộ
+        emailService.sendOrderConfirmation(user.getEmail(), savedOrder);
 
         log.info("Order created successfully: {} by {}", savedOrder.getOrderCode(), user.getEmail());
         OrderDTO orderDTO = OrderDTO.fromEntity(savedOrder);
@@ -178,12 +220,126 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + orderId));
 
-        order.setStatus(request.getStatus());
+        Order.OrderStatus oldStatus = order.getStatus();
+        Order.OrderStatus newStatus = request.getStatus();
+
+        // Nếu chuyển sang trạng thái CANCELLED và trước đó chưa hủy -> Hoàn trả tồn kho và voucher
+        if (newStatus == Order.OrderStatus.CANCELLED && oldStatus != Order.OrderStatus.CANCELLED) {
+            restoreStockAndVoucher(order);
+        }
+
+        order.setStatus(newStatus);
         if (request.getPaymentStatus() != null) {
             order.setPaymentStatus(request.getPaymentStatus());
         }
+        if (request.getShippingCarrier() != null && !request.getShippingCarrier().isBlank()) {
+            order.setShippingCarrier(request.getShippingCarrier().trim());
+        }
+        if (request.getTrackingCode() != null && !request.getTrackingCode().isBlank()) {
+            order.setTrackingCode(request.getTrackingCode().trim().toUpperCase());
+        }
 
+        // Ghi nhận dấu mốc thời gian & tự động cấp mã vận đơn khi giao hàng
+        if (newStatus == Order.OrderStatus.CONFIRMED && order.getConfirmedAt() == null) {
+            order.setConfirmedAt(LocalDateTime.now());
+        } else if (newStatus == Order.OrderStatus.SHIPPING) {
+            if (order.getConfirmedAt() == null) order.setConfirmedAt(LocalDateTime.now());
+            if (order.getShippedAt() == null) order.setShippedAt(LocalDateTime.now());
+            if (order.getShippingCarrier() == null || order.getShippingCarrier().isBlank()) {
+                order.setShippingCarrier("Phú Quý Express");
+            }
+            if (order.getTrackingCode() == null || order.getTrackingCode().isBlank()) {
+                order.setTrackingCode("VD-" + order.getOrderCode().replace("PQ-", ""));
+            }
+        } else if (newStatus == Order.OrderStatus.COMPLETED) {
+            if (order.getConfirmedAt() == null) order.setConfirmedAt(LocalDateTime.now());
+            if (order.getShippedAt() == null) order.setShippedAt(LocalDateTime.now());
+            if (order.getCompletedAt() == null) order.setCompletedAt(LocalDateTime.now());
+            order.setPaymentStatus(Order.PaymentStatus.PAID);
+        }
+
+        Order saved = orderRepository.save(order);
+        if (saved.getUser() != null) {
+            emailService.sendOrderStatusUpdate(saved.getUser().getEmail(), saved);
+        }
+        auditLogService.log("UPDATE_ORDER_STATUS", "ORDER", saved.getOrderCode(),
+                "Cập nhật trạng thái từ " + oldStatus.name() + " -> " + newStatus.name());
+
+        return OrderDTO.fromEntity(saved);
+    }
+
+    @Transactional
+    public OrderDTO cancelOrder(String orderCode, String email, String reason) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+
+        boolean isAdmin = user.getRole().getName().equals(Role.ROLE_ADMIN);
+        if (!isAdmin && (order.getUser() == null || !order.getUser().getId().equals(user.getId()))) {
+            throw new BadRequestException("Bạn không có quyền hủy đơn hàng này");
+        }
+
+        if (order.getStatus() == Order.OrderStatus.SHIPPING || order.getStatus() == Order.OrderStatus.COMPLETED) {
+            throw new BadRequestException("Đơn hàng đang giao hoặc đã hoàn thành, không thể hủy");
+        }
+
+        if (order.getStatus() == Order.OrderStatus.CANCELLED) {
+            throw new BadRequestException("Đơn hàng này đã được hủy trước đó");
+        }
+
+        order.setStatus(Order.OrderStatus.CANCELLED);
+        if (reason != null && !reason.isBlank()) {
+            order.setNote((order.getNote() != null ? order.getNote() + " | " : "") + "Lý do hủy: " + reason);
+        }
+
+        // Hoàn trả tồn kho và voucher
+        restoreStockAndVoucher(order);
+
+        log.info("Order {} cancelled by {}. Stock and voucher restored successfully.", orderCode, email);
+        auditLogService.log("CANCEL_ORDER", "ORDER", orderCode,
+                "Hủy đơn hàng bởi " + email + (reason != null ? " - Lý do: " + reason : ""));
         return OrderDTO.fromEntity(orderRepository.save(order));
+    }
+
+    @Transactional
+    public int cancelExpiredUnpaidOnlineOrders(int timeoutMinutes) {
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(timeoutMinutes);
+        List<Order> expiredOrders = orderRepository.findExpiredUnpaidOnlineOrders(cutoff);
+        int count = 0;
+        for (Order order : expiredOrders) {
+            order.setStatus(Order.OrderStatus.CANCELLED);
+            order.setNote((order.getNote() != null ? order.getNote() + " | " : "")
+                    + "Tự động hủy do quá hạn thanh toán " + timeoutMinutes + " phút");
+            restoreStockAndVoucher(order);
+            orderRepository.save(order);
+            auditLogService.log("AUTO_CANCEL_EXPIRED", "ORDER", order.getOrderCode(),
+                    "Tự động giải phóng tồn kho do đơn thanh toán online quá hạn " + timeoutMinutes + " phút");
+            count++;
+        }
+        return count;
+    }
+
+    private void restoreStockAndVoucher(Order order) {
+        if (order.getItems() != null) {
+            for (OrderItem item : order.getItems()) {
+                if (item.getVariantId() != null) {
+                    productVariantRepository.findByIdWithLock(item.getVariantId()).ifPresent(variant -> {
+                        variant.setStockQuantity(variant.getStockQuantity() + item.getQuantity());
+                        productVariantRepository.save(variant);
+                    });
+                } else if (item.getProduct() != null) {
+                    Product product = productRepository.findByIdWithLock(item.getProduct().getId())
+                            .orElse(item.getProduct());
+                    product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
+                    productRepository.save(product);
+                }
+            }
+        }
+        if (order.getVoucherCode() != null && !order.getVoucherCode().isBlank()) {
+            voucherService.revertVoucherUsage(order.getVoucherCode(), order.getOrderCode());
+        }
     }
 
     @Transactional(readOnly = true)

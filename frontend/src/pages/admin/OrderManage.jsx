@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, CheckCircle2, Clock, Truck, XCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { Eye, CheckCircle2, Clock, Truck, XCircle, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import api from '../../api/client';
+import EInvoiceModal from '../../components/EInvoiceModal';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -31,6 +32,26 @@ const OrderManage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [carrierInput, setCarrierInput] = useState('Phú Quý Express');
+  const [trackingInput, setTrackingInput] = useState('');
+
+  const handleDispatchShipping = async (order) => {
+    try {
+      const res = await api.put(`/orders/admin/${order.id}/status`, {
+        status: 'SHIPPING',
+        shippingCarrier: carrierInput || 'Phú Quý Express',
+        trackingCode: trackingInput || undefined,
+      });
+      if (res.success && res.data) {
+        alert(`Đã xuất kho & cấp mã vận đơn ${res.data.trackingCode}!`);
+        setSelectedOrder(res.data);
+        fetchOrders();
+      }
+    } catch (err) {
+      alert(err.message || 'Không thể cập nhật vận đơn');
+    }
+  };
 
   const fetchOrders = async () => {
     try {
@@ -57,6 +78,31 @@ const OrderManage = () => {
       fetchOrders();
     } catch (err) {
       alert(err.message);
+    }
+  };
+
+  const handleQueryVnpay = async (orderCode) => {
+    try {
+      const res = await api.get(`/payments/vnpay/query?orderCode=${orderCode}`);
+      alert(res.message || res.data?.message || 'Đã kiểm tra đối soát VNPAY');
+      fetchOrders();
+    } catch (err) {
+      alert(err.message || 'Lỗi đối soát giao dịch');
+    }
+  };
+
+  const handleRefundOrder = async (order) => {
+    const reason = window.prompt(`Nhập lý do hoàn tiền cho đơn ${order.orderCode}:`, 'Khách yêu cầu hủy và hoàn tiền');
+    if (!reason) return;
+    try {
+      const res = await api.post(`/payments/vnpay/refund?orderCode=${order.orderCode}&amount=${order.totalAmount}&reason=${encodeURIComponent(reason)}`);
+      if (res.success) {
+        alert(res.message || 'Hoàn tiền thành công!');
+        setSelectedOrder(null);
+        fetchOrders();
+      }
+    } catch (err) {
+      alert(err.message || 'Không thể hoàn tiền');
     }
   };
 
@@ -163,7 +209,44 @@ const OrderManage = () => {
                 <p><strong>Người nhận:</strong> {selectedOrder.recipientName} ({selectedOrder.recipientPhone})</p>
                 <p><strong>Địa chỉ:</strong> {selectedOrder.shippingAddress}</p>
                 {selectedOrder.note && <p><strong>Ghi chú:</strong> {selectedOrder.note}</p>}
+                {selectedOrder.trackingCode && (
+                  <p className="text-emerald-700 font-semibold">
+                    🚚 Vận đơn: {selectedOrder.shippingCarrier} — <span className="font-mono">{selectedOrder.trackingCode}</span>
+                  </p>
+                )}
               </div>
+
+              {selectedOrder.status !== 'CANCELLED' && selectedOrder.status !== 'COMPLETED' && (
+                <div className="p-3 bg-blue-50/70 border border-blue-200/70 rounded-xl space-y-2">
+                  <span className="font-bold text-blue-900 block">Xuất kho & Gắn mã vận đơn giao hàng:</span>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      value={carrierInput}
+                      onChange={(e) => setCarrierInput(e.target.value)}
+                      className="px-2.5 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-semibold"
+                    >
+                      <option value="Phú Quý Express">Phú Quý Express (Xe tải riêng)</option>
+                      <option value="Giao Hàng Nhanh (GHN)">Giao Hàng Nhanh (GHN)</option>
+                      <option value="GHTK">Giao Hàng Tiết Kiệm (GHTK)</option>
+                      <option value="Viettel Post">Viettel Post</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Mã vận đơn (bỏ trống để tự sinh)"
+                      value={trackingInput}
+                      onChange={(e) => setTrackingInput(e.target.value)}
+                      className="flex-1 min-w-[140px] px-2.5 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-mono uppercase"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleDispatchShipping(selectedOrder)}
+                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition"
+                    >
+                      🚚 Giao hàng
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                 {selectedOrder.items?.map((item) => (
@@ -184,7 +267,31 @@ const OrderManage = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setInvoiceOrder(selectedOrder)}
+                  className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition flex items-center gap-1"
+                >
+                  <FileText className="w-3.5 h-3.5" /> Hóa Đơn VAT
+                </button>
+                {selectedOrder.paymentMethod === 'VNPAY' && (
+                  <button
+                    onClick={() => handleQueryVnpay(selectedOrder.orderCode)}
+                    className="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs transition"
+                  >
+                    🔍 Đối soát VNPAY (QueryDR)
+                  </button>
+                )}
+                {selectedOrder.paymentStatus === 'PAID' && (
+                  <button
+                    onClick={() => handleRefundOrder(selectedOrder)}
+                    className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition"
+                  >
+                    💸 Hoàn tiền (Refund)
+                  </button>
+                )}
+              </div>
               <button
                 onClick={() => setSelectedOrder(null)}
                 className="px-5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 font-bold text-xs"
@@ -195,6 +302,12 @@ const OrderManage = () => {
           </div>
         </div>
       )}
+
+      <EInvoiceModal
+        isOpen={Boolean(invoiceOrder)}
+        order={invoiceOrder}
+        onClose={() => setInvoiceOrder(null)}
+      />
     </div>
   );
 };

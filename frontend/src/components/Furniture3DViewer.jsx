@@ -745,9 +745,8 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
 
   return (
     <div
-      className={`relative rounded-3xl overflow-hidden border border-stone-200/80 shadow-2xl transition-all duration-300 select-none bg-gradient-to-b ${
-        currentLighting.bgClass
-      } ${isFullscreen ? 'fixed inset-4 z-50 shadow-2xl' : 'w-full aspect-[4/3] min-h-[420px]'}`}
+      className={`relative rounded-3xl overflow-hidden border border-stone-200/80 shadow-2xl transition-all duration-300 select-none bg-gradient-to-b ${currentLighting.bgClass
+        } ${isFullscreen ? 'fixed inset-4 z-50 shadow-2xl' : 'w-full aspect-[4/3] min-h-[420px]'}`}
     >
       {/* 3D Canvas Mount Point */}
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
@@ -783,11 +782,10 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
                 <button
                   key={mode.id}
                   onClick={() => setLightingStyle(mode.id)}
-                  className={`p-1.5 rounded-full text-xs font-semibold transition ${
-                    active
+                  className={`p-1.5 rounded-full text-xs font-semibold transition ${active
                       ? 'bg-amber-500 text-stone-950 shadow'
                       : 'text-stone-400 hover:text-white hover:bg-stone-800'
-                  }`}
+                    }`}
                   title={mode.name}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -802,11 +800,10 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
           {/* Dimension Ruler Toggle */}
           <button
             onClick={toggleDimensions}
-            className={`p-2 rounded-xl border backdrop-blur-md transition shadow flex items-center gap-1 text-xs font-bold ${
-              showDimensions
+            className={`p-2 rounded-xl border backdrop-blur-md transition shadow flex items-center gap-1 text-xs font-bold ${showDimensions
                 ? 'bg-amber-500 text-stone-950 border-amber-400'
                 : 'bg-stone-900/80 text-stone-200 hover:bg-stone-800 border-stone-700'
-            }`}
+              }`}
             title="Bật / Tắt thước đo kích thước thực tế"
           >
             <Ruler className="w-4 h-4" />
@@ -816,11 +813,10 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
           {/* Wireframe Toggle */}
           <button
             onClick={() => setWireframeMode(!wireframeMode)}
-            className={`p-2 rounded-xl border backdrop-blur-md transition shadow ${
-              wireframeMode
+            className={`p-2 rounded-xl border backdrop-blur-md transition shadow ${wireframeMode
                 ? 'bg-amber-500 text-stone-950 border-amber-400'
                 : 'bg-stone-900/80 text-stone-200 hover:bg-stone-800 border-stone-700'
-            }`}
+              }`}
             title="Chế độ lưới kỹ thuật (Wireframe)"
           >
             <Grid className="w-4 h-4" />
@@ -829,11 +825,10 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
           {/* Auto Rotate Toggle */}
           <button
             onClick={toggleAutoRotate}
-            className={`p-2 rounded-xl border backdrop-blur-md transition shadow ${
-              autoRotate
+            className={`p-2 rounded-xl border backdrop-blur-md transition shadow ${autoRotate
                 ? 'bg-amber-500 text-stone-950 border-amber-400'
                 : 'bg-stone-900/80 text-stone-200 hover:bg-stone-800 border-stone-700'
-            }`}
+              }`}
             title="Tự động xoay 360°"
           >
             <RotateCw className="w-4 h-4" />
@@ -960,9 +955,8 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
               <button
                 key={c.id}
                 onClick={() => setActiveCategory(c.id)}
-                className={`flex-1 py-1 text-[10px] font-bold rounded-lg transition ${
-                  activeCategory === c.id ? 'bg-amber-500 text-stone-950 shadow-xs' : 'text-stone-400 hover:text-white'
-                }`}
+                className={`flex-1 py-1 text-[10px] font-bold rounded-lg transition ${activeCategory === c.id ? 'bg-amber-500 text-stone-950 shadow-xs' : 'text-stone-400 hover:text-white'
+                  }`}
               >
                 {c.label}
               </button>
@@ -977,11 +971,10 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
                 <button
                   key={preset.id}
                   onClick={() => applyMaterialPreset(preset)}
-                  className={`group relative flex-shrink-0 w-8 h-8 rounded-full border-2 transition-all transform ${
-                    isSelected
+                  className={`group relative flex-shrink-0 w-8 h-8 rounded-full border-2 transition-all transform ${isSelected
                       ? 'scale-115 border-amber-400 ring-2 ring-amber-500/40 shadow-lg'
                       : 'border-stone-700 hover:scale-105'
-                  }`}
+                    }`}
                   style={{ backgroundColor: preset.previewColor }}
                   title={`${preset.name} (${preset.badge})`}
                 >
@@ -1026,23 +1019,42 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
             </div>
 
             <div className="text-center space-y-3">
-              <div className="inline-block p-4 bg-white rounded-2xl shadow-inner">
-                {/* Clean Dynamic SVG QR Code Representation */}
-                <div className="w-44 h-44 bg-white flex flex-col items-center justify-center border-2 border-stone-900 p-2 relative rounded-xl">
-                  <QrCode className="w-36 h-36 text-stone-900" />
-                  <span className="absolute bottom-1 text-[9px] font-black tracking-widest text-brand-700 uppercase">
-                    PHU QUY AR 3D
-                  </span>
-                </div>
+              <div className="inline-block p-3 bg-white rounded-2xl shadow-inner border border-stone-700">
+                {/* Real Dynamic QR Code Generator */}
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : 'https://phuquy.com')}`}
+                  alt="Quét mã AR QuickLook"
+                  className="w-40 h-40 object-contain rounded-lg"
+                />
+                <span className="block text-[10px] font-bold text-stone-700 uppercase mt-1 tracking-wider">
+                  QUÉT BẰNG CAMERA ĐIỆN THOẠI
+                </span>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <p className="text-xs font-bold text-amber-300">
-                  Quét mã bằng Camera iPhone / Android
+                  Công nghệ WebXR / Apple QuickLook tỷ lệ 1:1
                 </p>
                 <p className="text-[11px] text-stone-400 leading-relaxed">
-                  Công nghệ WebXR / Apple QuickLook tự động mô phỏng tỷ lệ thật 1:1 trong phòng khách của bạn.
+                  Ướm trực tiếp mẫu nội thất này vào không gian phòng khách của bạn thông qua Camera điện thoại.
                 </p>
+
+                {/* Mobile direct trigger link */}
+                <div className="pt-2 flex flex-col gap-2">
+                  <a
+                    href={`intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent((typeof window !== 'undefined' ? window.location.origin : '') + getModelUrlForProduct(product))}&mode=ar_only#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;`}
+                    className="py-2 px-3 bg-stone-800 hover:bg-stone-700 text-amber-400 font-semibold text-[11px] rounded-xl border border-stone-700 transition"
+                  >
+                    📱 Mở trực tiếp trên Android (Google Scene Viewer)
+                  </a>
+                  <a
+                    rel="ar"
+                    href={getModelUrlForProduct(product)}
+                    className="py-2 px-3 bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-[11px] rounded-xl border border-stone-700 transition"
+                  >
+                    🍏 Mở trực tiếp trên iPhone / iPad (Apple AR)
+                  </a>
+                </div>
               </div>
             </div>
 

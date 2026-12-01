@@ -7,6 +7,7 @@ import com.phuquy.furniture.dto.response.DashboardStatsDTO;
 import com.phuquy.furniture.dto.response.OrderDTO;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.service.OrderService;
+import com.phuquy.furniture.service.ShippingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -24,6 +26,15 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final ShippingService shippingService;
+
+    @GetMapping("/shipping-quote")
+    public ResponseEntity<ApiResponse<ShippingService.ShippingQuote>> getShippingQuote(
+            @RequestParam(defaultValue = "") String address,
+            @RequestParam(defaultValue = "0") BigDecimal orderAmount
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(shippingService.calculateShipping(address, orderAmount)));
+    }
 
     @PostMapping
     public ResponseEntity<ApiResponse<OrderDTO>> createOrder(
@@ -48,9 +59,19 @@ public class OrderController {
         return ResponseEntity.ok(ApiResponse.ok(orderService.getOrderByCode(orderCode, userDetails.getUsername())));
     }
 
-    // Admin endpoints
+    @PostMapping("/{orderCode}/cancel")
+    public ResponseEntity<ApiResponse<OrderDTO>> cancelOrder(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable String orderCode,
+            @RequestParam(required = false) String reason
+    ) {
+        OrderDTO order = orderService.cancelOrder(orderCode, userDetails.getUsername(), reason);
+        return ResponseEntity.ok(ApiResponse.ok("Hủy đơn hàng thành công! Số lượng sản phẩm đã được hoàn trả về kho.", order));
+    }
+
+    // Admin & Operations endpoints
     @GetMapping("/admin/all")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','WAREHOUSE','ACCOUNTANT')")
     public ResponseEntity<ApiResponse<PageResponse<OrderDTO>>> getAllOrders(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size
@@ -59,7 +80,7 @@ public class OrderController {
     }
 
     @PutMapping("/admin/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','WAREHOUSE')")
     public ResponseEntity<ApiResponse<OrderDTO>> updateOrderStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateOrderStatusRequest request
@@ -69,7 +90,7 @@ public class OrderController {
     }
 
     @GetMapping("/admin/dashboard-stats")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF','WAREHOUSE','ACCOUNTANT')")
     public ResponseEntity<ApiResponse<DashboardStatsDTO>> getDashboardStats() {
         return ResponseEntity.ok(ApiResponse.ok(orderService.getDashboardStats()));
     }

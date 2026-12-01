@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, FolderTree, ShoppingCart, Calendar, ArrowLeft, LogOut, Armchair } from 'lucide-react';
+import { LayoutDashboard, Package, FolderTree, ShoppingCart, Calendar, Users, Tag, MessageSquare, History, RotateCcw, Bot, LayoutTemplate, ArrowLeft, LogOut, Armchair } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const AdminLayout = () => {
@@ -13,7 +13,14 @@ const AdminLayout = () => {
     { label: 'Quản Lý Sản Phẩm', path: '/admin/products', icon: Package },
     { label: 'Quản Lý Danh Mục', path: '/admin/categories', icon: FolderTree },
     { label: 'Quản Lý Đơn Hàng', path: '/admin/orders', icon: ShoppingCart },
+    { label: 'Đổi Trả & Bảo Hành', path: '/admin/returns', icon: RotateCcw },
+    { label: 'Quản Lý Khách Hàng', path: '/admin/users', icon: Users },
+    { label: 'Quản Lý Voucher', path: '/admin/vouchers', icon: Tag },
+    { label: 'Kiểm Duyệt Đánh Giá', path: '/admin/reviews', icon: MessageSquare },
+    { label: 'Tri Thức AI & Vector', path: '/admin/ai-knowledge', icon: Bot },
+    { label: 'Banner & CMS Trang Chủ', path: '/admin/cms', icon: LayoutTemplate },
     { label: 'Lịch Hẹn Showroom', path: '/admin/appointments', icon: Calendar },
+    { label: 'Nhật Ký Hoạt Động', path: '/admin/audit-logs', icon: History },
   ];
 
   return (
@@ -41,11 +48,10 @@ const AdminLayout = () => {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
-                    isActive
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${isActive
                       ? 'bg-brand-600 text-white shadow-md'
                       : 'hover:bg-stone-800 hover:text-white text-stone-400'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4" />
                   {item.label}

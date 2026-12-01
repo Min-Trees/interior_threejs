@@ -37,10 +37,11 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
     if (res.success && res.data) {
-      const { token: jwtToken, user: userData } = res.data;
+      const { token: jwtToken, refreshToken, user: userData } = res.data;
       setToken(jwtToken);
       setUser(userData);
       localStorage.setItem('phuquy_token', jwtToken);
+      if (refreshToken) localStorage.setItem('phuquy_refresh_token', refreshToken);
       localStorage.setItem('phuquy_user', JSON.stringify(userData));
       return userData;
     }
@@ -50,10 +51,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     const res = await api.post('/auth/register', userData);
     if (res.success && res.data) {
-      const { token: jwtToken, user: newUser } = res.data;
+      const { token: jwtToken, refreshToken, user: newUser } = res.data;
       setToken(jwtToken);
       setUser(newUser);
       localStorage.setItem('phuquy_token', jwtToken);
+      if (refreshToken) localStorage.setItem('phuquy_refresh_token', refreshToken);
       localStorage.setItem('phuquy_user', JSON.stringify(newUser));
       return newUser;
     }
@@ -61,9 +63,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    const currentToken = localStorage.getItem('phuquy_token');
+    if (currentToken) {
+      api.post('/auth/logout').catch(() => {});
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem('phuquy_token');
+    localStorage.removeItem('phuquy_refresh_token');
     localStorage.removeItem('phuquy_user');
   };
 
@@ -77,7 +84,7 @@ export const AuthProvider = ({ children }) => {
     throw new Error(res.message || 'Cập nhật thất bại');
   };
 
-  const isAdmin = user && user.role === 'ROLE_ADMIN';
+  const isAdmin = user && ['ROLE_ADMIN', 'ROLE_STAFF', 'ROLE_WAREHOUSE', 'ROLE_ACCOUNTANT'].includes(user.role);
 
   return (
     <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateProfile, isAdmin }}>

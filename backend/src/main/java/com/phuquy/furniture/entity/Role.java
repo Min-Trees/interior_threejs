@@ -20,5 +20,8 @@ public class Role {
     private String name;
 
     public static final String ROLE_CUSTOMER = "ROLE_CUSTOMER";
+    public static final String ROLE_STAFF = "ROLE_STAFF";           // Nhân viên CSKH & Tư vấn
+    public static final String ROLE_WAREHOUSE = "ROLE_WAREHOUSE";   // Thủ kho & Vận đơn
+    public static final String ROLE_ACCOUNTANT = "ROLE_ACCOUNTANT"; // Kế toán & Đối soát
     public static final String ROLE_ADMIN = "ROLE_ADMIN";
 }
