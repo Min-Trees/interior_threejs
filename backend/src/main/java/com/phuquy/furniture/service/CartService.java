@@ -39,7 +39,7 @@ public class CartService {
                 .orElseGet(() -> cartRepository.save(Cart.builder().user(user).build()));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CartDTO getCart(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));

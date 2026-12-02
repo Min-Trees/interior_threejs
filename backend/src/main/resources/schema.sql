@@ -192,6 +192,40 @@ CREATE TABLE IF NOT EXISTS product_variants (
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+-- ============================================================================
+-- Bảng đa dạng hóa sản phẩm: option cấu hình + giá trị + thông số kỹ thuật
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS product_options (
+    id BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    option_type VARCHAR(20) NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    description VARCHAR(300),
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS product_option_values (
+    id BIGSERIAL PRIMARY KEY,
+    option_id BIGINT NOT NULL REFERENCES product_options(id) ON DELETE CASCADE,
+    name VARCHAR(120) NOT NULL,
+    swatch_hex VARCHAR(20),
+    image_url VARCHAR(500),
+    price_delta NUMERIC(12, 2),
+    display_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS product_specifications (
+    id BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    spec_key VARCHAR(100) NOT NULL,
+    spec_value VARCHAR(300) NOT NULL,
+    spec_group VARCHAR(60),
+    display_order INT NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGSERIAL PRIMARY KEY,
     actor_email VARCHAR(120) NOT NULL,
@@ -227,3 +261,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_payment_order_code ON payment_transactions(order_code);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id);
 CREATE INDEX IF NOT EXISTS idx_appointments_phone ON showroom_appointments(phone);
+CREATE INDEX IF NOT EXISTS idx_product_options_product ON product_options(product_id);
+CREATE INDEX IF NOT EXISTS idx_product_option_values_option ON product_option_values(option_id);
+CREATE INDEX IF NOT EXISTS idx_product_specs_product ON product_specifications(product_id);
+CREATE INDEX IF NOT EXISTS idx_product_variants_product ON product_variants(product_id);

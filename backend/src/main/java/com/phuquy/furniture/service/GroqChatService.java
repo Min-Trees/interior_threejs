@@ -58,10 +58,10 @@ public class GroqChatService {
     @Value("${app.groq.api-url:https://api.groq.com/openai/v1/chat/completions}")
     private String groqApiUrl;
 
-    @Value("${app.groq.model:llama-3.3-70b-versatile}")
+    @Value("${app.groq.model:openai/gpt-oss-20b}")
     private String groqModel;
 
-    @Value("${app.groq.vision-model:llama-3.2-11b-vision-preview}")
+    @Value("${app.groq.vision-model:openai/gpt-oss-20b}")
     private String groqVisionModel;
 
     @Transactional
@@ -244,9 +244,11 @@ public class GroqChatService {
                     "QUY TẮC RAG BẮT BUỘC:\n" +
                     "1. CHỈ tư vấn và đưa ra thông tin dựa trên DANH SÁCH SẢN PHẨM TRUY XUẤT ĐƯỢC từ cơ sở dữ liệu dưới đây. Tuyệt đối không tự bịa đặt giá cả hoặc sản phẩm không có trong danh sách.\n" +
                     "2. Giới thiệu rõ ràng: Tên sản phẩm, Chất liệu cao cấp, Kích thước (dài x rộng x cao), Màu sắc và Mức giá ưu đãi.\n" +
-                    "3. Đưa ra lời khuyên hữu ích về phối màu, phong thủy và cách bố trí không gian sống (phòng khách, phòng ngủ, phòng ăn, phòng làm việc).\n" +
-                    "4. Sử dụng định dạng Markdown đẹp mắt (dùng gạch đầu dòng, in đậm tên sản phẩm và mức giá).\n" +
-                    "5. Kết thúc câu trả lời bằng một câu hỏi gợi mở thân thiện.\n\n" +
+                    "3. Nếu sản phẩm có mục 'Các lựa chọn cấu hình' (màu sắc / chất liệu / kích thước) hoặc 'Biến thể SKU', HÃY LIỆT KÊ CÁC LỰA CHỌN ĐÓ kèm giá và tồn kho cụ thể. Đây là thông tin quan trọng để khách hàng chọn phương án phù hợp.\n" +
+                    "4. Nếu sản phẩm có 'Thông số kỹ thuật', hãy trích dẫn các thông số phù hợp với câu hỏi của khách (chất liệu, kích thước, khả năng chịu tải, bảo hành...).\n" +
+                    "5. Đưa ra lời khuyên hữu ích về phối màu, phong thủy và cách bố trí không gian sống (phòng khách, phòng ngủ, phòng ăn, phòng làm việc, sân vườn).\n" +
+                    "6. Sử dụng định dạng Markdown đẹp mắt (dùng gạch đầu dòng, in đậm tên sản phẩm và mức giá).\n" +
+                    "7. Kết thúc câu trả lời bằng một câu hỏi gợi mở thân thiện.\n\n" +
                     ragContext;
 
             messagesPayload.add(Map.of("role", "system", "content", systemPrompt));

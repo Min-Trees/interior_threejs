@@ -129,4 +129,47 @@ public class ChatController {
         ragService.deleteKnowledgeDocument(id);
         return ResponseEntity.ok(ApiResponse.ok("Đã xóa tài liệu tri thức", null));
     }
+
+    /**
+     * Tái sinh toàn bộ Vector Embedding cho sản phẩm.
+     * Cần chạy sau khi bổ sung/sửa option, biến thể SKU hoặc thông số kỹ thuật hàng loạt
+     * để chatbot RAG nạp lại đầy đủ thông tin đa dạng hóa.
+     */
+    @PostMapping("/admin/rag/regenerate-embeddings")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> regenerateEmbeddings() {
+        int count = ragService.regenerateAllEmbeddings();
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        result.put("regenerated", count);
+        result.put("message", "Đã tái sinh " + count + " vector embedding cho sản phẩm");
+        return ResponseEntity.ok(ApiResponse.ok("Tái sinh vector embedding thành công", result));
+    }
+
+    /**
+     * Debug: xem RAG context thực tế được gửi cho LLM cho một câu hỏi.
+     */
+    @GetMapping("/admin/rag/debug-context")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> debugContext(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "4") int topK
+    ) {
+        java.util.List<com.phuquy.furniture.entity.Product> products =
+                ragService.retrieveRelevantProducts(query, topK);
+        String ctx = ragService.buildRagContext(products);
+
+        java.util.List<java.util.Map<String, Object>> items = new java.util.ArrayList<>();
+        for (com.phuquy.furniture.entity.Product p : products) {
+            java.util.Map<String, Object> m = new java.util.HashMap<>();
+            m.put("id", p.getId());
+            m.put("name", p.getName());
+            items.add(m);
+        }
+
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        result.put("retrieved", items);
+        result.put("contextLength", ctx.length());
+        result.put("context", ctx);
+        return ResponseEntity.ok(ApiResponse.ok("Debug RAG context", result));
+    }
 }

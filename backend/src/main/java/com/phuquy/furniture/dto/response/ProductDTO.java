@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -36,6 +37,17 @@ public class ProductDTO {
     private Boolean isFeatured;
     private Boolean isActive;
     private LocalDateTime createdAt;
+
+    /**
+     * Nhóm option cấu hình (màu sắc / chất liệu / kích thước).
+     * Chỉ được populate khi gọi kèm options, mặc định null để giữ response nhẹ.
+     */
+    private List<ProductOptionDTO> options;
+
+    /**
+     * Bảng thông số kỹ thuật.
+     */
+    private List<ProductSpecificationDTO> specifications;
 
     public static ProductDTO fromEntity(Product product) {
         return ProductDTO.builder()

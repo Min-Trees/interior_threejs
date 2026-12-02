@@ -2,8 +2,16 @@ package com.phuquy.furniture.service;
 
 import com.phuquy.furniture.entity.KnowledgeDocument;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.entity.ProductOption;
+import com.phuquy.furniture.entity.ProductOptionValue;
+import com.phuquy.furniture.entity.ProductSpecification;
+import com.phuquy.furniture.entity.ProductVariant;
 import com.phuquy.furniture.repository.KnowledgeDocumentRepository;
+import com.phuquy.furniture.repository.ProductOptionRepository;
+import com.phuquy.furniture.repository.ProductOptionValueRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductSpecificationRepository;
+import com.phuquy.furniture.repository.ProductVariantRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +34,10 @@ import java.util.stream.Collectors;
 public class RagService {
 
     private final ProductRepository productRepository;
+    private final ProductOptionRepository productOptionRepository;
+    private final ProductOptionValueRepository productOptionValueRepository;
+    private final ProductSpecificationRepository productSpecificationRepository;
+    private final ProductVariantRepository productVariantRepository;
 
     @Autowired(required = false)
     private KnowledgeDocumentRepository knowledgeDocumentRepository;
@@ -62,7 +74,7 @@ public class RagService {
             if (p.getEmbedding() != null && !p.getEmbedding().isBlank()) {
                 vec = parseVector(p.getEmbedding());
             } else {
-                String text = p.toRagContextText();
+                String text = buildRichRagContext(p);
                 vec = generateDenseEmbedding(text);
                 p.setEmbedding(vectorToString(vec));
                 productRepository.save(p);
@@ -80,11 +92,111 @@ public class RagService {
      */
     public void refreshProductEmbedding(Product product) {
         if (product == null || product.getId() == null) return;
-        float[] vec = generateDenseEmbedding(product.toRagContextText());
+        float[] vec = generateDenseEmbedding(buildRichRagContext(product));
         product.setEmbedding(vectorToString(vec));
         productRepository.save(product);
         vectorCache.put(product.getId(), vec);
         log.info("Đã đồng bộ Vector Embedding thời gian thực cho sản phẩm ID={}", product.getId());
+    }
+
+    /**
+     * Tái sinh toàn bộ Vector Embedding cho mọi sản phẩm đang hoạt động.
+     * Dùng sau khi bổ sung option / biến thể / thông số kỹ thuật hàng loạt.
+     */
+    @Transactional
+    public int regenerateAllEmbeddings() {
+        List<Product> products = productRepository.findByIsActiveTrue();
+        int count = 0;
+        for (Product p : products) {
+            try {
+                float[] vec = generateDenseEmbedding(buildRichRagContext(p));
+                if (vec != null) {
+                    p.setEmbedding(vectorToString(vec));
+                    productRepository.save(p);
+                    vectorCache.put(p.getId(), vec);
+                    count++;
+                }
+            } catch (Exception e) {
+                log.warn("Lỗi tái sinh embedding cho sản phẩm {}: {}", p.getId(), e.getMessage());
+            }
+        }
+        log.info("Đã tái sinh {} vector embedding cho sản phẩm", count);
+        return count;
+    }
+
+    /**
+     * Xây dựng văn bản context RAG đầy đủ cho sản phẩm, bao gồm:
+     * thông tin cơ bản + các lựa chọn cấu hình (màu sắc/chất liệu/kích thước)
+     * + biến thể SKU + bảng thông số kỹ thuật.
+     *
+     * <p>Nhờ vậy chatbot Groq biết đầy đủ các phiên bản sản phẩm để tư vấn chính xác.
+     */
+    @Transactional(readOnly = true)
+    public String buildRichRagContext(Product product) {
+        if (product == null) return "";
+
+        StringBuilder sb = new StringBuilder(product.toRagContextText());
+
+        try {
+            // 1. Các lựa chọn cấu hình (option groups + values)
+            List<ProductOption> options =
+                    productOptionRepository.findByProductIdAndIsActiveTrueOrderByDisplayOrderAsc(product.getId());
+            if (!options.isEmpty()) {
+                sb.append("\n\nCÁC LỰA CHỌN CẤU HÌNH:");
+                for (ProductOption option : options) {
+                    List<ProductOptionValue> values = productOptionValueRepository
+                            .findByOptionIdAndIsActiveTrueOrderByDisplayOrderAsc(option.getId());
+                    if (values.isEmpty()) continue;
+
+                    sb.append("\n- ").append(option.getName()).append(": ");
+                    sb.append(values.stream()
+                            .map(v -> v.getName() + (v.getPriceDelta() != null && v.getPriceDelta().signum() != 0
+                                    ? " (chênh lệch " + v.getPriceDelta().longValue() + " đ)" : ""))
+                            .collect(Collectors.joining(", ")));
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Không tải được option cho sản phẩm {}: {}", product.getId(), e.getMessage());
+        }
+
+        try {
+            // 2. Biến thể SKU (màu sắc / chất liệu / kích thước với giá riêng)
+            List<ProductVariant> variants =
+                    productVariantRepository.findByProductIdAndIsActiveTrueOrderByIdAsc(product.getId());
+            if (!variants.isEmpty()) {
+                sb.append("\n\nBIẾN THỂ SẢN PHẨM (SKU):");
+                for (ProductVariant v : variants) {
+                    sb.append("\n- ").append(v.getDisplayLabel());
+                    if (v.getPrice() != null) {
+                        sb.append(" | Giá: ").append(v.getPrice().toPlainString()).append(" đ");
+                    }
+                    if (v.getDiscountPrice() != null) {
+                        sb.append(" (ưu đãi ").append(v.getDiscountPrice().toPlainString()).append(" đ)");
+                    }
+                    if (v.getStockQuantity() != null) {
+                        sb.append(" | Tồn kho: ").append(v.getStockQuantity());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Không tải được biến thể cho sản phẩm {}: {}", product.getId(), e.getMessage());
+        }
+
+        try {
+            // 3. Bảng thông số kỹ thuật
+            List<ProductSpecification> specs =
+                    productSpecificationRepository.findByProductIdOrderByDisplayOrderAsc(product.getId());
+            if (!specs.isEmpty()) {
+                sb.append("\n\nTHÔNG SỐ KỸ THUẬT:");
+                for (ProductSpecification spec : specs) {
+                    sb.append("\n- ").append(spec.getSpecKey()).append(": ").append(spec.getSpecValue());
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Không tải được thông số cho sản phẩm {}: {}", product.getId(), e.getMessage());
+        }
+
+        return sb.toString();
     }
 
     public void evictProductEmbedding(Long productId) {
@@ -260,6 +372,23 @@ public class RagService {
         String normQuery = removeAccents(query.toLowerCase());
         Double budget = extractBudget(normQuery);
 
+        // 4b. Boost trực tiếp cho sản phẩm có tên chứa từ khóa đặc biệt trong câu hỏi
+        // (vd: "Sofa góc Florence" -> ưu tiên sản phẩm có "Florence" trong tên).
+        // RRF chỉ dùng thứ hạng nên cần cộng thêm điểm trực tiếp ở bước này.
+        Map<Long, Double> nameMatchBonus = new HashMap<>();
+        for (String term : extractDistinctiveTerms(normQuery, allProducts)) {
+            for (Product p : allProducts) {
+                String nameNorm = removeAccents(p.getName().toLowerCase());
+                String slugNorm = p.getSlug() != null
+                        ? removeAccents(p.getSlug().toLowerCase()) : "";
+                if (nameNorm.contains(term) || slugNorm.contains(term)) {
+                    nameMatchBonus.merge(p.getId(), 0.5, Double::sum);
+                }
+            }
+        }
+        rrfMap.forEach((pid, score) ->
+                rrfMap.merge(pid, nameMatchBonus.getOrDefault(pid, 0.0), Double::sum));
+
         return rrfMap.entrySet().stream()
                 .sorted((e1, e2) -> {
                     double s1 = e1.getValue();
@@ -292,12 +421,12 @@ public class RagService {
         // Tính độ dài trung bình của tài liệu
         double totalLen = 0;
         Map<Product, List<String>> tokenizedDocs = new HashMap<>();
+        Map<Product, String> corpusMap = new HashMap<>();
         for (Product p : products) {
-            String corpus = removeAccents((p.getName() + " " + (p.getMaterial() != null ? p.getMaterial() : "") + " "
-                    + (p.getDescription() != null ? p.getDescription() : "") + " "
-                    + (p.getCategory() != null ? p.getCategory().getName() : "")).toLowerCase());
+            String corpus = removeAccents(buildSearchableCorpus(p).toLowerCase());
             List<String> docTokens = Arrays.asList(corpus.split("\\s+"));
             tokenizedDocs.put(p, docTokens);
+            corpusMap.put(p, corpus);
             totalLen += docTokens.size();
         }
         double avgDocLen = products.isEmpty() ? 1.0 : totalLen / products.size();
@@ -338,6 +467,9 @@ public class RagService {
                     if (nameNorm.contains(term)) {
                         score += idf * 2.5;
                     }
+                    if (p.getSlug() != null && removeAccents(p.getSlug().toLowerCase()).contains(term)) {
+                        score += idf * 2.0;
+                    }
                 }
             }
             if (Boolean.TRUE.equals(p.getIsFeatured())) {
@@ -346,10 +478,127 @@ public class RagService {
             scores.add(new ProductScore(p, score));
         }
 
+        // Boost khi tên sản phẩm chứa nguyên cụm từ trong câu hỏi
+        // (vd: hỏi "Sofa góc Florence" -> sản phẩm có "Florence" trong tên)
+        for (String phrase : extractPhrases(cleanQuery)) {
+            if (phrase.length() < 4) continue;
+            for (ProductScore ps : scores) {
+                String nameNorm = removeAccents(ps.product.getName().toLowerCase());
+                if (nameNorm.contains(phrase)) {
+                    ps.score += 8.0;
+                } else if (ps.product.getSlug() != null
+                        && removeAccents(ps.product.getSlug().toLowerCase()).contains(phrase)) {
+                    ps.score += 5.0;
+                }
+            }
+        }
+
+        // Boost mạnh cho từ đặc biệt (tên riêng / mã sản phẩm) trong câu hỏi
+        for (String term : extractDistinctiveTerms(cleanQuery, products)) {
+            for (ProductScore ps : scores) {
+                String nameNorm = removeAccents(ps.product.getName().toLowerCase());
+                String slugNorm = ps.product.getSlug() != null
+                        ? removeAccents(ps.product.getSlug().toLowerCase()) : "";
+                if (nameNorm.contains(term) || slugNorm.contains(term)) {
+                    ps.score += 12.0;
+                }
+            }
+        }
+
         return scores.stream()
                 .sorted((a, bScore) -> Double.compare(bScore.score, a.score))
                 .limit(topK)
                 .collect(Collectors.toList());
+    }
+
+    private String buildSearchableCorpus(Product p) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(p.getName()).append(' ');
+        if (p.getSlug() != null) sb.append(p.getSlug()).append(' ');
+        if (p.getColor() != null) sb.append(p.getColor()).append(' ');
+        if (p.getMaterial() != null) sb.append(p.getMaterial()).append(' ');
+        if (p.getDimensions() != null) sb.append(p.getDimensions()).append(' ');
+        if (p.getDescription() != null) sb.append(p.getDescription()).append(' ');
+        if (p.getCategory() != null) sb.append(p.getCategory().getName()).append(' ');
+
+        if (p.getId() != null) {
+            try {
+                for (ProductOption option : productOptionRepository
+                        .findByProductIdAndIsActiveTrueOrderByDisplayOrderAsc(p.getId())) {
+                    sb.append(option.getName()).append(' ');
+                    for (ProductOptionValue v : productOptionValueRepository
+                            .findByOptionIdAndIsActiveTrueOrderByDisplayOrderAsc(option.getId())) {
+                        sb.append(v.getName()).append(' ');
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                for (ProductVariant v : productVariantRepository
+                        .findByProductIdAndIsActiveTrueOrderByIdAsc(p.getId())) {
+                    sb.append(v.getColorName()).append(' ');
+                    if (v.getMaterialName() != null) sb.append(v.getMaterialName()).append(' ');
+                    if (v.getDimensions() != null) sb.append(v.getDimensions()).append(' ');
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                for (ProductSpecification s : productSpecificationRepository
+                        .findByProductIdOrderByDisplayOrderAsc(p.getId())) {
+                    sb.append(s.getSpecKey()).append(' ').append(s.getSpecValue()).append(' ');
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return sb.toString();
+    }
+
+    private List<String> extractPhrases(String normalizedQuery) {
+        List<String> phrases = new ArrayList<>();
+        String[] words = normalizedQuery.split("\\s+");
+        for (int n = 4; n >= 2; n--) {
+            for (int i = 0; i + n <= words.length; i++) {
+                StringBuilder sb = new StringBuilder();
+                for (int j = 0; j < n; j++) {
+                    if (j > 0) sb.append(' ');
+                    sb.append(words[i + j]);
+                }
+                String phrase = sb.toString().trim();
+                if (phrase.length() >= 4 && !STOP_WORDS.contains(phrase)) {
+                    phrases.add(phrase);
+                }
+            }
+        }
+        return phrases;
+    }
+
+    /**
+     * Trích các từ đặc biệt trong câu hỏi (tên riêng / mã sản phẩm) dựa trên độ hiếm
+     * trong toàn bộ tên sản phẩm. Ví dụ: "florence" chỉ xuất hiện ở 1 sản phẩm -> rất đặc biệt.
+     */
+    private List<String> extractDistinctiveTerms(String normalizedQuery, List<Product> products) {
+        Set<String> corpus = new HashSet<>();
+        for (Product p : products) {
+            String name = removeAccents(p.getName().toLowerCase());
+            corpus.addAll(Arrays.asList(name.split("\\s+")));
+            if (p.getSlug() != null) {
+                corpus.addAll(Arrays.asList(removeAccents(p.getSlug().toLowerCase()).split("[^a-z0-9]+")));
+            }
+        }
+
+        List<String> distinctive = new ArrayList<>();
+        for (String word : normalizedQuery.split("\\s+")) {
+            if (word.length() < 4 || STOP_WORDS.contains(word)) continue;
+            int freq = 0;
+            for (String c : corpus) {
+                if (c.contains(word)) freq++;
+            }
+            // Chỉ giữ từ xuất hiện rất hiếm -> gần như chắc chắn là tên riêng
+            if (freq > 0 && freq <= 2) {
+                distinctive.add(word);
+            }
+        }
+        return distinctive;
     }
 
     /**
@@ -365,7 +614,7 @@ public class RagService {
                 if (p.getEmbedding() != null && !p.getEmbedding().isBlank()) {
                     prodVec = parseVector(p.getEmbedding());
                 } else {
-                    prodVec = generateDenseEmbedding(p.toRagContextText());
+                    prodVec = generateDenseEmbedding(buildRichRagContext(p));
                 }
                 if (prodVec != null && p.getId() != null) {
                     vectorCache.put(p.getId(), prodVec);
@@ -438,7 +687,7 @@ public class RagService {
 
     public static class ProductScore {
         public final Product product;
-        public final double score;
+        public double score;
 
         public ProductScore(Product product, double score) {
             this.product = product;
@@ -487,6 +736,7 @@ public class RagService {
         }
     }
 
+    @Transactional(readOnly = true)
     public String buildRagContext(List<Product> products) {
         if (products == null || products.isEmpty()) {
             return "Hiện tại hệ thống không tìm thấy sản phẩm cụ thể nào khớp với yêu cầu.";
@@ -514,10 +764,82 @@ public class RagService {
             sb.append("Kích thước: ").append(p.getDimensions() != null ? p.getDimensions() : "Tiêu chuẩn").append("\n");
             sb.append("Màu sắc: ").append(p.getColor() != null ? p.getColor() : "Tự nhiên").append("\n");
             sb.append("Tình trạng tồn kho: ").append(p.getStockQuantity() > 0 ? "Còn hàng (" + p.getStockQuantity() + " chiếc)" : "Tạm hết hàng").append("\n");
-            sb.append("Mô tả chi tiết: ").append(p.getDescription()).append("\n\n");
+            sb.append("Mô tả chi tiết: ").append(p.getDescription()).append("\n");
+
+            appendCustomizationDetails(sb, p);
+            sb.append("\n");
         }
 
         return sb.toString();
+    }
+
+    /**
+     * Bổ sung thông tin đa dạng hóa (lựa chọn cấu hình, biến thể SKU, thông số kỹ thuật)
+     * vào RAG context để chatbot tư vấn chính xác các phiên bản sản phẩm.
+     */
+    private void appendCustomizationDetails(StringBuilder sb, Product p) {
+        if (p.getId() == null) return;
+
+        try {
+            List<ProductOption> options =
+                    productOptionRepository.findByProductIdAndIsActiveTrueOrderByDisplayOrderAsc(p.getId());
+            if (!options.isEmpty()) {
+                sb.append("Các lựa chọn cấu hình:\n");
+                for (ProductOption option : options) {
+                    List<ProductOptionValue> values = productOptionValueRepository
+                            .findByOptionIdAndIsActiveTrueOrderByDisplayOrderAsc(option.getId());
+                    if (values.isEmpty()) continue;
+                    sb.append("  + ").append(option.getName()).append(": ");
+                    sb.append(values.stream()
+                            .map(v -> v.getName() + (v.getPriceDelta() != null && v.getPriceDelta().signum() != 0
+                                    ? " (chênh lệch " + df0(v.getPriceDelta()) + " đ)" : ""))
+                            .collect(Collectors.joining(", ")));
+                    sb.append("\n");
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không tải được option cho sản phẩm {}: {}", p.getId(), e.getMessage());
+        }
+
+        try {
+            List<ProductVariant> variants =
+                    productVariantRepository.findByProductIdAndIsActiveTrueOrderByIdAsc(p.getId());
+            if (!variants.isEmpty()) {
+                sb.append("Biến thể SKU (màu / chất liệu / kích thước):\n");
+                for (ProductVariant v : variants) {
+                    sb.append("  - ").append(v.getDisplayLabel());
+                    if (v.getPrice() != null) {
+                        sb.append(" | ").append(df0(v.getPrice())).append(" đ");
+                        if (v.getDiscountPrice() != null) {
+                            sb.append(" (ưu đãi ").append(df0(v.getDiscountPrice())).append(" đ)");
+                        }
+                    }
+                    if (v.getStockQuantity() != null && v.getStockQuantity() > 0) {
+                        sb.append(" | còn ").append(v.getStockQuantity()).append(" chiếc");
+                    }
+                    sb.append("\n");
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không tải được biến thể cho sản phẩm {}: {}", p.getId(), e.getMessage());
+        }
+
+        try {
+            List<ProductSpecification> specs =
+                    productSpecificationRepository.findByProductIdOrderByDisplayOrderAsc(p.getId());
+            if (!specs.isEmpty()) {
+                sb.append("Thông số kỹ thuật:\n");
+                for (ProductSpecification spec : specs) {
+                    sb.append("  - ").append(spec.getSpecKey()).append(": ").append(spec.getSpecValue()).append("\n");
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không tải được thông số cho sản phẩm {}: {}", p.getId(), e.getMessage());
+        }
+    }
+
+    private String df0(BigDecimal value) {
+        return new DecimalFormat("#,###").format(value);
     }
 
     private Set<String> tokenize(String text) {

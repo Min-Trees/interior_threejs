@@ -50,7 +50,11 @@ app:
   groq:
     api-key: "${GROQ_API_KEY:}"
     api-url: "https://api.groq.com/openai/v1/chat/completions"
-    model: "${GROQ_MODEL:llama-3.3-70b-versatile}"
+    model: "${GROQ_MODEL:openai/gpt-oss-20b}"
+    chat-model: "${GROQ_CHAT_MODEL:openai/gpt-oss-20b}"
+    vision-model: "${GROQ_VISION_MODEL:openai/gpt-oss-20b}"
+    content-model: "${GROQ_CONTENT_MODEL:openai/gpt-oss-20b}"
+    timeout-ms: "${GROQ_TIMEOUT_MS:60000}"
   cors:
     allowed-origins: "${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://*.railway.app,https://*.up.railway.app}"
   vnpay:

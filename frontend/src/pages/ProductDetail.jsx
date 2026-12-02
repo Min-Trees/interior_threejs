@@ -5,6 +5,8 @@ import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import Furniture3DViewer from '../components/Furniture3DViewer';
+import ProductOptions from '../components/ProductOptions';
+import ProductSpecs from '../components/ProductSpecs';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -28,6 +30,8 @@ const ProductDetail = () => {
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [options, setOptions] = useState([]);
+  const [specifications, setSpecifications] = useState([]);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -44,9 +48,11 @@ const ProductDetail = () => {
             metaDesc.setAttribute('content', res.data.description.slice(0, 160));
           }
 
-          const [revRes, varRes] = await Promise.all([
+          const [revRes, varRes, optRes, specRes] = await Promise.all([
             api.get(`/reviews/product/${res.data.id}`).catch(() => null),
             api.get(`/products/${res.data.id}/variants`).catch(() => null),
+            api.get(`/products/${res.data.id}/options`).catch(() => null),
+            api.get(`/products/${res.data.id}/specifications`).catch(() => null),
           ]);
           if (revRes?.success && revRes.data) {
             setReviews(revRes.data);
@@ -57,6 +63,12 @@ const ProductDetail = () => {
           } else {
             setVariants([]);
             setSelectedVariant(null);
+          }
+          if (optRes?.success && Array.isArray(optRes.data)) {
+            setOptions(optRes.data);
+          }
+          if (specRes?.success && Array.isArray(specRes.data)) {
+            setSpecifications(specRes.data);
           }
         }
       } catch (err) {
@@ -292,6 +304,19 @@ const ProductDetail = () => {
                 })}
               </div>
             </div>
+          )}
+
+          {/* Bảng option cấu hình (màu sắc / chất liệu / kích thước) */}
+          {options.length > 0 && (
+            <div className="space-y-2">
+              <span className="text-xs font-bold text-stone-800">Cấu hình sản phẩm:</span>
+              <ProductOptions options={options} />
+            </div>
+          )}
+
+          {/* Bảng thông số kỹ thuật */}
+          {specifications.length > 0 && (
+            <ProductSpecs specifications={specifications} />
           )}
 
           {/* Specifications Grid */}

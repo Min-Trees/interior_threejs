@@ -1,11 +1,19 @@
 package com.phuquy.furniture.controller;
 
+import com.phuquy.furniture.dto.request.ProductAiRequest;
+import com.phuquy.furniture.dto.request.ProductOptionRequest;
 import com.phuquy.furniture.dto.request.ProductRequest;
+import com.phuquy.furniture.dto.request.ProductSpecificationRequest;
 import com.phuquy.furniture.dto.request.ProductVariantRequest;
 import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.dto.response.ProductDTO;
+import com.phuquy.furniture.dto.response.ProductOptionDTO;
+import com.phuquy.furniture.dto.response.ProductSpecificationDTO;
 import com.phuquy.furniture.dto.response.ProductVariantDTO;
+import com.phuquy.furniture.entity.ProductOption;
+import com.phuquy.furniture.entity.ProductOptionValue;
+import com.phuquy.furniture.service.ProductContentService;
 import com.phuquy.furniture.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -102,5 +110,154 @@ public class ProductController {
     public ResponseEntity<ApiResponse<Void>> deleteProductVariant(@PathVariable Long variantId) {
         productService.deleteProductVariant(variantId);
         return ResponseEntity.ok(ApiResponse.ok("Xóa biến thể thành công", null));
+    }
+
+    // =====================================================================
+    // ĐA DẠNG HÓA SẢN PHẨM - OPTIONS
+    // =====================================================================
+
+    @GetMapping("/{id}/options")
+    public ResponseEntity<ApiResponse<List<ProductOptionDTO>>> getProductOptions(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(productService.getProductOptions(id)));
+    }
+
+    @PostMapping("/{id}/options")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductOptionDTO>> createProductOption(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductOptionRequest request
+    ) {
+        ProductOption.OptionType type;
+        try {
+            type = ProductOption.OptionType.valueOf(request.getOptionType().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new com.phuquy.furniture.exception.BadRequestException(
+                    "Loại option không hợp lệ: " + request.getOptionType());
+        }
+
+        List<ProductOptionValue> values = new java.util.ArrayList<>();
+        if (request.getValues() != null) {
+            for (ProductOptionRequest.ValueRequest v : request.getValues()) {
+                values.add(ProductOptionValue.builder()
+                        .name(v.getName())
+                        .swatchHex(v.getSwatchHex())
+                        .imageUrl(v.getImageUrl())
+                        .priceDelta(v.getPriceDelta())
+                        .build());
+            }
+        }
+
+        ProductOptionDTO dto = productService.createProductOption(
+                id, type, request.getName(), request.getDescription(), values);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("Thêm nhóm option thành công", dto));
+    }
+
+    @DeleteMapping("/options/{optionId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deleteProductOption(@PathVariable Long optionId) {
+        productService.deleteProductOption(optionId);
+        return ResponseEntity.ok(ApiResponse.ok("Xóa nhóm option thành công", null));
+    }
+
+    // =====================================================================
+    // ĐA DẠNG HÓA SẢN PHẨM - SPECIFICATIONS
+    // =====================================================================
+
+    @GetMapping("/{id}/specifications")
+    public ResponseEntity<ApiResponse<List<ProductSpecificationDTO>>> getProductSpecifications(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(productService.getProductSpecifications(id)));
+    }
+
+    @PostMapping("/{id}/specifications")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductSpecificationDTO>> addProductSpecification(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductSpecificationRequest request
+    ) {
+        ProductSpecificationDTO dto = productService.addProductSpecification(
+                id, request.getSpecKey(), request.getSpecValue(), request.getSpecGroup());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("Thêm thông số kỹ thuật thành công", dto));
+    }
+
+    @DeleteMapping("/specifications/{specId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deleteProductSpecification(@PathVariable Long specId) {
+        productService.deleteProductSpecification(specId);
+        return ResponseEntity.ok(ApiResponse.ok("Xóa thông số thành công", null));
+    }
+
+    // =====================================================================
+    // AI - SINH NỘI DUNG ĐA DẠNG
+    // =====================================================================
+
+    /**
+     * Sinh bộ biến thể SKU cho sản phẩm bằng Groq AI.
+     */
+    @PostMapping("/{id}/ai/variants")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<ProductVariantDTO>>> generateVariantsWithAi(
+            @PathVariable Long id,
+            @RequestBody(required = false) ProductAiRequest request
+    ) {
+        int count = request != null && request.getVariantCount() != null
+                ? Math.min(Math.max(request.getVariantCount(), 1), 10)
+                : 4;
+        List<ProductVariantDTO> variants = productService.generateVariantsWithAi(id, count);
+        return ResponseEntity.ok(ApiResponse.ok("Sinh AI " + variants.size() + " biến thể SKU thành công", variants));
+    }
+
+    /**
+     * Sinh các nhóm option cấu hình bằng Groq AI và lưu vào DB.
+     */
+    @PostMapping("/{id}/ai/options")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<ProductOptionDTO>>> generateOptionsWithAi(@PathVariable Long id) {
+        int count = productService.generateOptionsWithAi(id);
+        List<ProductOptionDTO> options = productService.getProductOptions(id);
+        return ResponseEntity.ok(ApiResponse.ok("Sinh AI " + count + " nhóm option thành công", options));
+    }
+
+    /**
+     * Sinh bảng thông số kỹ thuật bằng Groq AI và lưu vào DB.
+     */
+    @PostMapping("/{id}/ai/specifications")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<ProductSpecificationDTO>>> generateSpecificationsWithAi(@PathVariable Long id) {
+        int count = productService.generateSpecificationsWithAi(id);
+        List<ProductSpecificationDTO> specs = productService.getProductSpecifications(id);
+        return ResponseEntity.ok(ApiResponse.ok("Sinh AI " + count + " thông số thành công", specs));
+    }
+
+    /**
+     * Tái sinh mô tả sản phẩm theo giọng văn chọn.
+     */
+    @PostMapping("/{id}/ai/description")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductContentService.GeneratedDescription>> regenerateDescription(
+            @PathVariable Long id,
+            @RequestBody(required = false) ProductAiRequest request
+    ) {
+        ProductContentService.DescriptionTone tone = ProductContentService.DescriptionTone.STORY;
+        if (request != null && request.getTone() != null && !request.getTone().isBlank()) {
+            try {
+                tone = ProductContentService.DescriptionTone.valueOf(request.getTone().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+                // giữ mặc định
+            }
+        }
+        ProductContentService.GeneratedDescription result = productService.regenerateDescription(id, tone);
+        return ResponseEntity.ok(ApiResponse.ok("Sinh mô tả sản phẩm thành công", result));
+    }
+
+    /**
+     * Sinh nội dung marketing (hero, story, hướng dẫn bảo quản) cho landing page.
+     */
+    @PostMapping("/{id}/ai/marketing")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductContentService.MarketingContent>> generateMarketing(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok("Sinh nội dung marketing thành công",
+                productService.generateMarketing(id)));
     }
 }

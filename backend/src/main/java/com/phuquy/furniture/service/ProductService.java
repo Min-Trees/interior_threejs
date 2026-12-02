@@ -4,9 +4,13 @@ import com.phuquy.furniture.dto.request.ProductRequest;
 import com.phuquy.furniture.dto.request.ProductVariantRequest;
 import com.phuquy.furniture.dto.response.PageResponse;
 import com.phuquy.furniture.dto.response.ProductDTO;
+import com.phuquy.furniture.dto.response.ProductOptionDTO;
+import com.phuquy.furniture.dto.response.ProductSpecificationDTO;
 import com.phuquy.furniture.dto.response.ProductVariantDTO;
 import com.phuquy.furniture.entity.Category;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.entity.ProductOption;
+import com.phuquy.furniture.entity.ProductOptionValue;
 import com.phuquy.furniture.entity.ProductVariant;
 import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
@@ -42,6 +46,8 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final RagService ragService;
     private final AuditLogService auditLogService;
+    private final ProductCustomizationService productCustomizationService;
+    private final ProductContentService productContentService;
 
     @Transactional(readOnly = true)
     public PageResponse<ProductDTO> getProducts(
@@ -264,5 +270,173 @@ public class ProductService {
         productVariantRepository.save(variant);
         auditLogService.log("DELETE_VARIANT", "PRODUCT", String.valueOf(variantId),
                 "Ẩn biến thể SKU " + variant.getSku());
+    }
+
+    // =====================================================================
+    // ĐA DẠNG HÓA SẢN PHẨM - OPTIONS & SPECIFICATIONS
+    // =====================================================================
+
+    @Transactional(readOnly = true)
+    public List<ProductOptionDTO> getProductOptions(Long productId) {
+        requireProduct(productId);
+        return productCustomizationService.getOptions(productId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductSpecificationDTO> getProductSpecifications(Long productId) {
+        requireProduct(productId);
+        return productCustomizationService.getSpecifications(productId);
+    }
+
+    @Transactional
+    public int generateOptionsWithAi(Long productId) {
+        requireProduct(productId);
+        int count = productCustomizationService.generateOptionsWithAi(productId);
+        auditLogService.log("GENERATE_OPTIONS", "PRODUCT", String.valueOf(productId),
+                "Sinh AI " + count + " nhóm option cấu hình");
+        return count;
+    }
+
+    @Transactional
+    public int generateSpecificationsWithAi(Long productId) {
+        requireProduct(productId);
+        int count = productCustomizationService.generateSpecificationsWithAi(productId);
+        auditLogService.log("GENERATE_SPECS", "PRODUCT", String.valueOf(productId),
+                "Sinh AI " + count + " thông số kỹ thuật");
+        return count;
+    }
+
+    @Transactional
+    public ProductOptionDTO createProductOption(Long productId, ProductOption.OptionType type, String name,
+                                               String description, List<ProductOptionValue> values) {
+        requireProduct(productId);
+        ProductOptionDTO dto = productCustomizationService.createOption(productId, type, name, description, values);
+        auditLogService.log("CREATE_OPTION", "PRODUCT", String.valueOf(productId),
+                "Thêm nhóm option " + type + " - " + name);
+        return dto;
+    }
+
+    @Transactional
+    public void deleteProductOption(Long optionId) {
+        productCustomizationService.deleteOption(optionId);
+        auditLogService.log("DELETE_OPTION", "PRODUCT_OPTION", String.valueOf(optionId),
+                "Xóa nhóm option ID " + optionId);
+    }
+
+    @Transactional
+    public ProductSpecificationDTO addProductSpecification(Long productId, String key, String value, String group) {
+        requireProduct(productId);
+        ProductSpecificationDTO dto = productCustomizationService.addSpecification(productId, key, value, group);
+        auditLogService.log("CREATE_SPEC", "PRODUCT", String.valueOf(productId),
+                "Thêm thông số " + key + " = " + value);
+        return dto;
+    }
+
+    @Transactional
+    public void deleteProductSpecification(Long specId) {
+        productCustomizationService.deleteSpecification(specId);
+        auditLogService.log("DELETE_SPEC", "PRODUCT_SPEC", String.valueOf(specId),
+                "Xóa thông số ID " + specId);
+    }
+
+    // =====================================================================
+    // SINH BIẾN THỂ SKU BẰNG AI
+    // =====================================================================
+
+    /**
+     * Sinh bộ biến thể SKU cho sản phẩm bằng Groq AI và lưu vào DB.
+     */
+    @Transactional
+    public List<ProductVariantDTO> generateVariantsWithAi(Long productId, int count) {
+        Product product = requireProduct(productId);
+
+        List<ProductContentService.GeneratedVariant> generated =
+                productContentService.generateVariants(product, product.getCategory(), count);
+
+        List<ProductVariantDTO> saved = new ArrayList<>();
+        String baseSku = buildBaseSku(product);
+
+        int index = 1;
+        for (ProductContentService.GeneratedVariant g : generated) {
+            String sku = baseSku + "-" + String.format("%02d", index++);
+
+            // Tránh trùng SKU
+            String finalSku = sku;
+            int suffix = 1;
+            while (productVariantRepository.existsBySkuIgnoreCase(finalSku)) {
+                finalSku = sku + "-R" + suffix++;
+            }
+
+            ProductVariant variant = ProductVariant.builder()
+                    .product(product)
+                    .sku(finalSku)
+                    .colorName(g.colorName() != null ? g.colorName() : "Mặc định")
+                    .materialName(g.materialName())
+                    .dimensions(g.dimensions())
+                    .price(g.price() != null ? g.price() : product.getPrice())
+                    .discountPrice(g.discountPrice())
+                    .stockQuantity(g.stockQuantity() != null ? g.stockQuantity() : 0)
+                    .imageUrl(product.getThumbnail())
+                    .isActive(true)
+                    .build();
+
+            saved.add(ProductVariantDTO.fromEntity(productVariantRepository.save(variant)));
+        }
+
+        auditLogService.log("GENERATE_VARIANTS", "PRODUCT", String.valueOf(productId),
+                "Sinh AI " + saved.size() + " biến thể SKU");
+        return saved;
+    }
+
+    // =====================================================================
+    // SINH NỘI DUNG AI CHO SẢN PHẨM
+    // =====================================================================
+
+    @Transactional
+    public ProductContentService.GeneratedDescription regenerateDescription(Long productId,
+                                                                        ProductContentService.DescriptionTone tone) {
+        Product product = requireProduct(productId);
+
+        ProductContentService.GeneratedDescription generated =
+                productContentService.generateDescription(product, tone);
+
+        if (generated.aiGenerated() && generated.description() != null && !generated.description().isBlank()) {
+            product.setDescription(generated.description());
+            productRepository.save(product);
+            ragService.refreshProductEmbedding(product);
+            auditLogService.log("REGENERATE_DESCRIPTION", "PRODUCT", String.valueOf(productId),
+                    "Tái sinh mô tả sản phẩm bằng AI (giọng " + tone + ")");
+        }
+        return generated;
+    }
+
+    @Transactional
+    public ProductContentService.MarketingContent generateMarketing(Long productId) {
+        Product product = requireProduct(productId);
+        return productContentService.generateMarketing(product, product.getCategory());
+    }
+
+    // =====================================================================
+    // HELPER
+    // =====================================================================
+
+    private Product requireProduct(Long productId) {
+        return productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + productId));
+    }
+
+    /**
+     * Sinh SKU gốc từ slug sản phẩm, giới hạn 48 ký tự (cột SKU dài 64).
+     */
+    private String buildBaseSku(Product product) {
+        String slug = product.getSlug() != null ? product.getSlug() : "SP";
+        String base = slug.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
+        if (base.length() > 48) {
+            base = base.substring(0, 48);
+        }
+        if (base.isBlank()) {
+            base = "SP" + product.getId();
+        }
+        return base;
     }
 }
