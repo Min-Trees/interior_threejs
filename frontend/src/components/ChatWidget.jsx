@@ -253,7 +253,10 @@ const ChatWidget = () => {
           if (line.startsWith('event:')) {
             currentEvent = line.replace('event:', '').trim();
           } else if (line.startsWith('data:')) {
-            const dataStr = line.replace('data:', '').trim();
+            // CHỈ bỏ 1 khoảng trắng ngay sau "data:" - KHÔNG dùng trim() vì
+            // token khoảng trắng là nội dung hợp lệ, trim() sẽ xóa mất.
+            const rawData = line.slice(5).replace(/^ /, '');
+            const dataStr = rawData.trim();
 
             if (currentEvent === 'meta') {
               try {
@@ -273,9 +276,18 @@ const ChatWidget = () => {
                 console.error('Error parsing SSE meta:', e);
               }
             } else if (currentEvent === 'token') {
+              // Token được backend gửi dưới dạng JSON string để giữ nguyên
+              // khoảng trắng và ký tự markdown. Fallback về raw nếu không parse được.
+              let token = rawData;
+              try {
+                const parsed = JSON.parse(rawData);
+                if (typeof parsed === 'string') token = parsed;
+              } catch (e) {
+                token = rawData;
+              }
               setMessages((prev) =>
                 prev.map((msg) =>
-                  msg.id === botMsgId ? { ...msg, content: msg.content + dataStr } : msg
+                  msg.id === botMsgId ? { ...msg, content: msg.content + token } : msg
                 )
               );
             } else if (currentEvent === 'done' || dataStr === '[DONE]') {

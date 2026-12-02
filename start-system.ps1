@@ -118,35 +118,37 @@ if (Test-Port -Port 8080) {
     $backendLog = Join-Path $LOG_DIR "backend.log"
     Write-Host "  [*] Dang khoi dong backend (log: logs\backend.log)..." -ForegroundColor Yellow
 
-    # Nap bien moi tu .env vao process moi (dinh dang cho file .cmd)
+    # Nap bien moi tu .env vao process moi (hai dinh dang: cho .cmd va cho .ps1)
     $envFile = Join-Path $ROOT_DIR ".env"
     $envLines = @()
+    $envLinesPS = @()
     if (Test-Path $envFile) {
         foreach ($line in Get-Content $envFile -ErrorAction SilentlyContinue) {
             $t = $line.Trim()
             if ($t -and -not $t.StartsWith("#") -and $t.Contains("=")) {
                 $k, $v = $t.Split("=", 2)
                 $envLines += "set `"$($k.Trim())=$($v.Trim())`""
+                $envLinesPS += "`$env:$($k.Trim())='$($v.Trim())'"
             }
         }
     }
 
     # Runner: nap bien .env roi chay Maven. Log duoc ghi truc tiep bang redirect trong .cmd
+    # Luu y: trong file .cmd, dong bat dau bang "---" se bi cmd.exe parse sai.
+    #       Do duoc bo dau gach, chi ghi "PHU QUY BACKEND (8080)".
     $runner = @"
 @echo off
 title PHU QUY BACKEND (8080)
 cd /d "$BACKEND_DIR"
 $($envLines -join "`r`n")
-(
-echo Groq model: %GROQ_CONTENT_MODEL%
-echo.
-echo --- PHU QUY BACKEND (8080) ---
-echo.
-) > "$backendLog" 2>&1
+echo Groq model: %GROQ_CONTENT_MODEL% > "$backendLog"
+echo PHU QUY BACKEND (8080) >> "$backendLog"
+echo. >> "$backendLog"
 call mvnw.cmd spring-boot:run >> "$backendLog" 2>&1
 "@
     $runnerFile = Join-Path $LOG_DIR "_backend_runner.cmd"
     [System.IO.File]::WriteAllText($runnerFile, $runner, [System.Text.Encoding]::Default)
+    # Xoa log CU truoc khi chay (khong xoa sau, se lam mat log vua ghi)
     if (Test-Path $backendLog) { Remove-Item $backendLog -Force -ErrorAction SilentlyContinue }
 
     # Bat cua so backend (hien thi cho nguoi dung). Redirect nam trong file .cmd
@@ -157,8 +159,27 @@ call mvnw.cmd spring-boot:run >> "$backendLog" 2>&1
     if (Wait-Port -Port 8080 -TimeoutSec 120 -Label "Backend") {
         Write-Host "  [+] Backend: http://localhost:8080/api/v1" -ForegroundColor Green
     } else {
-        Write-Host "  [!] Backend khong len. Xem logs\backend.log" -ForegroundColor Red
-        Get-Content $backendLog -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "      $_" -ForegroundColor DarkGray }
+        Write-Host "  [!] Backend chua len qua cmd.exe - thu lai bang PowerShell runner..." -ForegroundColor Yellow
+        # Fallback: chay truc tiep bang PowerShell voi RedirectStandardOutput
+        $psRunner = @"
+`$ErrorActionPreference='Continue'
+Set-Location '$BACKEND_DIR'
+$($envLinesPS -join "`r`n")
+Write-Host '--- PHU QUY BACKEND (8080) ---' -ForegroundColor Cyan
+& .\mvnw.cmd spring-boot:run
+"@
+        $psRunnerFile = Join-Path $LOG_DIR "_backend_runner.ps1"
+        [System.IO.File]::WriteAllText($psRunnerFile, $psRunner, [System.Text.Encoding]::UTF8)
+        Start-Process powershell -ArgumentList "-NoExit", "-ExecutionPolicy", "Bypass", "-File", "`"$psRunnerFile`"" `
+            -WorkingDirectory $BACKEND_DIR -WindowStyle Minimized `
+            -RedirectStandardOutput $backendLog -RedirectStandardError $backendLog | Out-Null
+
+        if (Wait-Port -Port 8080 -TimeoutSec 120 -Label "Backend (fallback)") {
+            Write-Host "  [+] Backend: http://localhost:8080/api/v1" -ForegroundColor Green
+        } else {
+            Write-Host "  [!] Backend van khong len. Xem logs\backend.log" -ForegroundColor Red
+            Get-Content $backendLog -Tail 25 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "      $_" -ForegroundColor DarkGray }
+        }
     }
 }
 
@@ -184,7 +205,7 @@ if (Test-Port -Port 5173) {
 @echo off
 title PHU QUY FRONTEND (5173)
 cd /d "$FRONTEND_DIR"
-echo --- PHU QUY FRONTEND (5173) ---
+echo PHU QUY FRONTEND (5173)
 echo.
 call npm run dev -- --host > "$frontendLog" 2>&1
 "@

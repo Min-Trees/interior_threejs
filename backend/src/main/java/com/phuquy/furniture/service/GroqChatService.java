@@ -485,7 +485,8 @@ public class GroqChatService {
                     String[] words = fallbackText.split("(?<=\\s)|(?<=\\n)");
                     for (String word : words) {
                         fullReply.append(word);
-                        emitter.send(SseEmitter.event().name("token").data(word));
+                        emitter.send(SseEmitter.event().name("token")
+                                .data(objectMapper.writeValueAsString(word)));
                         Thread.sleep(20);
                     }
                 }
@@ -562,7 +563,11 @@ public class GroqChatService {
                             String delta = choices.get(0).path("delta").path("content").asText("");
                             if (!delta.isEmpty()) {
                                 fullReply.append(delta);
-                                emitter.send(SseEmitter.event().name("token").data(delta));
+                                // Gửi token dưới dạng JSON string để giữ nguyên khoảng trắng
+                                // và ký tự markdown (*, #, |) - SSE serializer sẽ loại bỏ
+                                // data rỗng/whitespace nếu gửi thẳng chuỗi thô.
+                                emitter.send(SseEmitter.event().name("token")
+                                        .data(objectMapper.writeValueAsString(delta)));
                             }
                         }
                     } catch (Exception ignored) {}
