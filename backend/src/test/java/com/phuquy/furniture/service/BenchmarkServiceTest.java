@@ -2,7 +2,11 @@ package com.phuquy.furniture.service;
 
 import com.phuquy.furniture.entity.Category;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.repository.ProductOptionRepository;
+import com.phuquy.furniture.repository.ProductOptionValueRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductSpecificationRepository;
+import com.phuquy.furniture.repository.ProductVariantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,11 +25,28 @@ class BenchmarkServiceTest {
     @Mock
     private ProductRepository productRepository;
 
+    @Mock
+    private ProductOptionRepository productOptionRepository;
+
+    @Mock
+    private ProductOptionValueRepository productOptionValueRepository;
+
+    @Mock
+    private ProductSpecificationRepository productSpecificationRepository;
+
+    @Mock
+    private ProductVariantRepository productVariantRepository;
+
     private BenchmarkService benchmarkService;
 
     @BeforeEach
     void setUp() {
-        RagService ragService = new RagService(productRepository);
+        RagService ragService = new RagService(
+                productRepository,
+                productOptionRepository,
+                productOptionValueRepository,
+                productSpecificationRepository,
+                productVariantRepository);
         benchmarkService = new BenchmarkService(productRepository, ragService);
 
         Category catSofa = Category.builder().id(1L).name("Sofa").build();

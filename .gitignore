@@ -20,6 +20,9 @@ build/
 .env.*.local
 *.log
 
+# Runtime logs & generated launcher scripts
+logs/
+
 # IDE & Editor files
 .idea/
 .vscode/

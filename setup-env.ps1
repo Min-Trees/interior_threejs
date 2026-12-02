@@ -1,6 +1,13 @@
 # ==============================================================================
 # PHU QUY LUXURY FURNITURE - AUTO SETUP ENVIRONMENT (POWERSHELL)
+#
+#   powershell -ExecutionPolicy Bypass -File setup-env.ps1          # giu .env cu
+#   powershell -ExecutionPolicy Bypass -File setup-env.ps1 -Force   # ghi de .env
 # ==============================================================================
+
+param(
+    [switch]$Force
+)
 
 Write-Host ""
 Write-Host "=============================================================" -ForegroundColor Cyan
@@ -72,8 +79,12 @@ $Lines = @(
     "JWT_SECRET=9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b",
     "",
     "# Groq LLM API Configuration",
+    "# -> Do lai key that tai https://console.groq.com/keys roi gan vao bien GROQ_API_KEY",
     "GROQ_API_KEY=your_groq_api_key_here",
-    "GROQ_MODEL=llama-3.3-70b-versatile",
+    "GROQ_MODEL=openai/gpt-oss-20b",
+    "GROQ_CHAT_MODEL=openai/gpt-oss-20b",
+    "GROQ_CONTENT_MODEL=openai/gpt-oss-20b",
+    "GROQ_VISION_MODEL=openai/gpt-oss-20b",
     "",
     "# VNPay Sandbox Test Credentials",
     "VNP_TMN_CODE=2QXUI4J4",
@@ -84,13 +95,22 @@ $Lines = @(
 
 $Content = $Lines -join [System.Environment]::NewLine
 
-[System.IO.File]::WriteAllText($EnvPath, $Content, [System.Text.Encoding]::UTF8)
-Write-Host "[+] Da tao tep: $EnvPath" -ForegroundColor Green
+# KHONG ghi de file .env dang ton tai (truong hop nguoi dung da cau hinh key that)
+if ((Test-Path $EnvPath) -and -not $Force) {
+    Write-Host "[i] File .env da ton tai - GIU NGUYEN (khong ghi de key da cau hinh)." -ForegroundColor Green
+} else {
+    [System.IO.File]::WriteAllText($EnvPath, $Content, [System.Text.Encoding]::UTF8)
+    Write-Host "[+] Da tao tep: $EnvPath" -ForegroundColor Green
+}
 
 $BackendDir = Join-Path $RootPath "backend"
-if (Test-Path $BackendDir) {
-    [System.IO.File]::WriteAllText($BackendEnvPath, $Content, [System.Text.Encoding]::UTF8)
-    Write-Host "[+] Da tao ban sao: $BackendEnvPath" -ForegroundColor Green
+if ($BackendDir -and (Test-Path $BackendDir)) {
+    if ((Test-Path $BackendEnvPath) -and -not $Force) {
+        Write-Host "[i] File backend\.env da ton tai - giu nguyen." -ForegroundColor Green
+    } else {
+        [System.IO.File]::WriteAllText($BackendEnvPath, $Content, [System.Text.Encoding]::UTF8)
+        Write-Host "[+] Da tao ban sao: $BackendEnvPath" -ForegroundColor Green
+    }
 }
 
 # Kiem tra ket noi TCP
