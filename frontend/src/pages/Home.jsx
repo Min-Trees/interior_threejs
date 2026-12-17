@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, ShieldCheck, Truck, Clock, Compass, Armchair, ChevronRight } from 'lucide-react';
 import api from '../api/client';
 import ProductCard from '../components/ProductCard';
+import RecentlyViewed from '../components/RecentlyViewed';
 
 const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -267,6 +268,8 @@ const Home = () => {
           </div>
         )}
       </section>
+
+      <RecentlyViewed />
 
       {/* 4. RAG AI Chatbot Highlight Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

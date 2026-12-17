@@ -162,6 +162,19 @@ const ProductManage = () => {
     }
   };
 
+  const handleApplyAiDescription = async (description) => {
+    if (!attributeProduct) return;
+    const payload = { ...formData, description };
+    setFormData((prev) => ({ ...prev, description }));
+    try {
+      await api.put(`/products/${attributeProduct.id}`, payload);
+      alert('Đã áp dụng mô tả AI và lưu vào sản phẩm!');
+      fetchProducts();
+    } catch (err) {
+      alert(err.message || 'Đã điền mô tả vào form nhưng lưu thất bại');
+    }
+  };
+
   const handleDelete = async (id) => {
     if (window.confirm('Bạn có chắc chắn muốn ngưng kinh doanh sản phẩm này?')) {
       try {
@@ -512,6 +525,7 @@ const ProductManage = () => {
           product={attributeProduct}
           onClose={() => setAttributeProduct(null)}
           onChanged={fetchProducts}
+          onApplyDescription={handleApplyAiDescription}
         />
       )}
     </div>

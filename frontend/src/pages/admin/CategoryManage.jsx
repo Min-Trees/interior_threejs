@@ -12,8 +12,23 @@ const CategoryManage = () => {
     slug: '',
     description: '',
     imageUrl: '',
+    parentId: '',
     displayOrder: 0,
   });
+
+  /** Sắp xếp danh mục theo cây cha → con để dễ nhìn trong bảng & dropdown. */
+  const buildTreeRows = (list) => {
+    const rows = [];
+    const visit = (parentId, depth) => {
+      list.filter((c) => (c.parentId || null) === parentId)
+        .forEach((c) => { rows.push({ ...c, depth }); visit(c.id, depth + 1); });
+    };
+    visit(null, 0);
+    // đưa các node có cha không tồn tại vào cuối (tránh mất dữ liệu)
+    list.filter((c) => !rows.some((r) => r.id === c.id)).forEach((c) => rows.push({ ...c, depth: 0 }));
+    return rows;
+  };
+  const treeRows = buildTreeRows(categories);
 
   const fetchCategories = async () => {
     try {
@@ -33,7 +48,7 @@ const CategoryManage = () => {
 
   const openCreateModal = () => {
     setEditingCat(null);
-    setFormData({ name: '', slug: '', description: '', imageUrl: '', displayOrder: categories.length + 1 });
+    setFormData({ name: '', slug: '', description: '', imageUrl: '', parentId: '', displayOrder: categories.length + 1 });
     setModalOpen(true);
   };
 
@@ -44,6 +59,7 @@ const CategoryManage = () => {
       slug: c.slug,
       description: c.description || '',
       imageUrl: c.imageUrl || '',
+      parentId: c.parentId || '',
       displayOrder: c.displayOrder || 0,
     });
     setModalOpen(true);
@@ -52,11 +68,12 @@ const CategoryManage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = { ...formData, parentId: formData.parentId ? Number(formData.parentId) : null };
       if (editingCat) {
-        await api.put(`/categories/${editingCat.id}`, formData);
+        await api.put(`/categories/${editingCat.id}`, payload);
         alert('Cập nhật danh mục thành công!');
       } else {
-        await api.post('/categories', formData);
+        await api.post('/categories', payload);
         alert('Tạo danh mục mới thành công!');
       }
       setModalOpen(false);
@@ -105,7 +122,7 @@ const CategoryManage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100 font-medium">
-            {categories.map((c) => (
+            {treeRows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50/60 transition">
                 <td className="px-4 py-3">
                   <img
@@ -114,7 +131,11 @@ const CategoryManage = () => {
                     className="w-10 h-10 rounded-lg object-cover bg-stone-100"
                   />
                 </td>
-                <td className="px-4 py-3 font-bold text-stone-900">{c.name}</td>
+                <td className="px-4 py-3 font-bold text-stone-900" style={{ paddingLeft: 16 + c.depth * 20 }}>
+                  {c.depth > 0 && <span className="text-stone-300 mr-1">└─</span>}
+                  {c.name}
+                  {c.parentName && <span className="text-[10px] text-stone-400 ml-1 font-normal">({c.parentName})</span>}
+                </td>
                 <td className="px-4 py-3 font-mono text-stone-500">{c.slug}</td>
                 <td className="px-4 py-3 text-stone-500 max-w-xs truncate">{c.description}</td>
                 <td className="px-4 py-3 font-mono">{c.displayOrder}</td>
@@ -161,6 +182,22 @@ const CategoryManage = () => {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"
                 />
+              </div>
+
+              <div>
+                <label className="font-semibold text-stone-700 block mb-1">Danh mục cha (để trống = gốc)</label>
+                <select
+                  value={formData.parentId}
+                  onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"
+                >
+                  <option value="">— Danh mục gốc —</option>
+                  {treeRows.filter((c) => c.id !== editingCat?.id).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {'— '.repeat(c.depth)}{c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

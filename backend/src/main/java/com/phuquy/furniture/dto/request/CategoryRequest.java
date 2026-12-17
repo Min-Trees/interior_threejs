@@ -15,5 +15,7 @@ public class CategoryRequest {
 
     private String imageUrl;
 
+    private Long parentId;
+
     private Integer displayOrder = 0;
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ShoppingBag, Check, Shield, Truck, Sparkles, ArrowLeft, ArrowRight, Ruler, Layers, Palette, Scale, Box, Image as ImageIcon, Star, ShieldCheck, MessageSquare } from 'lucide-react';
+import { trackProductView } from '../components/RecentlyViewed';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -41,6 +42,7 @@ const ProductDetail = () => {
         const res = await api.get(`/products/slug/${slug}`);
         if (res.success && res.data) {
           setProduct(res.data);
+          trackProductView(res.data);
           setSelectedImage(res.data.thumbnail || '');
           // Cập nhật SEO Document Title & Meta Description động
           document.title = `${res.data.name} | Nội Thất Phú Quý`;

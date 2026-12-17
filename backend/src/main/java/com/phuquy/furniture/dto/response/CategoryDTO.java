@@ -18,6 +18,8 @@ public class CategoryDTO {
     private String slug;
     private String description;
     private String imageUrl;
+    private Long parentId;
+    private String parentName;
     private Integer displayOrder;
     private LocalDateTime createdAt;
 
@@ -28,6 +30,8 @@ public class CategoryDTO {
                 .slug(category.getSlug())
                 .description(category.getDescription())
                 .imageUrl(category.getImageUrl())
+                .parentId(category.getParent() != null ? category.getParent().getId() : null)
+                .parentName(category.getParent() != null ? category.getParent().getName() : null)
                 .displayOrder(category.getDisplayOrder())
                 .createdAt(category.getCreatedAt())
                 .build();

@@ -34,6 +34,11 @@ public class Category {
     @Column(length = 500)
     private String imageUrl;
 
+    /** Danh mục cha (null = danh mục gốc). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private Category parent;
+
     @Builder.Default
     private Integer displayOrder = 0;
 

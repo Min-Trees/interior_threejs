@@ -1,29 +1,19 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Search, User as UserIcon, LogOut, Shield, Menu, X, Armchair, Heart, Scale } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShoppingBag, User as UserIcon, LogOut, Shield, Menu, X, Armchair, Heart, Scale } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
+import SearchAutocomplete from './SearchAutocomplete';
 
 const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
   const { cart } = useCart();
   const { wishlistCount } = useWishlist();
   const { compareCount } = useCompare();
-  const [keyword, setKeyword] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
-  const navigate = useNavigate();
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (keyword.trim()) {
-      navigate(`/products?keyword=${encodeURIComponent(keyword.trim())}`);
-      setKeyword('');
-      setMobileMenuOpen(false);
-    }
-  };
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 transition-all shadow-sm">
@@ -65,16 +55,9 @@ const Navbar = () => {
           </nav>
 
           {/* Search bar - shown at xl to preserve space on lg and mobile */}
-          <form onSubmit={handleSearch} className="hidden xl:flex items-center relative w-44 2xl:w-60 flex-shrink-0">
-            <input
-              type="text"
-              placeholder="Tìm sofa, bàn ăn..."
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-100 border border-stone-200 rounded-full focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
-            />
-            <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 pointer-events-none" />
-          </form>
+          <div className="hidden xl:block flex-shrink-0">
+            <SearchAutocomplete />
+          </div>
 
           {/* Actions - strictly flex-shrink-0 and flex-nowrap */}
           <div className="flex items-center gap-1 sm:gap-2.5 md:gap-3 flex-shrink-0 flex-nowrap">
@@ -216,16 +199,9 @@ const Navbar = () => {
       {/* Mobile Nav Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top duration-200">
-          <form onSubmit={handleSearch} className="relative mb-3">
-            <input
-              type="text"
-              placeholder="Tìm kiếm nội thất (sofa, bàn ăn...)..."
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-stone-100 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
-          </form>
+          <div className="mb-3">
+            <SearchAutocomplete mobile onDone={() => setMobileMenuOpen(false)} />
+          </div>
 
           <div className="space-y-1 text-sm font-medium text-stone-800 border-b border-stone-100 pb-3">
             <Link to="/" onClick={() => setMobileMenuOpen(false)} className="block py-2 px-3 rounded-lg hover:bg-stone-50 hover:text-brand-600 transition">Trang Chủ</Link>

@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS categories (
     id BIGSERIAL PRIMARY KEY,
+    parent_id BIGINT REFERENCES categories(id) ON DELETE RESTRICT,
     name VARCHAR(100) NOT NULL,
     slug VARCHAR(100) UNIQUE NOT NULL,
     description TEXT,
@@ -338,6 +339,9 @@ CREATE INDEX IF NOT EXISTS idx_product_variants_product ON product_variants(prod
 -- BỔ SUNG CỘT MỚI (idempotent) — giữ schema.sql đồng bộ với JPA entities.
 -- Hibernate ddl-auto=update cũng tự tạo, nhưng block này giúp DB trống chạy sạch.
 -- ==============================================================================
+ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS parent_id BIGINT REFERENCES categories(id) ON DELETE RESTRICT;
+
 ALTER TABLE products
     ADD COLUMN IF NOT EXISTS width_cm DOUBLE PRECISION,
     ADD COLUMN IF NOT EXISTS height_cm DOUBLE PRECISION,

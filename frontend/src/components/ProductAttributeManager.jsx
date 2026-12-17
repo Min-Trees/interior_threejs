@@ -15,7 +15,7 @@ const TABS = [
  * Quản lý thuộc tính sản phẩm (biến thể / option / thông số) + sinh nội dung AI.
  * Dùng chung trong modal quản lý sản phẩm của admin.
  */
-const ProductAttributeManager = ({ product, onClose, onChanged }) => {
+const ProductAttributeManager = ({ product, onClose, onChanged, onApplyDescription }) => {
   const [tab, setTab] = useState('variants');
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
@@ -292,6 +292,12 @@ const ProductAttributeManager = ({ product, onClose, onChanged }) => {
                   </select>
                   <button disabled={busy === 'description'} onClick={() => runAi('description', 'description', { tone: aiTone })}
                     className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg text-[11px] disabled:opacity-50">Sinh mô tả</button>
+                  {onApplyDescription && aiResult?.key === 'description' && aiResult.data?.description && (
+                    <button onClick={() => { onApplyDescription(aiResult.data.description); onClose(); }}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px]">
+                      Áp dụng vào form & lưu
+                    </button>
+                  )}
                   <button disabled={busy === 'marketing'} onClick={() => runAi('marketing', 'marketing', null)}
                     className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] disabled:opacity-50">Nội dung Marketing</button>
                 </div>
