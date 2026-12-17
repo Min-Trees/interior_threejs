@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bot, X, Send, Sparkles, RefreshCw, ShoppingBag, ExternalLink, Mic, MicOff, Calendar, Check, CheckCircle2, Image as ImageIcon, Volume2 } from 'lucide-react';
+import { Bot, X, Send, Sparkles, RefreshCw, ShoppingBag, ExternalLink, Mic, MicOff, Calendar, Check, CheckCircle2, Image as ImageIcon, Volume2, History, ChevronLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
@@ -24,6 +24,9 @@ const ChatWidget = () => {
   const [inputMessage, setInputMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState(() => localStorage.getItem('phuquy_chat_session') || null);
+  const [sessions, setSessions] = useState([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -53,6 +56,48 @@ const ChatWidget = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages, loading]);
+
+  // Tải danh sách phiên khi mở widget (chỉ user đăng nhập)
+  useEffect(() => {
+    if (!isOpen || !user) return;
+    api.get('/chat/sessions').then((res) => {
+      if (res.success && res.data) setSessions(res.data);
+    }).catch(() => {});
+  }, [isOpen, user]);
+
+  const openHistory = () => {
+    setShowHistory(true);
+    if (user) api.get('/chat/sessions').then((res) => {
+      if (res.success && res.data) setSessions(res.data);
+    }).catch(() => {});
+  };
+
+  const handleOpenSession = async (sid) => {
+    setLoadingHistory(true);
+    try {
+      const res = await api.get(`/chat/history/${sid}`);
+      if (res.success && res.data) {
+        const parsed = (res.data.messages || []).map((m) => {
+          let products = [];
+          try { products = m.productMetadata ? JSON.parse(m.productMetadata) : []; } catch { products = []; }
+          return {
+            id: m.id || `${sid}-${m.createdAt}`,
+            sender: (m.sender || 'ASSISTANT').toUpperCase() === 'USER' ? 'USER' : 'ASSISTANT',
+            content: m.content,
+            suggestedProducts: Array.isArray(products) ? products : [],
+          };
+        });
+        setMessages(parsed.length ? parsed : [{ id: 'empty-session', sender: 'ASSISTANT', content: 'Phiên này chưa có tin nhắn.', suggestedProducts: [] }]);
+        setSessionId(sid);
+        localStorage.setItem('phuquy_chat_session', sid);
+        setShowHistory(false);
+      }
+    } catch (err) {
+      alert(err.message || 'Không tải được lịch sử phiên');
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
 
   // Set default appointment form when user changes
   useEffect(() => {
@@ -409,7 +454,7 @@ const ChatWidget = () => {
 
       {/* Chat Drawer Window */}
       {isOpen && (
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[430px] h-[620px] max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[430px] h-[620px] max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-brand-900 via-stone-900 to-brand-950 text-white p-4 flex items-center justify-between shadow-md">
             <div className="flex items-center gap-3">
@@ -431,6 +476,13 @@ const ChatWidget = () => {
             </div>
 
             <div className="flex items-center gap-1">
+              <button
+                onClick={() => showHistory ? setShowHistory(false) : openHistory()}
+                className="p-1.5 text-stone-300 hover:text-white rounded-lg hover:bg-white/10 transition"
+                title="Lịch sử trò chuyện"
+              >
+                <History className="w-4 h-4" />
+              </button>
               {/* Showroom appointment trigger */}
               <button
                 onClick={() => setAppointmentModalOpen(true)}
@@ -456,6 +508,37 @@ const ChatWidget = () => {
               </button>
             </div>
           </div>
+
+          {/* Session History Sidebar */}
+          {showHistory && (
+            <div className="absolute inset-0 top-[72px] z-20 bg-white flex flex-col">
+              <div className="px-4 py-2 border-b border-stone-200 flex items-center justify-between">
+                <h4 className="text-xs font-bold text-stone-900">Lịch sử trò chuyện</h4>
+                <button onClick={() => setShowHistory(false)} className="text-stone-400 hover:text-stone-700"><ChevronLeft className="w-4 h-4" /></button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                {!user && <p className="text-xs text-stone-400">Đăng nhập để xem lại các phiên tư vấn trước.</p>}
+                {user && sessions.length === 0 && <p className="text-xs text-stone-400">Chưa có phiên trò chuyện nào được lưu.</p>}
+                {user && sessions.map((s) => (
+                  <button key={s.sessionId} onClick={() => handleOpenSession(s.sessionId)} disabled={loadingHistory}
+                    className={`w-full text-left p-3 rounded-2xl border text-xs transition ${
+                      s.sessionId === sessionId ? 'border-brand-500 bg-brand-50' : 'border-stone-200 bg-stone-50 hover:bg-stone-100'
+                    }`}>
+                    <p className="font-bold text-stone-900 truncate">{s.title || 'Cuộc trò chuyện tư vấn'}</p>
+                    <p className="text-[10px] text-stone-400 mt-0.5">
+                      {s.createdAt ? new Date(s.createdAt).toLocaleString('vi-VN') : ''}
+                    </p>
+                  </button>
+                ))}
+              </div>
+              <div className="p-3 border-t border-stone-200">
+                <button onClick={() => { resetChat(); setShowHistory(false); }}
+                  className="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl">
+                  + Bắt đầu phiên mới
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Message Stream */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-stone-50/70 text-xs sm:text-sm">

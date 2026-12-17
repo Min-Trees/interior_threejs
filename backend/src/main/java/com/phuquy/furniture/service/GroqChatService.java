@@ -8,6 +8,7 @@ import com.phuquy.furniture.dto.response.ChatMessageResponse;
 import com.phuquy.furniture.dto.response.ChatProductCardDTO;
 import com.phuquy.furniture.dto.response.ChatSessionDTO;
 import com.phuquy.furniture.entity.*;
+import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -183,10 +184,30 @@ public class GroqChatService {
     }
 
     @Transactional(readOnly = true)
-    public ChatSessionDTO getSessionHistory(String sessionId) {
+    public List<ChatSessionDTO> getMySessions(String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+        return chatSessionRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
+                .map(s -> ChatSessionDTO.builder()
+                        .sessionId(s.getId())
+                        .title(s.getTitle())
+                        .createdAt(s.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public ChatSessionDTO getSessionHistory(String sessionId, String userEmail) {
         ChatSession session = chatSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiên trò chuyện"));
 
+        if (userEmail != null) {
+            User user = userRepository.findByEmail(userEmail).orElse(null);
+            if (session.getUser() != null && user != null
+                    && !session.getUser().getId().equals(user.getId())) {
+                throw new BadRequestException("Bạn không có quyền xem phiên trò chuyện này");
+            }
+        }
         List<ChatMessage> messages = chatMessageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
 
         List<ChatSessionDTO.HistoryMessageDTO> msgDTOs = messages.stream().map(m ->

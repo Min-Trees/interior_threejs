@@ -66,9 +66,22 @@ public class ChatController {
         return groqChatService.streamMessage(request, userEmail);
     }
 
+    @GetMapping("/sessions")
+    public ResponseEntity<ApiResponse<java.util.List<ChatSessionDTO>>> getMySessions(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String userEmail = userDetails != null ? userDetails.getUsername() : null;
+        if (userEmail == null) {
+            return ResponseEntity.ok(ApiResponse.ok(java.util.Collections.emptyList()));
+        }
+        return ResponseEntity.ok(ApiResponse.ok(groqChatService.getMySessions(userEmail)));
+    }
+
     @GetMapping("/history/{sessionId}")
-    public ResponseEntity<ApiResponse<ChatSessionDTO>> getHistory(@PathVariable String sessionId) {
-        ChatSessionDTO history = groqChatService.getSessionHistory(sessionId);
+    public ResponseEntity<ApiResponse<ChatSessionDTO>> getHistory(
+            @PathVariable String sessionId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String userEmail = userDetails != null ? userDetails.getUsername() : null;
+        ChatSessionDTO history = groqChatService.getSessionHistory(sessionId, userEmail);
         return ResponseEntity.ok(ApiResponse.ok(history));
     }
 

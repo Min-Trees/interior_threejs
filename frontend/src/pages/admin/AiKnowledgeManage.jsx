@@ -13,6 +13,10 @@ const AiKnowledgeManage = () => {
   const [keyword, setKeyword] = useState('');
   const [answer, setAnswer] = useState('');
   const [syncing, setSyncing] = useState(false);
+  const [debugQuery, setDebugQuery] = useState('Sofa da Ý cho phòng khách hiện đại');
+  const [debugTopK, setDebugTopK] = useState(4);
+  const [debugResult, setDebugResult] = useState(null);
+  const [debugging, setDebugging] = useState(false);
 
   const fetchAll = async () => {
     try {
@@ -118,6 +122,22 @@ const AiKnowledgeManage = () => {
     }
   };
 
+  const handleDebugContext = async (e) => {
+    e.preventDefault();
+    if (!debugQuery.trim()) return;
+    setDebugging(true); setDebugResult(null);
+    try {
+      const res = await api.get('/chat/admin/rag/debug-context', {
+        params: { query: debugQuery, topK: debugTopK },
+      });
+      if (res.success) setDebugResult(res.data);
+    } catch (err) {
+      alert(err.message || 'Không truy xuất được RAG context');
+    } finally {
+      setDebugging(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -153,6 +173,12 @@ const AiKnowledgeManage = () => {
           className={`px-4 py-2 rounded-xl transition ${activeTab === 'faqs' ? 'bg-brand-600 text-white shadow' : 'bg-white text-stone-600 border border-stone-200'}`}
         >
           ⚡ Câu Hỏi Thường Gặp FAQ ({Object.keys(faqs).length})
+        </button>
+        <button
+          onClick={() => setActiveTab('debug')}
+          className={`px-4 py-2 rounded-xl transition ${activeTab === 'debug' ? 'bg-brand-600 text-white shadow' : 'bg-white text-stone-600 border border-stone-200'}`}
+        >
+          🔍 Debug RAG Context
         </button>
       </div>
 
@@ -243,7 +269,7 @@ const AiKnowledgeManage = () => {
             ))}
           </div>
         </div>
-      ) : (
+      ) : activeTab === 'faqs' ? (
         <div className="space-y-6">
           <form onSubmit={handleSaveFaq} className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-4 text-xs">
             <h2 className="text-sm font-bold text-stone-900 font-serif flex items-center gap-2">
@@ -310,6 +336,48 @@ const AiKnowledgeManage = () => {
               </div>
             )}
           </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <form onSubmit={handleDebugContext} className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-4 text-xs">
+            <h2 className="text-sm font-bold text-stone-900 font-serif flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" /> Xem Context RAG Thực Tế Gửi Cho LLM
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="md:col-span-3">
+                <label className="font-semibold text-stone-700 block mb-1">Câu hỏi thử nghiệm</label>
+                <input value={debugQuery} onChange={(e) => setDebugQuery(e.target.value)}
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl" />
+              </div>
+              <div>
+                <label className="font-semibold text-stone-700 block mb-1">Top K</label>
+                <input type="number" min="1" max="10" value={debugTopK} onChange={(e) => setDebugTopK(Number(e.target.value))}
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl" />
+              </div>
+            </div>
+            <button type="submit" disabled={debugging}
+              className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow disabled:opacity-50">
+              {debugging ? 'Đang truy xuất...' : 'Chạy Debug'}
+            </button>
+          </form>
+
+          {debugResult && (
+            <div className="space-y-4">
+              <div className="bg-stone-900 text-emerald-300 p-5 rounded-3xl text-xs whitespace-pre-wrap font-mono max-h-96 overflow-y-auto">
+                {typeof debugResult.context === 'string' ? debugResult.context : JSON.stringify(debugResult, null, 2)}
+              </div>
+              {Array.isArray(debugResult.retrieved) && (
+                <div className="bg-white rounded-3xl border border-stone-200 divide-y divide-stone-100">
+                  <p className="px-4 py-2 text-[11px] text-stone-500">Số sản phẩm truy xuất: {debugResult.retrieved.length} — Độ dài context: {debugResult.contextLength} ký tự</p>
+                  {debugResult.retrieved.map((p) => (
+                    <div key={p.id} className="p-4 text-xs font-bold text-stone-900">
+                      #{p.id} — {p.name}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
