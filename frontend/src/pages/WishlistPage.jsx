@@ -8,10 +8,20 @@ const WishlistPage = () => {
   const { wishlist, wishlistCount, clearWishlist } = useWishlist();
   const { addToCart } = useCart();
 
-  const handleAddAllToCart = () => {
-    wishlist.forEach((item) => {
-      addToCart(item, 1);
-    });
+  const handleAddAllToCart = async () => {
+    const failed = [];
+    for (const item of wishlist) {
+      try {
+        await addToCart(item.id ?? item.productId, 1);
+      } catch (err) {
+        failed.push(item.name || item.id);
+      }
+    }
+    if (failed.length) {
+      alert('Không thể thêm: ' + failed.join(', ') + '. Vui lòng đăng nhập và thử lại.');
+    } else {
+      alert('Đã thêm tất cả sản phẩm yêu thích vào giỏ hàng.');
+    }
   };
 
   return (

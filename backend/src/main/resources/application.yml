@@ -45,7 +45,8 @@ management:
 
 app:
   jwt:
-    secret: "${JWT_SECRET:9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b}"
+    # DEV-ONLY default — bắt buộc đặt JWT_SECRET thật (≥32 ký tự) khi deploy.
+    secret: "${JWT_SECRET:dev-only-phuquy-local-jwt-secret-change-this-before-deploy-2026}"
     expiration-ms: 86400000 # 24 hours
   groq:
     api-key: "${GROQ_API_KEY:}"
@@ -59,8 +60,17 @@ app:
     allowed-origins: "${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://*.railway.app,https://*.up.railway.app}"
   vnpay:
     tmn-code: "${VNP_TMN_CODE:2QXUI4J4}"
-    hash-secret: "${VNP_HASH_SECRET:RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE}"
+    hash-secret: "${VNP_HASH_SECRET:CHANGE_ME_VNPAY_HASH_SECRET}"
     pay-url: "${VNP_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}"
     return-url: "${VNP_RETURN_URL:http://localhost:5173/payment/vnpay/callback}"
+    refund-api-url: "${VNP_REFUND_API_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}"
+    api-user: "${VNPAY_API_USER:}"
   vietqr:
     checksum-key: "${VIETQR_CHECKSUM_KEY:}"
+  payment:
+    # Sandbox/demo: cho phép xác nhận thanh toán giả lập qua /payments/demo/confirm (có JWT + kiểm tra chủ sở hữu).
+    # Đặt false khi lên production để chỉ chấp nhận webhook có chữ ký thật.
+    demo-mode: "${PAYMENT_DEMO_MODE:true}"
+    require-signature: "${PAYMENT_REQUIRE_SIGNATURE:false}"
+    # simulated = chỉ ghi nhận giả lập; vnpay = gọi API refund thật (cần VNPay_API_USER).
+    refund-gateway: "${PAYMENT_REFUND_GATEWAY:simulated}"

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 580" width="100%" height="auto">
+  <title>Sơ đồ Use Case Không gian 3D &amp; Trợ lý AI RAG</title>
+  <rect x="0" y="0" width="1060" height="580" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="530.0" y="30" text-anchor="middle" class="title">USE CASE PHÂN HỆ KHÔNG GIAN 3D &amp; TRỢ LÝ AI RAG</text>
+  <text x="530.0" y="49" text-anchor="middle" class="subtitle">Chức năng tương tác WebGL Three.js và AI Tư vấn đa phương thức</text>
+  <rect x="220" y="70" width="800" height="480" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5"/>
+  <rect x="232" y="59" width="333.6" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="240" y="74" font-size="11" font-weight="700" fill="#312e81">Phân hệ Trực quan hóa 3D &amp; Trí tuệ Nhân tạo</text>
+  <circle cx="105" cy="269" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="279" x2="105" y2="301" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="91" y1="287" x2="119" y2="287" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="301" x2="94" y2="317" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="301" x2="116" y2="317" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="105" y="333" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khách hàng /</text>
+  <text x="105" y="347" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khách vãng lai</text>
+  <circle cx="105" cy="454" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="464" x2="105" y2="486" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="91" y1="472" x2="119" y2="472" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="486" x2="94" y2="502" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="486" x2="116" y2="502" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="105" y="518" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Groq Cloud</text>
+  <text x="105" y="532" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">LLM / Vision</text>
+  <ellipse cx="410" cy="130" rx="125" ry="26" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="410" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Xem Sản phẩm 3D 360°</text>
+  <ellipse cx="770" cy="105" rx="135" ry="24" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="770" y="109" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Đổi Chất liệu PBR &amp; HDRI</text>
+  <ellipse cx="770" cy="165" rx="135" ry="24" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="770" y="169" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Đo kích thước 3D &amp; Mã AR</text>
+  <ellipse cx="410" cy="260" rx="125" ry="26" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="410" y="264" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Thiết kế Phòng 3D Studio</text>
+  <ellipse cx="770" cy="230" rx="135" ry="24" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="770" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Đi bộ First-Person &amp; Minimap</text>
+  <ellipse cx="770" cy="290" rx="135" ry="24" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="770" y="294" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Hoán đổi món đồ &amp; Lưu Layout</text>
+  <ellipse cx="410" cy="405" rx="125" ry="26" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="410" y="409" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Hỏi đáp Chatbot AI Streaming</text>
+  <ellipse cx="770" cy="365" rx="135" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="770" y="369" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Truy xuất lai BM25 + RRF</text>
+  <ellipse cx="770" cy="425" rx="135" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="770" y="429" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Nhận diện ảnh phòng &amp; Giọng nói</text>
+  <ellipse cx="770" cy="485" rx="135" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="770" y="489" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Tra cứu Đơn / Voucher (Tooling)</text>
+  <ellipse cx="410" cy="505" rx="125" ry="24" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="509" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Đặt lịch hẹn Showroom</text>
+  <line x1="155" y1="285" x2="285" y2="130" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="155" y1="285" x2="285" y2="260" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="155" y1="285" x2="285" y2="405" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="155" y1="285" x2="285" y2="505" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="155" y1="470" x2="285" y2="415" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="635" y1="108" x2="535" y2="125" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="99.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="110.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+  <line x1="635" y1="165" x2="535" y2="138" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="134.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="145.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+  <line x1="635" y1="232" x2="535" y2="255" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="226.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="237.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+  <line x1="635" y1="290" x2="535" y2="268" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="262.0" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+  <line x1="535" y1="398" x2="635" y2="368" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="546.9" y="366.0" width="76.2" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="377.0" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">&lt;&lt;include&gt;&gt;</text>
+  <line x1="635" y1="425" x2="535" y2="408" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="399.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="410.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">&lt;&lt;extend&gt;&gt;</text>
+  <line x1="635" y1="485" x2="535" y2="418" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="550.0" y="434.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="585.0" y="445.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">&lt;&lt;extend&gt;&gt;</text>
+</svg>

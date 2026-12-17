@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 620" width="100%" height="auto">
+  <title>Minh họa Wireframe Giao diện Trang chủ CMS &amp; Danh mục Lọc</title>
+  <rect x="0" y="0" width="1080" height="620" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="540.0" y="30" text-anchor="middle" class="title">WIREFRAME GIAO DIỆN: TRANG CHỦ CMS ĐỘNG &amp; DANH MỤC SẢN PHẨM</text>
+  <text x="540.0" y="49" text-anchor="middle" class="subtitle">Minh họa cấu trúc bố cục trích xuất trực tiếp từ Navbar.jsx, Home.jsx và Products.jsx (Chưa có ảnh chụp Chrome)</text>
+  <rect x="30" y="75" width="500" height="515" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="42" y="64" width="326.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="50" y="79" font-size="11" font-weight="700" fill="#1e3a5f">Màn hình 1: Trang chủ (Home.jsx - Route /)</text>
+  <rect x="48" y="102" width="464" height="34" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="280.0" y="123.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">PROMO_STRIP (CMS Dynamic Banner)</text>
+  <rect x="48" y="144" width="464" height="44" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="280.0" y="170.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Navbar: Logo | Trang chủ | Sản phẩm | Phòng 3D Studio | Search | Cart | User</text>
+  <rect x="48" y="198" width="464" height="128" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="280.0" y="251.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">HERO_MAIN (SiteBanner từ GET /api/v1/cms/banners)</text>
+  <text x="280.0" y="266.5" text-anchor="middle" font-size="10.5" fill="#334155">Title, Subtitle, CTA Button + Ảnh nền chất lượng cao</text>
+  <text x="280.0" y="281.5" text-anchor="middle" font-size="10.5" fill="#334155">Fallback mặc định nếu chưa cấu hình banner</text>
+  <rect x="48" y="338" width="464" height="72" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="280.0" y="371.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Lưới Danh mục Nội thất (GET /api/v1/categories)</text>
+  <text x="280.0" y="386.0" text-anchor="middle" font-size="10.5" fill="#334155">[Sofa &amp; Ghế]  [Bàn Ăn]  [Giường Ngủ]  [Bàn Làm Việc]  [Kệ Tủ]</text>
+  <rect x="48" y="422" width="464" height="80" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="280.0" y="459.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Showcase 4 Không gian 3D Studio (/phong-3d?room=...)</text>
+  <text x="280.0" y="474.0" text-anchor="middle" font-size="10.5" fill="#334155">[Phòng Khách]   [Phòng Ngủ]   [Phòng Ăn]   [Phòng Làm Việc]</text>
+  <rect x="48" y="512" width="464" height="62" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="280.0" y="547.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Sản phẩm Nổi bật (GET /api/v1/products/featured - Max 8 Card + Quick 3D)</text>
+  <rect x="555" y="75" width="495" height="515" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="567" y="64" width="427.2" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="575" y="79" font-size="11" font-weight="700" fill="#115e59">Màn hình 2: Danh mục &amp; Bộ lọc (Products.jsx - /products)</text>
+  <rect x="573" y="105" width="135" height="465" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="640.5" y="304.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Sidebar Bộ lọc</text>
+  <text x="640.5" y="319.5" text-anchor="middle" font-size="10.5" fill="#334155">Từ khóa (keyword)</text>
+  <text x="640.5" y="334.5" text-anchor="middle" font-size="10.5" fill="#334155">Danh mục (categoryId)</text>
+  <text x="640.5" y="349.5" text-anchor="middle" font-size="10.5" fill="#334155">Khoảng giá (min/max)</text>
+  <text x="640.5" y="364.5" text-anchor="middle" font-size="10.5" fill="#334155">Chất liệu (material)</text>
+  <text x="640.5" y="379.5" text-anchor="middle" font-size="10.5" fill="#334155">Nút Áp dụng / Đặt lại</text>
+  <rect x="722" y="105" width="310" height="48" rx="4" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="877.0" y="133.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Thanh Sắp xếp (sortBy: createdAt/price, sortDir)</text>
+  <rect x="722" y="168" width="150" height="156" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="797.0" y="220.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">ProductCard #1</text>
+  <text x="797.0" y="235.5" text-anchor="middle" font-size="10.5" fill="#334155">Badge Giảm % / Nổi bật</text>
+  <text x="797.0" y="250.5" text-anchor="middle" font-size="10.5" fill="#334155">Nút Xem 3D Nhanh</text>
+  <text x="797.0" y="265.5" text-anchor="middle" font-size="10.5" fill="#334155">So sánh | Yêu thích</text>
+  <text x="797.0" y="280.5" text-anchor="middle" font-size="10.5" fill="#334155">Giá bán &amp; Thêm giỏ</text>
+  <rect x="882" y="168" width="150" height="156" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="957.0" y="220.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">ProductCard #2</text>
+  <text x="957.0" y="235.5" text-anchor="middle" font-size="10.5" fill="#334155">Badge Giảm % / Nổi bật</text>
+  <text x="957.0" y="250.5" text-anchor="middle" font-size="10.5" fill="#334155">Nút Xem 3D Nhanh</text>
+  <text x="957.0" y="265.5" text-anchor="middle" font-size="10.5" fill="#334155">So sánh | Yêu thích</text>
+  <text x="957.0" y="280.5" text-anchor="middle" font-size="10.5" fill="#334155">Giá bán &amp; Thêm giỏ</text>
+  <rect x="722" y="340" width="150" height="156" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="797.0" y="392.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">ProductCard #3</text>
+  <text x="797.0" y="407.5" text-anchor="middle" font-size="10.5" fill="#334155">Badge Giảm % / Nổi bật</text>
+  <text x="797.0" y="422.5" text-anchor="middle" font-size="10.5" fill="#334155">Nút Xem 3D Nhanh</text>
+  <text x="797.0" y="437.5" text-anchor="middle" font-size="10.5" fill="#334155">So sánh | Yêu thích</text>
+  <text x="797.0" y="452.5" text-anchor="middle" font-size="10.5" fill="#334155">Giá bán &amp; Thêm giỏ</text>
+  <rect x="882" y="340" width="150" height="156" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="957.0" y="392.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">ProductCard #4</text>
+  <text x="957.0" y="407.5" text-anchor="middle" font-size="10.5" fill="#334155">Badge Giảm % / Nổi bật</text>
+  <text x="957.0" y="422.5" text-anchor="middle" font-size="10.5" fill="#334155">Nút Xem 3D Nhanh</text>
+  <text x="957.0" y="437.5" text-anchor="middle" font-size="10.5" fill="#334155">So sánh | Yêu thích</text>
+  <text x="957.0" y="452.5" text-anchor="middle" font-size="10.5" fill="#334155">Giá bán &amp; Thêm giỏ</text>
+  <rect x="722" y="516" width="310" height="54" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="877.0" y="547.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Phân trang PageResponse (page=0..N, size=12)</text>
+</svg>

@@ -25,6 +25,7 @@ import ComparePage from './pages/ComparePage';
 import RoomConceptPage from './pages/RoomConceptPage';
 import VNPayCallback from './pages/VNPayCallback';
 import ProfilePage from './pages/ProfilePage';
+import PoliciesPage from './pages/PoliciesPage';
 
 // Admin Pages
 import Dashboard from './pages/admin/Dashboard';
@@ -75,6 +76,8 @@ function App() {
                   <Route path="/so-sanh" element={<ComparePage />} />
                   <Route path="/phong-3d" element={<RoomConceptPage />} />
                   <Route path="/ai-room-3d" element={<RoomConceptPage />} />
+                  <Route path="/room-concept" element={<RoomConceptPage />} />
+                  <Route path="/chinh-sach" element={<PoliciesPage />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                 </Route>

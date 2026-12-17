@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor U as Người dùng
+  participant FE as Axios Interceptor
+  participant Auth as AuthController/Service
+  participant BL as TokenBlacklistService
+  participant DB as PostgreSQL
+  U->>FE: Đăng nhập (Email, Password)
+  FE->>Auth: POST /api/v1/auth/login
+  Auth->>Auth: Kiểm tra khóa Brute-force (5x / 300s)
+  Auth->>DB: Xác thực BCrypt & Role
+  Auth-->>FE: Access JWT (24h) + Refresh Token (7d)
+  FE->>Auth: Request API -> 401 Hết hạn
+  FE->>Auth: POST /api/v1/auth/refresh-token
+  Auth-->>FE: Cấp Access Token mới & Retry Request
+  U->>FE: Đăng xuất
+  FE->>Auth: POST /api/v1/auth/logout
+  Auth->>BL: blacklistToken(jwt, expMs)

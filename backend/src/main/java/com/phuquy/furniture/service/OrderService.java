@@ -128,6 +128,7 @@ public class OrderService {
                     .quantity(cartItem.getQuantity())
                     .unitPrice(unitPrice)
                     .totalPrice(itemTotal)
+                    .selectedOptions(cartItem.getSelectedOptions())
                     .build();
 
             orderItems.add(orderItem);

@@ -32,6 +32,7 @@ const ProductDetail = () => {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [options, setOptions] = useState([]);
   const [specifications, setSpecifications] = useState([]);
+  const [selectedOptions, setSelectedOptions] = useState({ ids: [], labels: [], totalDelta: 0 });
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -126,7 +127,7 @@ const ProductDetail = () => {
   }
 
   const imagesList = product.images ? product.images.split(',') : [product.thumbnail];
-  const activePrice = selectedVariant ? (selectedVariant.discountPrice || selectedVariant.price) : (product.discountPrice || product.price);
+  const activePrice = (selectedVariant ? (selectedVariant.discountPrice || selectedVariant.price) : (product.discountPrice || product.price)) + (selectedOptions.totalDelta || 0);
   const activeOriginalPrice = selectedVariant ? selectedVariant.price : product.price;
   const activeStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
   const hasDiscount = activePrice && activeOriginalPrice && activePrice < activeOriginalPrice;
@@ -138,7 +139,7 @@ const ProductDetail = () => {
     }
     try {
       setAdding(true);
-      await addToCart(product.id, quantity, selectedVariant?.id || null);
+      await addToCart(product.id, quantity, selectedVariant?.id || null, selectedOptions.ids);
       setAddedSuccess(true);
       setTimeout(() => setAddedSuccess(false), 2500);
     } catch (err) {
@@ -310,7 +311,15 @@ const ProductDetail = () => {
           {options.length > 0 && (
             <div className="space-y-2">
               <span className="text-xs font-bold text-stone-800">Cấu hình sản phẩm:</span>
-              <ProductOptions options={options} />
+              <ProductOptions options={options} onSelectionChange={setSelectedOptions} />
+              {selectedOptions.labels?.length > 0 && (
+                <p className="text-[11px] text-stone-500">
+                  Đã chọn: <span className="font-semibold text-stone-700">{selectedOptions.labels.join(' • ')}</span>
+                  {selectedOptions.totalDelta > 0 && (
+                    <span className="text-amber-700 font-bold"> (+{selectedOptions.totalDelta.toLocaleString('vi-VN')}đ)</span>
+                  )}
+                </p>
+              )}
             </div>
           )}
 

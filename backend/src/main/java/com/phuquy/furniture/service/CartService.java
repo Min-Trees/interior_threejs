@@ -5,6 +5,7 @@ import com.phuquy.furniture.dto.response.CartDTO;
 import com.phuquy.furniture.entity.Cart;
 import com.phuquy.furniture.entity.CartItem;
 import com.phuquy.furniture.entity.Product;
+import com.phuquy.furniture.entity.ProductOptionValue;
 import com.phuquy.furniture.entity.ProductVariant;
 import com.phuquy.furniture.entity.User;
 import com.phuquy.furniture.exception.BadRequestException;
@@ -12,14 +13,18 @@ import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.CartItemRepository;
 import com.phuquy.furniture.repository.CartRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductOptionValueRepository;
 import com.phuquy.furniture.repository.ProductVariantRepository;
 import com.phuquy.furniture.repository.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -32,6 +37,8 @@ public class CartService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
+    private final ProductOptionValueRepository optionValueRepository;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public Cart getOrCreateCart(User user) {
@@ -45,6 +52,44 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
         Cart cart = getOrCreateCart(user);
         return CartDTO.fromEntity(cart);
+    }
+
+    /** Tính chênh lệch giá từ DB (không tin dữ liệu giá do client gửi lên). */
+    private BigDecimal calculateOptionDelta(List<Long> optionValueIds, Product product) {
+        if (optionValueIds == null || optionValueIds.isEmpty()) return BigDecimal.ZERO;
+        BigDecimal total = BigDecimal.ZERO;
+        for (Long id : optionValueIds) {
+            if (id == null) continue;
+            ProductOptionValue value = optionValueRepository.findById(id).orElse(null);
+            if (value == null || !Boolean.TRUE.equals(value.getIsActive())
+                    || value.getOption() == null || !value.getOption().getProduct().getId().equals(product.getId())) {
+                throw new BadRequestException("Lựa chọn cấu hình không hợp lệ cho sản phẩm này");
+            }
+            if (value.getPriceDelta() != null) total = total.add(value.getPriceDelta());
+        }
+        return total;
+    }
+
+    /** Lưu nhãn lựa chọn để hiển thị lại trong giỏ hàng / hóa đơn. */
+    private String serializeSelectedOptions(List<Long> optionValueIds, Product product) {
+        if (optionValueIds == null || optionValueIds.isEmpty()) return null;
+        try {
+            List<Object> picks = new ArrayList<>();
+            for (Long id : optionValueIds) {
+                if (id == null) continue;
+                ProductOptionValue value = optionValueRepository.findById(id).orElse(null);
+                if (value == null || value.getOption() == null) continue;
+                picks.add(new java.util.LinkedHashMap<String, Object>() {{
+                    put("option", value.getOption().getName());
+                    put("value", value.getName());
+                    put("priceDelta", value.getPriceDelta() != null ? value.getPriceDelta() : BigDecimal.ZERO);
+                }});
+            }
+            return picks.isEmpty() ? null : objectMapper.writeValueAsString(picks);
+        } catch (Exception e) {
+            log.warn("Không thể serialize lựa chọn option: {}", e.getMessage());
+            return null;
+        }
     }
 
     @Transactional
@@ -73,19 +118,26 @@ public class CartService {
             currentPrice = variant.getDiscountPrice() != null ? variant.getDiscountPrice() : variant.getPrice();
         }
 
+        BigDecimal optionDelta = calculateOptionDelta(request.getOptionValueIds(), product);
+        String selectedOptionsJson = serializeSelectedOptions(request.getOptionValueIds(), product);
+        currentPrice = currentPrice.add(optionDelta);
+
         if (availableStock < request.getQuantity()) {
             throw new BadRequestException("Số lượng trong kho không đủ (Hiện còn: " + availableStock + ")");
         }
 
         Cart cart = getOrCreateCart(user);
         final Long targetVariantId = variant != null ? variant.getId() : null;
+        final String targetOptions = selectedOptionsJson != null ? selectedOptionsJson : "";
 
         Optional<CartItem> existingItemOpt = cart.getItems().stream()
                 .filter(item -> item.getProduct().getId().equals(product.getId()))
                 .filter(item -> {
                     Long itemVarId = item.getVariant() != null ? item.getVariant().getId() : null;
+                    String itemOpts = item.getSelectedOptions() != null ? item.getSelectedOptions() : "";
                     return (targetVariantId == null && itemVarId == null) || (targetVariantId != null && targetVariantId.equals(itemVarId));
                 })
+                .filter(item -> targetOptions.equals(item.getSelectedOptions() != null ? item.getSelectedOptions() : ""))
                 .findFirst();
 
         if (existingItemOpt.isPresent()) {
@@ -104,6 +156,7 @@ public class CartService {
                     .variant(variant)
                     .quantity(request.getQuantity())
                     .price(currentPrice)
+                    .selectedOptions(selectedOptionsJson)
                     .build();
             cart.getItems().add(newItem);
             cartItemRepository.save(newItem);

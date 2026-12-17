@@ -45,13 +45,7 @@ const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
   const handleSimulateMomoConfirm = async () => {
     try {
       setConfirming(true);
-      const res = await api.post('/payments/webhook/momo', {
-        orderCode,
-        amount: orderAmount,
-        transactionNo: 'MOMO-' + Date.now(),
-        bankCode: 'MOMO',
-        transferContent: `Thanh toan don hang ${orderCode}`,
-      });
+      const res = await api.post(`/payments/demo/confirm?orderCode=${encodeURIComponent(orderCode)}&method=MOMO`);
       if (res.success) {
         setIsPaid(true);
         setTimeout(() => onPaymentConfirmed(), 1200);

@@ -1,0 +1,11 @@
+flowchart TD
+  S((Start)) --> RL{RateLimit <= 20/60s?}
+  RL -- Vượt --> E429[HTTP 429 Too Many Requests]
+  RL -- OK --> FAQ{Khớp FAQ Cache?}
+  FAQ -- Có --> Fast[Trả lời ngay từ FAQ Cache]
+  FAQ -- Không --> OOD{Out-of-Domain Guardrail?}
+  OOD -- Ngoài miền --> Reject[Từ chối lịch sự đúng miền nội thất]
+  OOD -- Hợp lệ --> Hybrid[BM25 + Dense Vector 128d + RRF K=60 + Budget Bonus]
+  Hybrid --> Tools[Agentic Tool Calling: Tra mã PQ- / Voucher + UserPreference]
+  Tools --> LLM[Gọi Groq API Streaming SSE / Fallback Offline]
+  LLM --> Save[Lưu ChatMessage & SuggestedProducts JSON]

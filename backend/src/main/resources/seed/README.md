@@ -123,7 +123,7 @@ curl -X POST http://localhost:8080/api/v1/products/1/ai/variants \
 
 ```bash
 GROQ_API_KEY=gsk_...
-GROQ_MODEL=openai/gpt-oss-120b
+GROQ_MODEL=openai/openai/gpt-oss-20b
 ```
 
 `backend/src/main/resources/application.yml`:
@@ -133,19 +133,19 @@ app:
   groq:
     api-key: "${GROQ_API_KEY:}"
     api-url: "https://api.groq.com/openai/v1/chat/completions"
-    model: "${GROQ_MODEL:openai/gpt-oss-120b}"
-    chat-model: "${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}"
-    vision-model: "${GROQ_VISION_MODEL:llama-3.2-11b-vision-preview}"
-    content-model: "${GROQ_CONTENT_MODEL:openai/gpt-oss-120b}"
+    model: "${GROQ_MODEL:openai/openai/gpt-oss-20b}"
+    chat-model: "${GROQ_CHAT_MODEL:openai/gpt-oss-20b}"
+    vision-model: "${GROQ_VISION_MODEL:openai/gpt-oss-20b-preview}"
+    content-model: "${GROQ_CONTENT_MODEL:openai/openai/gpt-oss-20b}"
     timeout-ms: "${GROQ_TIMEOUT_MS:60000}"
 ```
 
 | Biến | Cấu hình | Dùng cho |
 |------|----------|----------|
-| `GROQ_MODEL` | `openai/gpt-oss-120b` | Model chung (chat RAG) |
-| `GROQ_CHAT_MODEL` | `llama-3.3-70b-versatile` | Chat RAG |
-| `GROQ_VISION_MODEL` | `llama-3.2-11b-vision-preview` | Phân tích ảnh |
-| `GROQ_CONTENT_MODEL` | `openai/gpt-oss-120b` | Sinh nội dung sản phẩm (JSON mode) |
+| `GROQ_MODEL` | `openai/openai/gpt-oss-20b` | Model chung (chat RAG) |
+| `GROQ_CHAT_MODEL` | `openai/gpt-oss-20b` | Chat RAG |
+| `GROQ_VISION_MODEL` | `openai/gpt-oss-20b-preview` | Phân tích ảnh |
+| `GROQ_CONTENT_MODEL` | `openai/openai/gpt-oss-20b` | Sinh nội dung sản phẩm (JSON mode) |
 
 ---
 

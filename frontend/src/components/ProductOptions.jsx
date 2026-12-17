@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Palette, Layers, Ruler, Sparkles, Check, ChevronDown } from 'lucide-react';
 
 /**
@@ -24,6 +24,30 @@ const ProductOptions = ({ options = [], onSelectionChange }) => {
       .sort((a, b) => (order[a.optionType] ?? 99) - (order[b.optionType] ?? 99));
   }, [options]);
 
+  // Phát lựa chọn hiện tại lên component cha (ids để gửi API, labels để hiển thị, delta để tính giá)
+  const emitSelection = (selectionMap) => {
+    if (!onSelectionChange) return;
+    const ids = [];
+    const labels = [];
+    let totalDelta = 0;
+    Object.entries(selectionMap).forEach(([oid, vid]) => {
+      const opt = grouped.find((g) => String(g.id) === String(oid));
+      const val = opt?.values?.find((v) => String(v.id) === String(vid));
+      if (opt && val) {
+        ids.push(val.id);
+        labels.push(val.name);
+        totalDelta += Number(val.priceDelta || 0);
+      }
+    });
+    onSelectionChange({ ids, labels, totalDelta });
+  };
+
+  // Phát lựa chọn mặc định ngay khi có options (component cha cần biết giá khởi tạo)
+  useEffect(() => {
+    if (grouped.length) emitSelection(selected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options]);
+
   if (!grouped.length) return null;
 
   const iconFor = (type) => {
@@ -42,15 +66,7 @@ const ProductOptions = ({ options = [], onSelectionChange }) => {
   const handleSelect = (optionId, valueId) => {
     const next = { ...selected, [optionId]: valueId };
     setSelected(next);
-    if (onSelectionChange) {
-      const picked = {};
-      Object.entries(next).forEach(([oid, vid]) => {
-        const opt = grouped.find((g) => String(g.id) === String(oid));
-        const val = opt?.values?.find((v) => String(v.id) === String(vid));
-        if (opt && val) picked[opt.name] = val.name;
-      });
-      onSelectionChange(picked);
-    }
+    emitSelection(next);
   };
 
   return (

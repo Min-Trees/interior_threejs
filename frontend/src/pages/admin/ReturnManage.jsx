@@ -5,9 +5,12 @@ import api from '../../api/client';
 const STATUS_STYLE = {
   PENDING: 'bg-amber-100 text-amber-800',
   APPROVED: 'bg-blue-100 text-blue-800',
+  REFUNDING: 'bg-indigo-100 text-indigo-800',
   REJECTED: 'bg-rose-100 text-rose-800',
   COMPLETED: 'bg-emerald-100 text-emerald-800',
 };
+
+const STATUS_FLOW = ['PENDING', 'APPROVED', 'REFUNDING', 'COMPLETED'];
 
 const ReturnManage = () => {
   const [requests, setRequests] = useState([]);
@@ -32,6 +35,9 @@ const ReturnManage = () => {
   }, []);
 
   const handleUpdate = async (id, status) => {
+    if (status === 'COMPLETED' && !window.confirm(
+      'Hoàn tất yêu cầu này sẽ hoàn lại tồn kho và thực hiện hoàn tiền (nếu đơn đã thanh toán). Bạn có chắc chắn?'
+    )) return;
     const adminNote = window.prompt('Nhập ghi chú xử lý cho khách hàng (tùy chọn):', '');
     if (adminNote === null) return;
     try {
@@ -83,6 +89,25 @@ const ReturnManage = () => {
                   {r.adminNote && (
                     <p className="text-[11px] text-amber-800 italic">Ghi chú Admin: {r.adminNote}</p>
                   )}
+                  {r.refundedAmount != null && (
+                    <p className="text-[11px] font-bold text-emerald-700">
+                      Đã hoàn {Number(r.refundedAmount).toLocaleString('vi-VN')}đ • Mã GD: {r.refundTransactionNo}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {STATUS_FLOW.map((s, i) => {
+                      const currentIdx = STATUS_FLOW.indexOf(r.status);
+                      const done = currentIdx >= i && r.status !== 'REJECTED';
+                      return (
+                        <React.Fragment key={s}>
+                          {i > 0 && <span className="text-stone-300">→</span>}
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                            done ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-400'
+                          }`}>{s}</span>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
                   {r.evidenceImageUrl && (
                     <a
                       href={r.evidenceImageUrl}
@@ -102,6 +127,14 @@ const ReturnManage = () => {
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Duyệt
                   </button>
+                  {r.status === 'APPROVED' && (
+                    <button
+                      onClick={() => handleUpdate(r.id, 'REFUNDING')}
+                      className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-bold"
+                    >
+                      Đang hoàn tiền
+                    </button>
+                  )}
                   <button
                     onClick={() => handleUpdate(r.id, 'COMPLETED')}
                     className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-bold flex items-center gap-1"

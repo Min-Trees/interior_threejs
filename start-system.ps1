@@ -169,10 +169,11 @@ Write-Host '--- PHU QUY BACKEND (8080) ---' -ForegroundColor Cyan
 & .\mvnw.cmd spring-boot:run
 "@
         $psRunnerFile = Join-Path $LOG_DIR "_backend_runner.ps1"
+        $backendErrLog = Join-Path $LOG_DIR "backend-error.log"
         [System.IO.File]::WriteAllText($psRunnerFile, $psRunner, [System.Text.Encoding]::UTF8)
         Start-Process powershell -ArgumentList "-NoExit", "-ExecutionPolicy", "Bypass", "-File", "`"$psRunnerFile`"" `
             -WorkingDirectory $BACKEND_DIR -WindowStyle Minimized `
-            -RedirectStandardOutput $backendLog -RedirectStandardError $backendLog | Out-Null
+            -RedirectStandardOutput $backendLog -RedirectStandardError $backendErrLog | Out-Null
 
         if (Wait-Port -Port 8080 -TimeoutSec 120 -Label "Backend (fallback)") {
             Write-Host "  [+] Backend: http://localhost:8080/api/v1" -ForegroundColor Green

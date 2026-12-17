@@ -244,6 +244,59 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
     used BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE IF NOT EXISTS vouchers (
+    id BIGSERIAL PRIMARY KEY,
+    code VARCHAR(32) UNIQUE NOT NULL,
+    description VARCHAR(255),
+    discount_type VARCHAR(20) NOT NULL DEFAULT 'PERCENT',
+    discount_value NUMERIC(12, 2) NOT NULL,
+    max_discount NUMERIC(12, 2),
+    min_order_amount NUMERIC(12, 2) DEFAULT 0,
+    usage_limit INT,
+    used_count INT NOT NULL DEFAULT 0,
+    per_user_limit INT DEFAULT 1,
+    start_date TIMESTAMP WITHOUT TIME ZONE,
+    end_date TIMESTAMP WITHOUT TIME ZONE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS wishlists (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_wishlist_user_product UNIQUE (user_id, product_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_preferences (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    preferred_style VARCHAR(100),
+    preferred_material VARCHAR(100),
+    budget_min NUMERIC(12, 2),
+    budget_max NUMERIC(12, 2),
+    room_type VARCHAR(60),
+    notes TEXT,
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS product_reviews (
+    id BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    order_id BIGINT REFERENCES orders(id) ON DELETE SET NULL,
+    rating INT NOT NULL,
+    comment TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    moderation_reason TEXT,
+    shop_reply TEXT,
+    replied_at TIMESTAMP WITHOUT TIME ZONE,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS voucher_usages (
     id BIGSERIAL PRIMARY KEY,
     voucher_id BIGINT NOT NULL REFERENCES vouchers(id) ON DELETE CASCADE,
@@ -265,3 +318,44 @@ CREATE INDEX IF NOT EXISTS idx_product_options_product ON product_options(produc
 CREATE INDEX IF NOT EXISTS idx_product_option_values_option ON product_option_values(option_id);
 CREATE INDEX IF NOT EXISTS idx_product_specs_product ON product_specifications(product_id);
 CREATE INDEX IF NOT EXISTS idx_product_variants_product ON product_variants(product_id);
+
+-- ==============================================================================
+-- BỔ SUNG CỘT MỚI (idempotent) — giữ schema.sql đồng bộ với JPA entities.
+-- Hibernate ddl-auto=update cũng tự tạo, nhưng block này giúp DB trống chạy sạch.
+-- ==============================================================================
+ALTER TABLE products
+    ADD COLUMN IF NOT EXISTS width_cm DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS height_cm DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS depth_cm DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS model_3d_url VARCHAR(500),
+    ADD COLUMN IF NOT EXISTS room_placement_role VARCHAR(40);
+
+ALTER TABLE cart_items
+    ADD COLUMN IF NOT EXISTS variant_id BIGINT REFERENCES product_variants(id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS selected_options TEXT;
+
+ALTER TABLE order_items
+    ADD COLUMN IF NOT EXISTS variant_id BIGINT,
+    ADD COLUMN IF NOT EXISTS variant_label VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS selected_options TEXT;
+
+ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS discount_amount NUMERIC(12, 2) DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS voucher_code VARCHAR(32),
+    ADD COLUMN IF NOT EXISTS company_name VARCHAR(200),
+    ADD COLUMN IF NOT EXISTS tax_code VARCHAR(32),
+    ADD COLUMN IF NOT EXISTS invoice_email VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS installment_months INT DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS shipping_carrier VARCHAR(80),
+    ADD COLUMN IF NOT EXISTS tracking_code VARCHAR(64),
+    ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMP WITHOUT TIME ZONE,
+    ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMP WITHOUT TIME ZONE,
+    ADD COLUMN IF NOT EXISTS completed_at TIMESTAMP WITHOUT TIME ZONE;
+
+ALTER TABLE return_requests
+    ADD COLUMN IF NOT EXISTS refunded_amount NUMERIC(12, 2),
+    ADD COLUMN IF NOT EXISTS refund_transaction_no VARCHAR(64),
+    ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP WITHOUT TIME ZONE,
+    ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMP WITHOUT TIME ZONE,
+    ADD COLUMN IF NOT EXISTS completed_at TIMESTAMP WITHOUT TIME ZONE;
+

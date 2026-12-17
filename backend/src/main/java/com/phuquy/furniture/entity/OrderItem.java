@@ -48,4 +48,8 @@ public class OrderItem {
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal totalPrice;
+
+    // JSON lưu lựa chọn cấu hình đã chốt tại thời điểm đặt hàng
+    @Column(name = "selected_options", columnDefinition = "TEXT")
+    private String selectedOptions;
 }

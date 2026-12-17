@@ -19,7 +19,7 @@ import java.util.*;
 public class VnpayConfig {
 
     private String tmnCode = "2QXUI4J4";
-    private String hashSecret = "RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE";
+    private String hashSecret = "CHANGE_ME_VNPAY_HASH_SECRET";
     private String payUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
     private String returnUrl = "http://localhost:5173/payment/vnpay/callback";
 

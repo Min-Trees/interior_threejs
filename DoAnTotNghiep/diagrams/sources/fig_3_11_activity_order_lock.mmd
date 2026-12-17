@@ -1,0 +1,18 @@
+flowchart TD
+  S((Start)) --> ValidateCart[Kiểm tra Giỏ hàng & User]
+  ValidateCart --> LockLoop[Khóa PESSIMISTIC_WRITE Product/Variant]
+  LockLoop --> CheckStock{Tồn kho đủ?}
+  CheckStock -- Không --> Rollback[Throw BadRequestException & Rollback]
+  CheckStock -- Có --> Deduct[Trừ tồn kho & Tính tổng tiền]
+  Deduct --> HasVoucher{Có mã Voucher?}
+  HasVoucher -- Có --> CheckUsage[Kiểm tra VoucherUsage chưa dùng]
+  HasVoucher -- Không --> Ship[Tính ShippingService]
+  CheckUsage --> Ship
+  Ship --> SaveOrder[Lưu Order PENDING & Xóa Cart]
+  SaveOrder --> IsOnline{Thanh toán Online?}
+  IsOnline -- VNPAY/VietQR --> WaitPay[Chờ thanh toán TTL 30 phút]
+  IsOnline -- COD --> ConfirmEmail[Gửi Email Async]
+  WaitPay --> Paid{Đã thanh toán <=30p?}
+  Paid -- Không --> CronCancel[OrderCleanupScheduler tự động Hủy & Hoàn kho]
+  Paid -- Có --> ConfirmEmail
+  ConfirmEmail --> E((End))

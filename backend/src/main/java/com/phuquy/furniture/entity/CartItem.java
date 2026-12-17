@@ -36,5 +36,9 @@ public class CartItem {
     private Integer quantity;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal price; // Đơn giá tại thời điểm thêm vào giỏ
+    private BigDecimal price; // Đơn giá tại thời điểm thêm vào giỏ (đã gồm price_delta option)
+
+    // JSON: [{"option":"Màu sắc","value":"Nâu Cognac","priceDelta":500000}]
+    @Column(name = "selected_options", columnDefinition = "TEXT")
+    private String selectedOptions;
 }

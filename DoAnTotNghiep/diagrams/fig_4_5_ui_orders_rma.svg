@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="100%" height="auto">
+  <title>Minh họa Wireframe Giao diện Lịch sử Đơn hàng &amp; Yêu cầu RMA</title>
+  <rect x="0" y="0" width="1080" height="560" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="540.0" y="30" text-anchor="middle" class="title">WIREFRAME GIAO DIỆN: THEO DÕI VẬN ĐƠN &amp; ĐỔI TRẢ RMA (OrderHistory.jsx)</text>
+  <text x="540.0" y="49" text-anchor="middle" class="subtitle">Minh họa cấu trúc Stepper 4 bước, Hóa đơn VAT, Hủy đơn và Modal Yêu cầu Đổi trả 30 ngày</text>
+  <rect x="30" y="75" width="630" height="455" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="42" y="64" width="441.6" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="50" y="79" font-size="11" font-weight="700" fill="#1e3a5f">Danh sách &amp; Chi tiết Đơn hàng (OrderHistory.jsx - /orders)</text>
+  <rect x="50" y="105" width="590" height="68" rx="4" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="345.0" y="143.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Header Đơn hàng: Mã PQ-261201-... | Ngày tạo | Thanh toán (PAID/UNPAID)</text>
+  <rect x="50" y="185" width="590" height="92" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="345.0" y="220.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Stepper Timeline Giao hàng 4 bước (confirmedAt / shippedAt / completedAt)</text>
+  <text x="345.0" y="235.5" text-anchor="middle" font-size="10.5" fill="#334155">[1. Chờ xác nhận] ---&gt; [2. Đã xác nhận] ---&gt; [3. Đang giao hàng] ---&gt; [4. Hoàn thành]</text>
+  <text x="345.0" y="250.5" text-anchor="middle" font-size="10.5" fill="#334155">Hiển thị Đơn vị vận chuyển (Phú Quý Express) &amp; Mã vận đơn (VD-...)</text>
+  <rect x="50" y="290" width="590" height="130" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="345.0" y="359.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Danh sách OrderItems (Ảnh, Tên, VariantLabel, SL, Đơn giá, Thành tiền) + Tổng cộng</text>
+  <rect x="50" y="435" width="590" height="76" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="345.0" y="477.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Hành động: [Xem Hóa đơn VAT] | [Hủy đơn (nếu &lt; SHIPPING)] | [Yêu cầu Đổi trả/BH (nếu COMPLETED)]</text>
+  <rect x="680" y="75" width="370" height="455" rx="10" fill="#fff1f2" fill-opacity="0.45" stroke="#be123c" stroke-width="1.5"/>
+  <rect x="692" y="64" width="283.2" height="22" rx="4" fill="#ffffff" stroke="#be123c" stroke-width="1"/>
+  <text x="700" y="79" font-size="11" font-weight="700" fill="#9f1239">Modal Yêu cầu RMA &amp; Tab Theo dõi RMA</text>
+  <rect x="700" y="105" width="330" height="225" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="865.0" y="192.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">Form Tạo Yêu cầu (POST /api/v1/returns)</text>
+  <text x="865.0" y="207.0" text-anchor="middle" font-size="10.5" fill="#334155">Loại: EXCHANGE / RETURN (&lt;=30 ngày)</text>
+  <text x="865.0" y="222.0" text-anchor="middle" font-size="10.5" fill="#334155">      hoặc WARRANTY (Bảo hành 3 năm)</text>
+  <text x="865.0" y="237.0" text-anchor="middle" font-size="10.5" fill="#334155">Lý do chi tiết + Upload ảnh minh chứng</text>
+  <text x="865.0" y="252.0" text-anchor="middle" font-size="10.5" fill="#334155">   (POST /api/v1/upload/image -&gt; url)</text>
+  <rect x="700" y="348" width="330" height="162" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="865.0" y="418.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Danh sách RMA của tôi (GET /returns/my-requests)</text>
+  <text x="865.0" y="433.5" text-anchor="middle" font-size="10.5" fill="#334155">Hiển thị Trạng thái: PENDING / APPROVED /</text>
+  <text x="865.0" y="448.5" text-anchor="middle" font-size="10.5" fill="#334155">  REJECTED / COMPLETED kèm AdminNote phản hồi</text>
+</svg>

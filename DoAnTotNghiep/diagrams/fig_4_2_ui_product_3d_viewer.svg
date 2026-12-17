@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 600" width="100%" height="auto">
+  <title>Minh họa Wireframe Giao diện Chi tiết Sản phẩm &amp; Trình xem 3D PBR</title>
+  <rect x="0" y="0" width="1080" height="600" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="540.0" y="30" text-anchor="middle" class="title">WIREFRAME GIAO DIỆN: CHI TIẾT SẢN PHẨM &amp; TRÌNH XEM 3D PBR</text>
+  <text x="540.0" y="49" text-anchor="middle" class="subtitle">Minh họa cấu trúc ProductDetail.jsx, Furniture3DViewer.jsx, ProductOptions.jsx và ProductSpecs.jsx</text>
+  <rect x="30" y="75" width="560" height="495" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5"/>
+  <rect x="42" y="64" width="362.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="50" y="79" font-size="11" font-weight="700" fill="#312e81">Khu vực Trực quan hóa 2D / 3D PBR (Left Column)</text>
+  <rect x="50" y="105" width="520" height="40" rx="4" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="310.0" y="129.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Tab chuyển chế độ: [ Ảnh 2D Gallery ]  |  [ Trình xem 3D 360° (WebGL) ]</text>
+  <rect x="50" y="155" width="520" height="275" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="310.0" y="267.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Canvas Three.js (Furniture3DViewer.jsx)</text>
+  <text x="310.0" y="282.0" text-anchor="middle" font-size="10.5" fill="#334155">DRACOLoader + GLTFLoader (/models/furniture/*.glb/.gltf)</text>
+  <text x="310.0" y="297.0" text-anchor="middle" font-size="10.5" fill="#334155">Chiếu sáng HDRI PMREM (Daylight / Showroom Night)</text>
+  <text x="310.0" y="312.0" text-anchor="middle" font-size="10.5" fill="#334155">Thước đo kích thước 3D (widthCm x heightCm x depthCm)</text>
+  <text x="310.0" y="327.0" text-anchor="middle" font-size="10.5" fill="#334155">Khung dây Wireframe | Tự xoay OrbitControls | Chụp PNG</text>
+  <rect x="498.0" y="146" width="66.0" height="17" rx="4" fill="#1e3a5f"/>
+  <text x="531.0" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">WebGL 3D</text>
+  <rect x="50" y="442" width="520" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="310.0" y="468.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Thanh 11 Preset Chất liệu PBR thời gian thực</text>
+  <text x="310.0" y="483.0" text-anchor="middle" font-size="10.5" fill="#334155">[Da thật: Bò Ý, Nâu, Đen] [Vải &amp; Nỉ] [Gỗ Óc chó / Sồi] [Mặt đá Marble]</text>
+  <rect x="50" y="510" width="520" height="44" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="310.0" y="536.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Nút AR Quick Look (QR Mobile iOS/Android) &amp; Mở trong Phòng 3D</text>
+  <rect x="610" y="75" width="440" height="495" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="622" y="64" width="441.6" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="630" y="79" font-size="11" font-weight="700" fill="#1e3a5f">Thông tin Biến thể SKU, Tùy chọn &amp; Đánh giá (Right Column)</text>
+  <rect x="630" y="105" width="400" height="76" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="830.0" y="140.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Tiêu đề, Giá niêm yết / Giá giảm &amp; Kho SKU</text>
+  <text x="830.0" y="155.0" text-anchor="middle" font-size="10.5" fill="#334155">Chọn ProductVariant (SKU, Màu sắc, Chất liệu, Tồn kho riêng)</text>
+  <rect x="630" y="192" width="400" height="92" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="830.0" y="227.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">ProductOptions.jsx (Tùy chọn cấu hình)</text>
+  <text x="830.0" y="242.5" text-anchor="middle" font-size="10.5" fill="#334155">COLOR (Swatch hex) -&gt; MATERIAL -&gt; SIZE -&gt; STYLE -&gt; FINISH</text>
+  <text x="830.0" y="257.5" text-anchor="middle" font-size="10.5" fill="#334155">Hiển thị priceDelta (+X.X triệu) &amp; Chọn số lượng + Thêm giỏ</text>
+  <rect x="630" y="295" width="400" height="92" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="830.0" y="330.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">ProductSpecs.jsx (Thông số kỹ thuật phân nhóm)</text>
+  <text x="830.0" y="345.5" text-anchor="middle" font-size="10.5" fill="#334155">Bảng Key-Value theo specGroup (Kích thước, Bảo hành, Xuất xứ)</text>
+  <text x="830.0" y="360.5" text-anchor="middle" font-size="10.5" fill="#334155">Thu gọn/Mở rộng khi &gt; 6 dòng</text>
+  <rect x="630" y="398" width="400" height="156" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="830.0" y="465.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Đánh giá Khách hàng (ReviewController)</text>
+  <text x="830.0" y="480.5" text-anchor="middle" font-size="10.5" fill="#334155">Danh sách Review APPROVED + Huy hiệu &#x27;Đã mua hàng&#x27; + Shop Reply</text>
+  <text x="830.0" y="495.5" text-anchor="middle" font-size="10.5" fill="#334155">Form gửi Đánh giá mới (1-5 sao) -&gt; ContentModerationService</text>
+</svg>

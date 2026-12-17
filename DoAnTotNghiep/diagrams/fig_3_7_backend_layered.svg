@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="100%" height="auto">
+  <title>Kiến trúc Phân tầng &amp; Module Backend (Spring Boot)</title>
+  <rect x="0" y="0" width="1100" height="600" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="550.0" y="30" text-anchor="middle" class="title">KIẾN TRÚC PHÂN TẦNG &amp; TỔ CHỨC MODULE BACKEND</text>
+  <text x="550.0" y="49" text-anchor="middle" class="subtitle">Ánh xạ trực tiếp 6 tầng xử lý trong com.phuquy.furniture</text>
+  <rect x="40" y="85" width="1020" height="88" rx="10" fill="#fff1f2" fill-opacity="0.45" stroke="#be123c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="74" width="261.6" height="22" rx="4" fill="#ffffff" stroke="#be123c" stroke-width="1"/>
+  <text x="60" y="89" font-size="11" font-weight="700" fill="#9f1239">1. Security &amp; Cross-Cutting Layer</text>
+  <rect x="58" y="105" width="232" height="54" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="174.0" y="129.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">SecurityConfig</text>
+  <text x="174.0" y="144.0" text-anchor="middle" font-size="10.5" fill="#334155">URL Matchers, CORS, Stateless</text>
+  <rect x="306" y="105" width="232" height="54" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="422.0" y="129.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">JwtAuthenticationFilter</text>
+  <text x="422.0" y="144.0" text-anchor="middle" font-size="10.5" fill="#334155">Bearer + Blacklist + UserDetails</text>
+  <rect x="554" y="105" width="232" height="54" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="670.0" y="129.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">GlobalExceptionHandler</text>
+  <text x="670.0" y="144.0" text-anchor="middle" font-size="10.5" fill="#334155">400/401/403/404/500 -&gt; ApiResponse</text>
+  <rect x="802" y="105" width="232" height="54" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="918.0" y="129.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">WebMvcConfig &amp; Actuator</text>
+  <text x="918.0" y="144.0" text-anchor="middle" font-size="10.5" fill="#334155">/uploads/** &amp; /actuator/health</text>
+  <line x1="550" y1="173" x2="550" y2="195" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="40" y="195" width="1020" height="88" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="184" width="506.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="60" y="199" font-size="11" font-weight="700" fill="#1e3a5f">2. Presentation / Controller Layer (19 Controllers - 107 Endpoints)</text>
+  <rect x="58" y="215" width="232" height="54" rx="6" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="174.0" y="239.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Store &amp; 3D APIs</text>
+  <text x="174.0" y="254.0" text-anchor="middle" font-size="10.5" fill="#334155">Product, Category, RoomConcept, Upload</text>
+  <rect x="306" y="215" width="232" height="54" rx="6" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="422.0" y="239.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Order &amp; Pay APIs</text>
+  <text x="422.0" y="254.0" text-anchor="middle" font-size="10.5" fill="#334155">Cart, Order, Payment, Voucher, Return</text>
+  <rect x="554" y="215" width="232" height="54" rx="6" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="670.0" y="239.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">AI &amp; CMS APIs</text>
+  <text x="670.0" y="254.0" text-anchor="middle" font-size="10.5" fill="#334155">Chat, Benchmark, Review, Cms, Appt</text>
+  <rect x="802" y="215" width="232" height="54" rx="6" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="918.0" y="239.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Auth &amp; Admin APIs</text>
+  <text x="918.0" y="254.0" text-anchor="middle" font-size="10.5" fill="#334155">Auth, User, Wishlist, Analytics, Audit</text>
+  <line x1="550" y1="283" x2="550" y2="305" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="40" y="305" width="1020" height="88" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="294" width="448.8" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="60" y="309" font-size="11" font-weight="700" fill="#115e59">3. Business Logic / Service Layer (28 Services + Scheduler)</text>
+  <rect x="58" y="325" width="232" height="54" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="174.0" y="349.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Commerce Core</text>
+  <text x="174.0" y="364.0" text-anchor="middle" font-size="10.5" fill="#334155">Order, Cart, Product, Variant, Voucher, Ship</text>
+  <rect x="306" y="325" width="232" height="54" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="422.0" y="349.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">AI &amp; 3D Engine</text>
+  <text x="422.0" y="364.0" text-anchor="middle" font-size="10.5" fill="#334155">RagService, GroqChat, Benchmark, RoomLayout</text>
+  <rect x="554" y="325" width="232" height="54" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="670.0" y="349.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Payment &amp; RMA</text>
+  <text x="670.0" y="364.0" text-anchor="middle" font-size="10.5" fill="#334155">VnpayService, ReturnRequest, Review, ContentMod</text>
+  <rect x="802" y="325" width="232" height="54" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="918.0" y="349.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Platform &amp; Ops</text>
+  <text x="918.0" y="364.0" text-anchor="middle" font-size="10.5" fill="#334155">Auth, User, Email(@Async), Audit, CleanupJob</text>
+  <line x1="550" y1="393" x2="550" y2="415" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="40" y="415" width="1020" height="88" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="404" width="412.8" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="60" y="419" font-size="11" font-weight="700" fill="#312e81">4. Data Access / Repository Layer (26 JpaRepositories)</text>
+  <rect x="58" y="435" width="232" height="54" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="174.0" y="459.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Locking Queries</text>
+  <text x="174.0" y="474.0" text-anchor="middle" font-size="10.5" fill="#334155">ProductRepo &amp; VariantRepo (PESSIMISTIC_WRITE)</text>
+  <rect x="306" y="435" width="232" height="54" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="422.0" y="459.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Dynamic Search</text>
+  <text x="422.0" y="474.0" text-anchor="middle" font-size="10.5" fill="#334155">JpaSpecificationExecutor&lt;Product&gt;</text>
+  <rect x="554" y="435" width="232" height="54" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="670.0" y="459.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Custom JPQL/SQL</text>
+  <text x="670.0" y="474.0" text-anchor="middle" font-size="10.5" fill="#334155">OrderRepo, VoucherUsageRepo, KnowledgeRepo</text>
+  <rect x="802" y="435" width="232" height="54" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="918.0" y="459.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Spring Auditing</text>
+  <text x="918.0" y="474.0" text-anchor="middle" font-size="10.5" fill="#334155">@EnableJpaAuditing (createdAt, updatedAt)</text>
+  <line x1="550" y1="503" x2="550" y2="525" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="40" y="510" width="1020" height="88" rx="10" fill="#fffbeb" fill-opacity="0.45" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="499" width="470.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="60" y="514" font-size="11" font-weight="700" fill="#92400e">5. Domain Entities &amp; PostgreSQL Persistence (26 Tables + Enum)</text>
+  <rect x="58" y="530" width="232" height="54" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="174.0" y="554.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">User &amp; Security (4)</text>
+  <text x="174.0" y="569.0" text-anchor="middle" font-size="10.5" fill="#334155">roles, users, password_reset_tokens, audit_logs</text>
+  <rect x="306" y="530" width="232" height="54" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="422.0" y="554.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Catalog &amp; 3D (6)</text>
+  <text x="422.0" y="569.0" text-anchor="middle" font-size="10.5" fill="#334155">categories, products, variants, options, values, specs</text>
+  <rect x="554" y="530" width="232" height="54" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="670.0" y="554.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Trade &amp; RMA (11)</text>
+  <text x="670.0" y="569.0" text-anchor="middle" font-size="10.5" fill="#334155">carts, cart_items, orders, items, pay_tx, vouchers, rma...</text>
+  <rect x="802" y="530" width="232" height="54" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="918.0" y="554.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">AI &amp; CMS (5)</text>
+  <text x="918.0" y="569.0" text-anchor="middle" font-size="10.5" fill="#334155">chat_sessions, messages, prefs, knowledge, banners</text>
+</svg>

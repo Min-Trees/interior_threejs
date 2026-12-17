@@ -118,6 +118,29 @@ public class EmailService {
         dispatchHtmlEmail(toEmail, subject, htmlContent, "Password Reset OTP (" + otpCode + ")");
     }
 
+    /** Thông báo trạng thái yêu cầu đổi trả / bảo hành (RMA). */
+    @Async
+    public void sendRmaStatusEmail(String toEmail, Order order, String subject, String body) {
+        if (toEmail == null || toEmail.isBlank() || order == null) return;
+        String htmlContent = """
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e7e5e4; border-radius: 16px; overflow: hidden;">
+                  <div style="background: #1c1917; color: #fbbf24; padding: 20px; text-align: center;">
+                    <h3 style="margin: 0; font-family: Georgia, serif;">PHÚ QUÝ • ĐỔI TRẢ & BẢO HÀNH</h3>
+                  </div>
+                  <div style="padding: 24px; color: #292524; font-size: 14px; line-height: 1.6;">
+                    <p>Xin chào Quý khách,</p>
+                    <p><strong>%s</strong></p>
+                    <p>%s</p>
+                    <div style="background: #fafaf9; padding: 12px 16px; border-radius: 10px; border: 1px solid #e7e5e4; margin-top: 16px;">
+                      Mã đơn hàng: <strong>%s</strong>
+                    </div>
+                    <p style="font-size: 12px; color: #78716c; margin-top: 20px;">Cần hỗ trợ? Hotline 1900 6868 • Showroom Phú Quý</p>
+                  </div>
+                </div>
+                """.formatted(subject, body, order.getOrderCode());
+        dispatchHtmlEmail(toEmail, "[Phú Quý] " + subject, htmlContent, "RMA Update #" + order.getOrderCode());
+    }
+
     private void dispatchHtmlEmail(String toEmail, String subject, String htmlContent, String logContext) {
         if (!isMailConfigured()) {
             log.info("[MAIL SANDBOX FALLBACK] SMTP chưa cấu hình. Giả lập gửi email tới '{}': {} ({})",

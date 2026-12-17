@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="100%" height="auto">
+  <title>Lưu đồ Thuật toán Sắp đặt Không gian 3D (RoomLayoutService)</title>
+  <rect x="0" y="0" width="980" height="620" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="490.0" y="30" text-anchor="middle" class="title">LƯU ĐỒ THUẬT TOÁN: SẮP ĐẶT KHÔNG GIAN 3D TỰ ĐỘNG</text>
+  <text x="490.0" y="49" text-anchor="middle" class="subtitle">RoomLayoutService - Ánh xạ kích thước thực cm -&gt; m và Tính tọa độ công thái học (x, y, z, rotY)</text>
+  <circle cx="470" cy="80" r="9" fill="#0f172a"/>
+  <rect x="295" y="105" width="350" height="44" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="470.0" y="131.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Nhận RoomType &amp; RoomDimensionsDTO (widthM, lengthM)</text>
+  <rect x="295" y="170" width="350" height="46" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="470.0" y="190.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Quy đổi kích thước từng Product: widthCm/100 -&gt; m</text>
+  <text x="470.0" y="205.0" text-anchor="middle" font-size="10.5" fill="#334155">Mặc định fallback 1.8m x 0.8m x 0.8m</text>
+  <rect x="295" y="238" width="350" height="44" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="470.0" y="264.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Xác định RoomPlacementRole (ưu tiên Enum hoặc Slug/Name)</text>
+  <polygon points="470,294 595,324 470,354 345,324" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="470" y="321.5" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">Loại phòng là</text>
+  <text x="470" y="334.5" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">LUXURY_VILLA?</text>
+  <rect x="60" y="385" width="385" height="115" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="252.5" y="417.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Bố cục 1 tầng (LIVING / BED / DINING / OFFICE)</text>
+  <text x="252.5" y="432.0" text-anchor="middle" font-size="10.5" fill="#334155">SOFA sát tường hậu z = -halfL + d/2 + 0.08m</text>
+  <text x="252.5" y="447.0" text-anchor="middle" font-size="10.5" fill="#334155">COFFEE_TABLE cách sofa 0.50m công thái học</text>
+  <text x="252.5" y="462.0" text-anchor="middle" font-size="10.5" fill="#334155">RUG nâng y = 0.005m tránh z-fighting với sàn</text>
+  <text x="252.5" y="477.0" text-anchor="middle" font-size="10.5" fill="#334155">TV_STAND đối diện rotY = PI; LAMP góc phòng</text>
+  <rect x="525" y="385" width="415" height="115" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="732.5" y="417.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Bố cục Biệt thự 2 tầng (14m x 9m x 6.8m)</text>
+  <text x="732.5" y="432.0" text-anchor="middle" font-size="10.5" fill="#334155">Tầng Trệt (y = 0.0m): Living Zone (-3.5) + Dining (-3.5, +2.2)</text>
+  <text x="732.5" y="447.0" text-anchor="middle" font-size="10.5" fill="#334155">Tầng Lửng (y = 3.6m): Master Bedroom (BED x=4.0, z=-2.2)</text>
+  <text x="732.5" y="462.0" text-anchor="middle" font-size="10.5" fill="#334155">Tầng Lửng (y = 3.6m): Executive Study (DESK x=4.0, z=2.5)</text>
+  <text x="732.5" y="477.0" text-anchor="middle" font-size="10.5" fill="#334155">Chừa khoảng thông tầng &amp; cầu thang trung tâm</text>
+  <rect x="270" y="525" width="440" height="44" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="490.0" y="551.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Tổng hợp TotalPrice, ArchitecturalAdvice -&gt; Trả RoomLayoutResponse</text>
+  <circle cx="490" cy="598" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="490" cy="598" r="6" fill="#0f172a"/>
+  <line x1="470" y1="89" x2="470" y2="105" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="470" y1="149" x2="470" y2="170" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="470" y1="216" x2="470" y2="238" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="470" y1="282" x2="470" y2="294" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <polyline points="345,324 252,324 252,385" fill="none" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="232.5" y="306" width="39.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="252" y="317" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">Không</text>
+  <polyline points="595,324 732,324 732,385" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="721.8" y="306" width="20.4" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="732" y="317" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Có</text>
+  <polyline points="252,500 252,547 270,547" fill="none" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <polyline points="732,500 732,547 710,547" fill="none" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="490" y1="569" x2="490" y2="588" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

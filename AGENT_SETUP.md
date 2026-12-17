@@ -138,13 +138,13 @@ docker run -d \
   pgvector/pgvector:pg16
 ```
 
-> **Ghi chú**: Bạn **không cần phải chạy script tạo bảng thủ công**. Khi Backend Spring Boot khởi động, Hibernate với cấu hình `ddl-auto: update` và lớp `DataSeeder.java` sẽ tự động tạo bảng và nạp đầy đủ dữ liệu mẫu (11 sản phẩm nội thất cao cấp, danh mục, voucher, tài khoản admin & khách hàng).
+> **Ghi chú**: Bạn **không cần phải chạy script tạo bảng thủ công**. Khi Backend Spring Boot khởi động, Hibernate với cấu hình `ddl-auto: update` và lớp `DataSeeder.java` sẽ tự động tạo bảng và nạp đầy đủ dữ liệu mẫu (36 sản phẩm nội thất cao cấp, danh mục, voucher, tài khoản admin & khách hàng).
 
 ---
 
 ### 3.4. Cấu hình biến môi trường (.env) - Tự Động Hoá 100%
 
-Dự án hỗ trợ script tự động cấu hình `.env` cho Agent hoặc lập trình viên khi clone sang máy mới, kết nối trực tiếp vào **Database Railway Cloud** (đã có sẵn 16 bảng & 14 sản phẩm 3D, không cần tốn công cài đặt PostgreSQL cục bộ):
+Dự án hỗ trợ script tự động cấu hình `.env` cho Agent hoặc lập trình viên khi clone sang máy mới, kết nối trực tiếp vào **Database Railway Cloud** (đã có sẵn 26 bảng & 36 sản phẩm 3D, không cần tốn công cài đặt PostgreSQL cục bộ):
 
 #### 🚀 Cách 1: Chạy script tự động (Khuyên dùng cho Agent)
 Agent chỉ cần chạy 1 câu lệnh duy nhất tùy theo môi trường:
@@ -184,11 +184,11 @@ cp .env.example .env
    DB_PASSWORD=postgres
 
    # JWT Security (Chuỗi bảo mật 64+ ký tự)
-   JWT_SECRET=9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b
+   JWT_SECRET=CHANGE_ME_JWT_SECRET
 
    # Groq LLM API Configuration (Tùy chọn: dùng cho Chatbot AI RAG)
    GROQ_API_KEY=your_groq_api_key_here
-   GROQ_MODEL=llama-3.3-70b-versatile
+   GROQ_MODEL=openai/gpt-oss-20b
    ```
    *(Nếu chưa có Groq API key, hệ thống vẫn chạy bình thường với chế độ Chatbot phản hồi quy chuẩn dựa trên bộ từ khóa nội thất).*
 

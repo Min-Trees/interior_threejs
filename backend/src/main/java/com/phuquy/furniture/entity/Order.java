@@ -115,6 +115,7 @@ public class Order {
         CONFIRMED,   // Đã xác nhận
         SHIPPING,    // Đang giao hàng
         COMPLETED,   // Đã hoàn thành
+        RETURNED,    // Đã trả hàng / hoàn tất bảo hành
         CANCELLED    // Đã hủy
     }
 
@@ -128,6 +129,8 @@ public class Order {
 
     public enum PaymentStatus {
         UNPAID,
-        PAID
+        PAID,
+        PARTIALLY_REFUNDED,
+        REFUNDED
     }
 }

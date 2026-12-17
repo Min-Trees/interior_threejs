@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> PENDING
+  PENDING --> CONFIRMED: Xác nhận / IPN PAID
+  CONFIRMED --> SHIPPING: Cấp mã vận đơn VD-
+  SHIPPING --> COMPLETED: Giao hàng hoàn tất
+  PENDING --> CANCELLED: Hủy / Cron quá hạn 30p
+  CONFIRMED --> CANCELLED: Hủy & Hoàn kho
+  COMPLETED --> [*]

@@ -21,7 +21,7 @@ Tài liệu này hướng dẫn chi tiết các phương pháp kết nối, truy
 Hệ thống Backend Spring Boot đã được tích hợp bộ phân giải thông minh `DataSourceConfig.java`, tự động nhận dạng chuỗi kết nối Railway:
 - **Chuỗi kết nối Railway**:
   ```text
-  postgresql://postgres:WvuYhBooPMynozmoAWoGisDxVOviVUgs@postgres.railway.internal:5432/railway
+  postgresql://postgres:CHANGE_ME_DB_PASSWORD@postgres.railway.internal:5432/railway
   ```
 - **Lưu ý quan trọng về Railway**:
   + `postgres.railway.internal`: Là tên miền nội bộ (Internal Private Domain) chỉ phân giải được khi Backend chạy trực tiếp trong cùng dự án trên Railway Cloud.
@@ -32,7 +32,7 @@ Hệ thống Backend Spring Boot đã được tích hợp bộ phân giải th�
 
 ## 🖼️ 2. SƠ ĐỒ THỰC THỂ QUAN HỆ (ERD SVG - 16 BẢNG)
 
-Toàn bộ 16 bảng cơ sở dữ liệu (bao gồm phân hệ `payment_transactions` cho VNPay Sandbox) đã được trực quan hóa dưới dạng ảnh vector SVG chất lượng cao:
+Toàn bộ 26 bảng cơ sở dữ liệu (bao gồm phân hệ `payment_transactions` cho VNPay Sandbox) đã được trực quan hóa dưới dạng ảnh vector SVG chất lượng cao:
 - **Tệp gốc**: [database_erd.svg](file:///d:/Job/PhuQuy/database_erd.svg)
 - **Xem trực tiếp trên trình duyệt khi Frontend đang chạy**: [http://localhost:5173/database_erd.svg](http://localhost:5173/database_erd.svg)
 
@@ -92,7 +92,7 @@ psql -h localhost -U postgres -d phuquy_db
 ```
 
 #### Một số lệnh `psql` thông dụng:
-- `\dt` : Liệt kê tất cả 15 bảng trong database.
+- `\dt` : Liệt kê tất cả 26 bảng trong database.
 - `\d products` : Xem cấu trúc chi tiết các cột, kiểu dữ liệu, index của bảng `products`.
 - `\q` : Thoát khỏi psql.
 

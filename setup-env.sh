@@ -23,7 +23,7 @@ echo ""
 PROXY_DOMAIN="iriguchi.proxy.rlwy.net"
 PROXY_PORT="50783"
 PG_USER="postgres"
-PG_PASSWORD="WvuYhBooPMynozmoAWoGisDxVOviVUgs"
+PG_PASSWORD="CHANGE_ME_DB_PASSWORD"
 PG_DATABASE="railway"
 
 # Thử lấy biến từ Railway CLI nếu có
@@ -70,15 +70,15 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 
 # JWT Security
-JWT_SECRET=9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b
+JWT_SECRET=CHANGE_ME_JWT_SECRET
 
 # Groq LLM API Configuration
 GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-20b
 
 # Cổng thanh toán VNPay Sandbox
 VNP_TMN_CODE=2QXUI4J4
-VNP_HASH_SECRET=RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE
+VNP_HASH_SECRET=CHANGE_ME_VNPAY_HASH_SECRET
 VNP_PAY_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
 VNP_RETURN_URL=http://localhost:5173/payment/vnpay/callback
 EOF

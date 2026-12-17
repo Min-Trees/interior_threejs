@@ -137,6 +137,11 @@ const Cart = () => {
                 {item.dimensions && (
                   <p className="text-[11px] text-stone-400 truncate">KT: {item.dimensions}</p>
                 )}
+                {Array.isArray(item.selectedOptions) && item.selectedOptions.length > 0 && (
+                  <p className="text-[11px] text-amber-700 truncate">
+                    {item.selectedOptions.map((o) => `${o.option}: ${o.value}`).join(' • ')}
+                  </p>
+                )}
                 <div className="text-xs font-bold text-brand-700 mt-2">
                   {formatPrice(item.unitPrice)}
                 </div>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 600" width="100%" height="auto">
+  <title>Sơ đồ Hoạt động Thanh toán Đa kênh &amp; Đổi trả RMA</title>
+  <rect x="0" y="0" width="1020" height="600" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="510.0" y="30" text-anchor="middle" class="title">SƠ ĐỒ HOẠT ĐỘNG: ĐỐI SOÁT THANH TOÁN &amp; QUY TRÌNH RMA 30 NGÀY</text>
+  <text x="510.0" y="49" text-anchor="middle" class="subtitle">Hai quy trình nghiệp vụ tài chính trọng yếu trên VnpayService và ReturnRequestService</text>
+  <rect x="35" y="75" width="465" height="495" rx="10" fill="#fffbeb" fill-opacity="0.45" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="47" y="64" width="340.8" height="22" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="55" y="79" font-size="11" font-weight="700" fill="#92400e">Luồng A: Đối soát Webhook VietQR / IPN VNPay</text>
+  <circle cx="265" cy="108" r="9" fill="#0f172a"/>
+  <rect x="135" y="132" width="260" height="44" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="265.0" y="158.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Nhận Callback / IPN / Webhook POST</text>
+  <rect x="135" y="198" width="260" height="44" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="265.0" y="224.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Kiểm tra chữ ký HMAC-SHA512 / SHA256</text>
+  <polygon points="265,252 360,280 265,308 170,280" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+  <text x="265" y="284.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9f1239">Chữ ký hợp lệ?</text>
+  <rect x="70" y="342" width="165" height="44" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="152.5" y="368.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">Từ chối &amp; Ghi Warn</text>
+  <polygon points="355,336 450,364 355,392 260,364" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="355" y="368.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">Tiền &gt;= Tổng đơn?</text>
+  <rect x="130" y="430" width="270" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="265.0" y="451.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Idempotent Check -&gt; Set PAID + CONFIRMED</text>
+  <text x="265.0" y="466.0" text-anchor="middle" font-size="10.5" fill="#334155">Lưu PaymentTransaction</text>
+  <circle cx="265" cy="522" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="265" cy="522" r="6" fill="#0f172a"/>
+  <line x1="265" y1="117" x2="265" y2="132" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="265" y1="176" x2="265" y2="198" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="265" y1="242" x2="265" y2="252" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="170" y1="280" x2="152" y2="342" stroke="#be123c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="147.7" y="294.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="161.0" y="305.0" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">Sai</text>
+  <line x1="355" y1="280" x2="355" y2="336" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="338.6" y="291.0" width="32.8" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="355.0" y="302.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Đúng</text>
+  <line x1="355" y1="392" x2="355" y2="430" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="344.8" y="394.0" width="20.4" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="355.0" y="405.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Đủ</text>
+  <line x1="265" y1="478" x2="265" y2="512" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="525" y="75" width="460" height="495" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="537" y="64" width="319.2" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="545" y="79" font-size="11" font-weight="700" fill="#312e81">Luồng B: Yêu cầu Đổi trả / Bảo hành (RMA)</text>
+  <circle cx="755" cy="108" r="9" fill="#0f172a"/>
+  <rect x="615" y="132" width="280" height="44" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="755.0" y="158.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Khách gửi CreateReturnRequest + Ảnh</text>
+  <polygon points="755,187 860,215 755,243 650,215" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="755" y="219.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">Đơn COMPLETED?</text>
+  <polygon points="755,265 880,295 755,325 630,295" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+  <text x="755" y="292.5" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9f1239">Loại != WARRANTY &amp;</text>
+  <text x="755" y="305.5" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9f1239">Quá 30 ngày?</text>
+  <rect x="550" y="345" width="185" height="48" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="642.5" y="366.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">Từ chối: Quá hạn 30d</text>
+  <text x="642.5" y="381.0" text-anchor="middle" font-size="10.5" fill="#334155">Gợi ý Bảo hành 3 năm</text>
+  <rect x="630" y="425" width="255" height="50" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="757.5" y="447.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Lưu RMA PENDING + Audit CREATE_RMA</text>
+  <text x="757.5" y="462.0" text-anchor="middle" font-size="10.5" fill="#334155">Admin duyệt: APPROVED/COMPLETED</text>
+  <circle cx="755" cy="522" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="755" cy="522" r="6" fill="#0f172a"/>
+  <line x1="755" y1="117" x2="755" y2="132" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="755" y1="176" x2="755" y2="187" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="755" y1="243" x2="755" y2="265" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="738.6" y="237.0" width="32.8" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="755.0" y="248.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Đúng</text>
+  <line x1="630" y1="295" x2="630" y2="345" stroke="#be123c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="619.8" y="303.0" width="20.4" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="630.0" y="314.0" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">Có</text>
+  <line x1="755" y1="325" x2="755" y2="425" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="735.5" y="358.0" width="39.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="755.0" y="369.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Không</text>
+  <line x1="755" y1="475" x2="755" y2="512" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

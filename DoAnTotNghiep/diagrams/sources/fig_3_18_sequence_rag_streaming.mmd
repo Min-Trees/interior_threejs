@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor U as Khách hàng
+  participant FE as ChatWidget
+  participant Ctrl as ChatCtrl & GroqChatService
+  participant RAG as RagService & Repos
+  participant AI as Groq Cloud SSE API
+  U->>FE: Nhập câu hỏi / Giọng nói
+  FE->>Ctrl: POST /api/v1/chat/stream
+  Ctrl->>RAG: retrieveRelevantProducts(4) + Knowledge(2)
+  Ctrl->>RAG: Agentic Tools (Order PQ- / Voucher) + UserPreference
+  Ctrl-->>FE: event: meta (sessionId + suggestedProducts)
+  Ctrl->>AI: POST /chat/completions (stream=true)
+  AI-->>Ctrl: Stream delta tokens
+  Ctrl-->>FE: event: token (real-time text)
+  Ctrl->>RAG: Lưu ChatMessage ASSISTANT
+  Ctrl-->>FE: event: done

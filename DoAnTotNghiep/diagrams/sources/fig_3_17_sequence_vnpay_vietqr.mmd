@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant GW as VNPay / Bank Webhook
+  participant FE as VietQRModal (FE)
+  participant Ctrl as PaymentController
+  participant Svc as VnpayService
+  participant DB as PostgreSQL
+  GW->>Ctrl: GET /payments/vnpay/ipn (HMAC-SHA512)
+  Ctrl->>Svc: processCallback(params)
+  Svc->>DB: Idempotency Check -> Update PAID + CONFIRMED
+  Ctrl-->>GW: RspCode 00 Confirm Success
+  FE->>Ctrl: Poll mỗi 3s GET /payments/status/{orderCode}
+  GW->>Ctrl: POST /payments/webhook/vietqr (HMAC-SHA256)
+  Ctrl->>Svc: processVietQrWebhook() + Regex PQ-
+  Svc->>DB: Update PAID + Save PaymentTransaction
+  Ctrl-->>FE: Trả PAID -> Điều hướng /orders

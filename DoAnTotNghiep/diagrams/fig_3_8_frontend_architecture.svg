@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="auto">
+  <title>Kiến trúc Frontend SPA &amp; Động cơ 3D Studio</title>
+  <rect x="0" y="0" width="1100" height="580" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="550.0" y="30" text-anchor="middle" class="title">KIẾN TRÚC FRONTEND SPA &amp; ĐỘNG CƠ ĐỒ HỌA 3D</text>
+  <text x="550.0" y="49" text-anchor="middle" class="subtitle">Cấu trúc React 18 Contexts, Router, API Interceptor và Three.js Engine</text>
+  <rect x="40" y="80" width="1020" height="95" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="69" width="513.6" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="60" y="84" font-size="11" font-weight="700" fill="#1e3a5f">Tầng Khởi tạo &amp; Quản lý Trạng thái Toàn cục (Providers &amp; API Client)</text>
+  <rect x="60" y="105" width="190" height="56" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="155.0" y="122.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">AuthContext.jsx</text>
+  <text x="155.0" y="137.5" text-anchor="middle" font-size="10.5" fill="#334155">user, token, isAdmin (4 roles)</text>
+  <text x="155.0" y="152.5" text-anchor="middle" font-size="10.5" fill="#334155">login, logout, updateProfile</text>
+  <rect x="265" y="105" width="190" height="56" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="360.0" y="122.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">CartContext.jsx</text>
+  <text x="360.0" y="137.5" text-anchor="middle" font-size="10.5" fill="#334155">cart, fetchCart, addToCart</text>
+  <text x="360.0" y="152.5" text-anchor="middle" font-size="10.5" fill="#334155">updateQty, remove, clear</text>
+  <rect x="470" y="105" width="185" height="56" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="562.5" y="122.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Wishlist &amp; Compare</text>
+  <text x="562.5" y="137.5" text-anchor="middle" font-size="10.5" fill="#334155">localStorage persistence</text>
+  <text x="562.5" y="152.5" text-anchor="middle" font-size="10.5" fill="#334155">Max 4 items compare</text>
+  <rect x="670" y="105" width="370" height="56" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="855.0" y="122.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Axios Client (src/api/client.js)</text>
+  <text x="855.0" y="137.5" text-anchor="middle" font-size="10.5" fill="#334155">BaseURL /api/v1 + Bearer Header Injection</text>
+  <text x="855.0" y="152.5" text-anchor="middle" font-size="10.5" fill="#334155">401 Interceptor -&gt; /auth/refresh-token -&gt; Retry</text>
+  <rect x="40" y="200" width="500" height="345" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="52" y="189" width="304.8" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="60" y="204" font-size="11" font-weight="700" fill="#312e81">Phân hệ Khách hàng (&lt;CustomerLayout /&gt;)</text>
+  <rect x="60" y="230" width="220" height="90" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="170.0" y="257.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Storefront &amp; Tài khoản</text>
+  <text x="170.0" y="272.0" text-anchor="middle" font-size="10.5" fill="#334155">Home, Products, ProductDetail</text>
+  <text x="170.0" y="287.0" text-anchor="middle" font-size="10.5" fill="#334155">ProfilePage, Login, Register</text>
+  <text x="170.0" y="302.0" text-anchor="middle" font-size="10.5" fill="#334155">WishlistPage, ComparePage</text>
+  <rect x="300" y="230" width="220" height="90" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="410.0" y="257.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Giao dịch &amp; Hậu mãi</text>
+  <text x="410.0" y="272.0" text-anchor="middle" font-size="10.5" fill="#334155">Cart, Checkout, VNPayCallback</text>
+  <text x="410.0" y="287.0" text-anchor="middle" font-size="10.5" fill="#334155">OrderHistory (Timeline + RMA)</text>
+  <text x="410.0" y="302.0" text-anchor="middle" font-size="10.5" fill="#334155">VietQR, MoMo, EInvoice Modals</text>
+  <rect x="60" y="340" width="220" height="88" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="170.0" y="366.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">ChatWidget (AI Floating)</text>
+  <text x="170.0" y="381.0" text-anchor="middle" font-size="10.5" fill="#334155">SSE /chat/stream + Markdown</text>
+  <text x="170.0" y="396.0" text-anchor="middle" font-size="10.5" fill="#334155">Voice vi-VN + TTS + Vision</text>
+  <text x="170.0" y="411.0" text-anchor="middle" font-size="10.5" fill="#334155">Showroom Appt Modal</text>
+  <rect x="300" y="340" width="220" height="88" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="410.0" y="366.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">RoomConceptPage &amp; 3D</text>
+  <text x="410.0" y="381.0" text-anchor="middle" font-size="10.5" fill="#334155">Furniture3DViewer (360° PBR)</text>
+  <text x="410.0" y="396.0" text-anchor="middle" font-size="10.5" fill="#334155">RoomScene3D (5 phòng + Villa)</text>
+  <text x="410.0" y="411.0" text-anchor="middle" font-size="10.5" fill="#334155">Save/Load + Custom Dim</text>
+  <rect x="60" y="445" width="460" height="80" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="290.0" y="474.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Động cơ Three.js 0.185.1 + roomTextures.js</text>
+  <text x="290.0" y="489.5" text-anchor="middle" font-size="10.5" fill="#334155">DRACOLoader + GLTFLoader + RGBELoader (HDRI Day/Night)</text>
+  <text x="290.0" y="504.5" text-anchor="middle" font-size="10.5" fill="#334155">EffectComposer (UnrealBloomPass) + Walk/Orbit + Minimap Radar</text>
+  <rect x="467.5" y="436" width="46.5" height="17" rx="4" fill="#0f766e"/>
+  <text x="490.75" y="448" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">WebGL</text>
+  <rect x="565" y="200" width="495" height="345" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="577" y="189" width="506.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="585" y="204" font-size="11" font-weight="700" fill="#115e59">Phân hệ Quản trị (&lt;ProtectedRoute requireAdmin&gt; -&gt; &lt;AdminLayout /&gt;)</text>
+  <rect x="585" y="230" width="220" height="90" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="695.0" y="257.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Dashboard &amp; AI Benchmark</text>
+  <text x="695.0" y="272.0" text-anchor="middle" font-size="10.5" fill="#334155">KPI Cards + 7-Day Revenue Bar</text>
+  <text x="695.0" y="287.0" text-anchor="middle" font-size="10.5" fill="#334155">Category Chart + Top Products</text>
+  <text x="695.0" y="302.0" text-anchor="middle" font-size="10.5" fill="#334155">A/B BM25/Vector/RRF + P@K/MRR</text>
+  <rect x="820" y="230" width="220" height="90" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="930.0" y="257.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Quản trị Danh mục &amp; SP</text>
+  <text x="930.0" y="272.0" text-anchor="middle" font-size="10.5" fill="#334155">ProductManage (3D &amp; SKU Modal)</text>
+  <text x="930.0" y="287.0" text-anchor="middle" font-size="10.5" fill="#334155">CategoryManage + Upload API</text>
+  <text x="930.0" y="302.0" text-anchor="middle" font-size="10.5" fill="#334155">CmsManage (HERO/PROMO)</text>
+  <rect x="585" y="340" width="220" height="88" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="695.0" y="366.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Vận hành Đơn &amp; Hậu mãi</text>
+  <text x="695.0" y="381.0" text-anchor="middle" font-size="10.5" fill="#334155">OrderManage (Carrier/Refund)</text>
+  <text x="695.0" y="396.0" text-anchor="middle" font-size="10.5" fill="#334155">ReturnManage (RMA 30d)</text>
+  <text x="695.0" y="411.0" text-anchor="middle" font-size="10.5" fill="#334155">VoucherManage &amp; ApptManage</text>
+  <rect x="820" y="340" width="220" height="88" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="930.0" y="366.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Kiểm soát &amp; Tri thức AI</text>
+  <text x="930.0" y="381.0" text-anchor="middle" font-size="10.5" fill="#334155">UserManage (RBAC 5 roles)</text>
+  <text x="930.0" y="396.0" text-anchor="middle" font-size="10.5" fill="#334155">ReviewManage (Reply/Moderate)</text>
+  <text x="930.0" y="411.0" text-anchor="middle" font-size="10.5" fill="#334155">AiKnowledgeManage &amp; AuditLog</text>
+  <rect x="585" y="445" width="455" height="80" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="812.5" y="474.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Route Guard &amp; Đồng bộ Giao tiếp</text>
+  <text x="812.5" y="489.5" text-anchor="middle" font-size="10.5" fill="#334155">ProtectedRoute kiểm tra user &amp; isAdmin (ADMIN/STAFF/WAREHOUSE/ACCOUNTANT)</text>
+  <text x="812.5" y="504.5" text-anchor="middle" font-size="10.5" fill="#334155">Chuẩn hóa thông báo lỗi qua ApiResponse.message</text>
+  <line x1="300" y1="175" x2="300" y2="200" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="274.3" y="170.5" width="51.4" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="300.0" y="181.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a5f">Context</text>
+  <line x1="820" y1="175" x2="820" y2="200" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="785.0" y="170.5" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="820.0" y="181.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">JWT + RBAC</text>
+</svg>

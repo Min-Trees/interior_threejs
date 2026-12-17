@@ -209,7 +209,13 @@ const ComparePage = () => {
                 {compareList.map((p) => (
                   <td key={p.id} className="py-6 px-4 space-y-2">
                     <button
-                      onClick={() => addToCart(p, 1)}
+                      onClick={async () => {
+                        try {
+                          await addToCart(p.id, 1);
+                        } catch (err) {
+                          alert(err.message || 'Không thể thêm vào giỏ hàng');
+                        }
+                      }}
                       className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-amber-950 font-bold text-xs rounded-xl shadow transition"
                     >
                       🛒 Thêm vào giỏ

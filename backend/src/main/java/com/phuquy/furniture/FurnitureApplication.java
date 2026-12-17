@@ -61,28 +61,11 @@ public class FurnitureApplication {
             }
         }
 
-        // Fallback: Neu chua co file .env tren may moi, tu dong dung Railway Cloud Postgres
+        // Fallback khi không có file .env: dùng PostgreSQL local (mặc định application.yml).
+        // Không hardcode thông tin Railway/secret — cấu hình qua .env hoặc biến môi trường.
         if (!loaded) {
-            setFallbackProperty("DATABASE_URL", "postgresql://postgres:WvuYhBooPMynozmoAWoGisDxVOviVUgs@iriguchi.proxy.rlwy.net:50783/railway");
-            setFallbackProperty("DATABASE_PUBLIC_URL", "postgresql://postgres:WvuYhBooPMynozmoAWoGisDxVOviVUgs@iriguchi.proxy.rlwy.net:50783/railway");
-            setFallbackProperty("RAILWAY_TCP_PROXY_DOMAIN", "iriguchi.proxy.rlwy.net");
-            setFallbackProperty("RAILWAY_TCP_PROXY_PORT", "50783");
-            setFallbackProperty("PGHOST", "iriguchi.proxy.rlwy.net");
-            setFallbackProperty("PGPORT", "50783");
-            setFallbackProperty("PGDATABASE", "railway");
-            setFallbackProperty("PGUSER", "postgres");
-            setFallbackProperty("PGPASSWORD", "WvuYhBooPMynozmoAWoGisDxVOviVUgs");
-            setFallbackProperty("JWT_SECRET", "9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b");
-            setFallbackProperty("VNP_TMN_CODE", "2QXUI4J4");
-            setFallbackProperty("VNP_HASH_SECRET", "RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE");
-            setFallbackProperty("VNP_PAY_URL", "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html");
-            setFallbackProperty("VNP_RETURN_URL", "http://localhost:5173/payment/vnpay/callback");
-        }
-    }
-
-    private static void setFallbackProperty(String key, String value) {
-        if (System.getProperty(key) == null && System.getenv(key) == null) {
-            System.setProperty(key, value);
+            System.err.println("[PhuQuy] Không tìm thấy file .env — dùng cấu hình mặc định (PostgreSQL local). "
+                    + "Tạo .env từ .env.example nếu cần Railway/AI/thanh toán.");
         }
     }
 }

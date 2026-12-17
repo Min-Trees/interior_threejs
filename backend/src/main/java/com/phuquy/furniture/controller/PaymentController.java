@@ -5,16 +5,20 @@ import com.phuquy.furniture.dto.request.VietQrWebhookDTO;
 import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.PaymentResultDTO;
 import com.phuquy.furniture.entity.Order;
+import com.phuquy.furniture.entity.Role;
+import com.phuquy.furniture.entity.User;
+import com.phuquy.furniture.exception.BadRequestException;
 import com.phuquy.furniture.exception.ResourceNotFoundException;
 import com.phuquy.furniture.repository.OrderRepository;
+import com.phuquy.furniture.repository.UserRepository;
 import com.phuquy.furniture.service.VnpayService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
+import java.security.Principal;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -30,6 +34,23 @@ public class PaymentController {
     private final VnpayService vnpayService;
     private final VnpayConfig vnpayConfig;
     private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+
+    /** Đảm bảo người dùng chỉ thao tác với đơn hàng của chính mình (admin được miễn). */
+    private Order getOwnedOrder(String orderCode, Principal principal) {
+        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
+            throw new BadRequestException("Vui lòng đăng nhập để thực hiện thao tác này");
+        }
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+        User user = userRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+        boolean isAdmin = user.getRole() != null && Role.ROLE_ADMIN.equals(user.getRole().getName());
+        if (!isAdmin && (order.getUser() == null || !order.getUser().getId().equals(user.getId()))) {
+            throw new BadRequestException("Bạn không có quyền truy cập đơn hàng này");
+        }
+        return order;
+    }
 
     /**
      * Tạo liên kết thanh toán VNPAY Sandbox cho đơn hàng đã có
@@ -37,10 +58,10 @@ public class PaymentController {
     @GetMapping("/vnpay/create-url")
     public ResponseEntity<ApiResponse<Map<String, String>>> createVnpayUrl(
             @RequestParam String orderCode,
+            Principal principal,
             HttpServletRequest request
     ) {
-        Order order = orderRepository.findByOrderCode(orderCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+        Order order = getOwnedOrder(orderCode, principal);
 
         String ipAddress = vnpayConfig.getIpAddress(request);
         String paymentUrl = vnpayService.createPaymentUrl(order, ipAddress);
@@ -114,8 +135,10 @@ public class PaymentController {
      */
     @GetMapping("/status/{orderCode}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getPaymentStatus(
-            @PathVariable String orderCode
+            @PathVariable String orderCode,
+            Principal principal
     ) {
+        getOwnedOrder(orderCode, principal);
         Map<String, Object> status = vnpayService.getOrderPaymentStatus(orderCode);
         return ResponseEntity.ok(ApiResponse.ok("Tra cứu trạng thái đơn hàng thành công", status));
     }
@@ -125,9 +148,27 @@ public class PaymentController {
      */
     @GetMapping("/vnpay/query")
     public ResponseEntity<ApiResponse<PaymentResultDTO>> queryVnpayTransaction(
-            @RequestParam String orderCode
+            @RequestParam String orderCode,
+            Principal principal
     ) {
+        getOwnedOrder(orderCode, principal);
         PaymentResultDTO result = vnpayService.queryVnpayTransaction(orderCode);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
+    }
+
+    /**
+     * Xác nhận thanh toán thử nghiệm (MoMo/VietQR demo) — có JWT + kiểm tra quyền sở hữu đơn.
+     * Webhook công khai chỉ dành cho cổng thanh toán thật (bắt buộc chữ ký khi cấu hình production).
+     */
+    @PostMapping("/demo/confirm")
+    public ResponseEntity<ApiResponse<PaymentResultDTO>> confirmDemoPayment(
+            @RequestParam String orderCode,
+            @RequestParam(defaultValue = "DEMO") String method,
+            Principal principal
+    ) {
+        getOwnedOrder(orderCode, principal);
+        String email = principal != null ? principal.getName() : "demo";
+        PaymentResultDTO result = vnpayService.confirmDemoPayment(orderCode, method, email);
         return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
     }
 
@@ -140,9 +181,9 @@ public class PaymentController {
             @RequestParam String orderCode,
             @RequestParam(required = false) BigDecimal amount,
             @RequestParam(required = false, defaultValue = "Admin yêu cầu hoàn tiền") String reason,
-            @AuthenticationPrincipal UserDetails userDetails
+            Principal principal
     ) {
-        String adminEmail = userDetails != null ? userDetails.getUsername() : "admin";
+        String adminEmail = principal != null ? principal.getName() : "admin";
         PaymentResultDTO result = vnpayService.refundVnpayTransaction(orderCode, amount, reason, adminEmail);
         return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
     }

@@ -32,12 +32,13 @@ export const CartProvider = ({ children }) => {
     fetchCart();
   }, [user]);
 
-  const addToCart = async (productId, quantity = 1, variantId = null) => {
+  const addToCart = async (productId, quantity = 1, variantId = null, optionValueIds = null) => {
     if (!user) {
       throw new Error('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
     }
     const payload = { productId, quantity };
     if (variantId) payload.variantId = variantId;
+    if (optionValueIds && optionValueIds.length) payload.optionValueIds = optionValueIds;
     const res = await api.post('/cart/items', payload);
     if (res.success && res.data) {
       setCart(res.data);

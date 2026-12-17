@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="100%" height="auto">
+  <title>Sơ đồ Use Case Tổng quát Hệ thống Phú Quý Furniture</title>
+  <rect x="0" y="0" width="1100" height="680" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="550.0" y="30" text-anchor="middle" class="title">SƠ ĐỒ USE CASE TỔNG QUÁT HỆ THỐNG</text>
+  <text x="550.0" y="49" text-anchor="middle" class="subtitle">Tác nhân người dùng, tác nhân quản trị và các phân hệ chức năng cốt lõi</text>
+  <rect x="230" y="75" width="640" height="575" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="242" y="64" width="376.8" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="250" y="79" font-size="11" font-weight="700" fill="#1e3a5f">Hệ thống Phú Quý Furniture E-Commerce &amp; 3D Studio</text>
+  <circle cx="105" cy="134" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="144" x2="105" y2="166" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="91" y1="152" x2="119" y2="152" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="166" x2="94" y2="182" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="166" x2="116" y2="182" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="105" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khách vãng lai</text>
+  <text x="105" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(Guest)</text>
+  <circle cx="105" cy="344" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="354" x2="105" y2="376" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="91" y1="362" x2="119" y2="362" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="376" x2="94" y2="392" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="376" x2="116" y2="392" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="105" y="408" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khách hàng</text>
+  <text x="105" y="422" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(ROLE_CUSTOMER)</text>
+  <circle cx="105" cy="539" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="549" x2="105" y2="571" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="91" y1="557" x2="119" y2="557" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="571" x2="94" y2="587" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="105" y1="571" x2="116" y2="587" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="105" y="603" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Hệ thống ngoài</text>
+  <text x="105" y="617" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(VNPay / Groq AI)</text>
+  <line x1="105" y1="315" x2="105" y2="220" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow-inherit)"/>
+  <circle cx="990" cy="159" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="169" x2="990" y2="191" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="976" y1="177" x2="1004" y2="177" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="191" x2="979" y2="207" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="191" x2="1001" y2="207" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="990" y="223" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Nhân viên Vận hành</text>
+  <text x="990" y="237" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(Staff / Kho / KT)</text>
+  <circle cx="990" cy="424" r="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="434" x2="990" y2="456" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="976" y1="442" x2="1004" y2="442" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="456" x2="979" y2="472" stroke="#1e3a5f" stroke-width="1.8"/>
+  <line x1="990" y1="456" x2="1001" y2="472" stroke="#1e3a5f" stroke-width="1.8"/>
+  <text x="990" y="488" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Quản trị viên</text>
+  <text x="990" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(ROLE_ADMIN)</text>
+  <line x1="990" y1="390" x2="990" y2="245" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow-inherit)"/>
+  <ellipse cx="410" cy="120" rx="130" ry="26" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="410" y="124" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Duyệt, Tìm kiếm &amp; Lọc sản phẩm</text>
+  <ellipse cx="410" cy="185" rx="130" ry="26" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="410" y="189" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Xem 3D PBR &amp; Thiết kế Phòng 3D</text>
+  <ellipse cx="410" cy="250" rx="130" ry="26" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="410" y="254" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Hỏi đáp Chatbot AI RAG &amp; Đặt lịch</text>
+  <ellipse cx="410" cy="315" rx="130" ry="26" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="319" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Đăng ký, Đăng nhập &amp; Khôi phục MK</text>
+  <ellipse cx="410" cy="380" rx="130" ry="26" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="384" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Quản lý Giỏ hàng SKU &amp; Áp Voucher</text>
+  <ellipse cx="410" cy="445" rx="130" ry="26" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="449" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Đặt hàng &amp; Thanh toán Đa kênh</text>
+  <ellipse cx="410" cy="510" rx="130" ry="26" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="514" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Theo dõi Vận đơn &amp; Xuất VAT</text>
+  <ellipse cx="410" cy="575" rx="130" ry="26" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="410" y="579" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a5f">Yêu cầu RMA 30 ngày &amp; Đánh giá</text>
+  <ellipse cx="710" cy="145" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="149" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Xử lý Đơn hàng &amp; Cấp Mã vận đơn</text>
+  <ellipse cx="710" cy="220" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="224" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Quản lý Đổi trả RMA &amp; Đánh giá</text>
+  <ellipse cx="710" cy="295" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="299" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Quản lý Sản phẩm, Biến thể &amp; 3D</text>
+  <ellipse cx="710" cy="370" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="374" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Quản lý Danh mục, Voucher &amp; CMS</text>
+  <ellipse cx="710" cy="445" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="449" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Quản lý Người dùng &amp; Phân quyền</text>
+  <ellipse cx="710" cy="520" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="524" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Quản trị Tri thức RAG &amp; Benchmark</text>
+  <ellipse cx="710" cy="595" rx="130" ry="26" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="710" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Xem Audit Log &amp; Analytics</text>
+  <line x1="150" y1="155" x2="280" y2="120" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="150" y1="155" x2="280" y2="185" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="150" y1="155" x2="280" y2="250" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="150" y1="155" x2="280" y2="315" stroke="#4338ca" stroke-width="1.5"/>
+  <line x1="150" y1="365" x2="280" y2="380" stroke="#1e3a5f" stroke-width="1.5"/>
+  <line x1="150" y1="365" x2="280" y2="445" stroke="#1e3a5f" stroke-width="1.5"/>
+  <line x1="150" y1="365" x2="280" y2="510" stroke="#1e3a5f" stroke-width="1.5"/>
+  <line x1="150" y1="365" x2="280" y2="575" stroke="#1e3a5f" stroke-width="1.5"/>
+  <line x1="150" y1="540" x2="280" y2="250" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="150" y1="560" x2="280" y2="445" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="945" y1="180" x2="840" y2="145" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="180" x2="840" y2="220" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="445" x2="840" y2="295" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="445" x2="840" y2="370" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="445" x2="840" y2="445" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="445" x2="840" y2="520" stroke="#0f766e" stroke-width="1.5"/>
+  <line x1="945" y1="445" x2="840" y2="595" stroke="#0f766e" stroke-width="1.5"/>
+</svg>

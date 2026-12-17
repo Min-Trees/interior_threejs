@@ -6,6 +6,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -48,6 +49,19 @@ public class ReturnRequest {
     @Column(columnDefinition = "TEXT")
     private String adminNote;
 
+    // Số tiền đã hoàn (chỉ cập nhật khi duyệt RETURN/EXCHANGE có hoàn tiền)
+    @Column(precision = 12, scale = 2)
+    private BigDecimal refundedAmount;
+
+    // Mã giao dịch hoàn tiền (từ cổng hoặc DEMO-...)
+    @Column(length = 64)
+    private String refundTransactionNo;
+
+    // Mốc thời gian xử lý: duyệt / hoàn tiền / hoàn tất
+    private LocalDateTime approvedAt;
+    private LocalDateTime refundedAt;
+    private LocalDateTime completedAt;
+
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -62,9 +76,10 @@ public class ReturnRequest {
     }
 
     public enum ReturnStatus {
-        PENDING,
-        APPROVED,
-        REJECTED,
-        COMPLETED
+        PENDING,     // Chờ admin duyệt
+        APPROVED,    // Đã duyệt, chờ xử lý
+        REFUNDING,   // Đã hoàn kho, đang hoàn tiền
+        REJECTED,    // Từ chối
+        COMPLETED    // Đã xử lý xong (đã hoàn tiền/đã đổi/đã bảo hành)
     }
 }

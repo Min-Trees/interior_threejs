@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor C as Khách hàng
+  participant FE as Checkout & OrderCtrl
+  participant Svc as OrderService
+  participant Repo as Product/Variant/Voucher/Ship
+  participant DB as PostgreSQL & VNPay
+  C->>FE: Chọn COD/VNPay + Hóa đơn VAT
+  FE->>Svc: POST /api/v1/orders
+  Svc->>Repo: findByIdWithLock()
+  Repo->>DB: SELECT ... FOR UPDATE
+  DB-->>Svc: Đủ tồn kho & Trừ stockQuantity
+  Svc->>Repo: Check VoucherUsage & ShippingService
+  Svc->>DB: INSERT Order, OrderItems, VoucherUsage; Delete Cart
+  Svc->>Svc: emailService.sendOrderConfirmation(@Async)
+  Svc->>DB: Nếu VNPAY -> Build HMAC-SHA512 Payment URL
+  Svc-->>FE: Trả OrderDTO (orderCode, paymentUrl)

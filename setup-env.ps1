@@ -25,7 +25,7 @@ $BackendEnvPath = Join-Path $RootPath "backend\.env"
 $ProxyDomain = "iriguchi.proxy.rlwy.net"
 $ProxyPort = "50783"
 $PgUser = "postgres"
-$PgPassword = "WvuYhBooPMynozmoAWoGisDxVOviVUgs"
+$PgPassword = "CHANGE_ME_DB_PASSWORD"
 $PgDatabase = "railway"
 
 # Thu lay bien tu Railway CLI neu co
@@ -76,7 +76,7 @@ $Lines = @(
     "DB_PASSWORD=postgres",
     "",
     "# JWT Security",
-    "JWT_SECRET=9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b",
+    "JWT_SECRET=CHANGE_ME_JWT_SECRET",
     "",
     "# Groq LLM API Configuration",
     "# -> Do lai key that tai https://console.groq.com/keys roi gan vao bien GROQ_API_KEY",
@@ -88,7 +88,7 @@ $Lines = @(
     "",
     "# VNPay Sandbox Test Credentials",
     "VNP_TMN_CODE=2QXUI4J4",
-    "VNP_HASH_SECRET=RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE",
+    "VNP_HASH_SECRET=CHANGE_ME_VNPAY_HASH_SECRET",
     "VNP_PAY_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
     "VNP_RETURN_URL=http://localhost:5173/payment/vnpay/callback"
 )

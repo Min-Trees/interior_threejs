@@ -1,6 +1,6 @@
 # Đồ Án Tốt Nghiệp: Website Thương Mại Điện Tử Nội Thất Tích Hợp Chatbot Tư Vấn RAG & Groq LLM
 
-> **Hệ thống E-Commerce Nội thất cao cấp Phú Quý**, tích hợp Chatbot AI tư vấn bán hàng thông minh dựa trên kỹ thuật **RAG (Retrieval-Augmented Generation)** kết hợp mô hình ngôn ngữ lớn **Groq LLM API** (`llama-3.3-70b-versatile`).
+> **Hệ thống E-Commerce Nội thất cao cấp Phú Quý**, tích hợp Chatbot AI tư vấn bán hàng thông minh dựa trên kỹ thuật **RAG (Retrieval-Augmented Generation)** kết hợp mô hình ngôn ngữ lớn **Groq LLM API** (`openai/gpt-oss-20b`).
 
 ---
 
@@ -9,7 +9,7 @@
 - **Frontend**: React 18, Vite, TailwindCSS, Lucide React, React Router v6, Axios, React Markdown.
 - **Backend**: Spring Boot 3.3.4 (Java 17 LTS), Spring Data JPA, Spring Security, JJWT 0.12.6, Bean Validation, Lombok.
 - **Cơ sở dữ liệu**: PostgreSQL 16/17 (hỗ trợ `pgvector` / semantic search).
-- **AI & Chatbot RAG**: Groq Cloud API (mô hình `llama-3.3-70b-versatile`), Hybrid Semantic Search (truy xuất sản phẩm theo ngữ cảnh, kích thước, chất liệu, tầm giá).
+- **AI & Chatbot RAG**: Groq Cloud API (mô hình `openai/gpt-oss-20b`), Hybrid Semantic Search (truy xuất sản phẩm theo ngữ cảnh, kích thước, chất liệu, tầm giá).
 - **Đóng gói & Triển khai**: Docker, Docker Compose, Nginx Alpine, Eclipse Temurin 17 JRE.
 
 ---
@@ -42,7 +42,7 @@
   1. Người dùng đặt câu hỏi (VD: *"Tôi muốn tìm sofa góc da cho phòng khách tầm 25 triệu"*).
   2. Backend tiến hành phân tích intent, trích xuất từ khóa, tầm giá và chất liệu -> Truy vấn cơ sở dữ liệu để tìm top 3-4 sản phẩm phù hợp nhất.
   3. Ghép danh sách sản phẩm thực tế cùng thông số, giá bán và tình trạng tồn kho vào **System Prompt**.
-  4. Gửi payload kèm lịch sử hội thoại nhiều lượt đến **Groq LLM API** (`llama-3.3-70b-versatile`).
+  4. Gửi payload kèm lịch sử hội thoại nhiều lượt đến **Groq LLM API** (`openai/gpt-oss-20b`).
   5. AI phản hồi bằng ngôn ngữ tự nhiên, mạch lạc, lịch thiệp và **chỉ dựa trên thông tin sản phẩm có thật** (không bịa đặt thông tin).
   6. Đính kèm **Thẻ sản phẩm trực quan (Product Cards)** ngay bên dưới tin nhắn giúp khách hàng có thể bấm "Xem chi tiết" hoặc "Thêm vào giỏ" ngay lập tức.
 
@@ -101,7 +101,7 @@ Yêu cầu: Đã cài đặt Docker Desktop.
 cd d:/Job/PhuQuy/backend
 mvn clean spring-boot:run
 ```
-Backend sẽ tự động kết nối PostgreSQL, tự động sinh bảng và nạp sẵn 11 sản phẩm nội thất mẫu cùng tài khoản admin/khách hàng.
+Backend sẽ tự động kết nối PostgreSQL, tự động sinh bảng và nạp sẵn 36 sản phẩm nội thất mẫu cùng tài khoản admin/khách hàng.
 
 #### 3. Khởi động Frontend (React Vite)
 ```bash

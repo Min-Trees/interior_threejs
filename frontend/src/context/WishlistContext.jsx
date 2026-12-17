@@ -31,7 +31,11 @@ export const WishlistProvider = ({ children }) => {
 
   // Lưu localStorage mỗi khi thay đổi
   useEffect(() => {
-    localStorage.setItem('phuquy_wishlist', JSON.stringify(wishlist));
+    try {
+      localStorage.setItem('phuquy_wishlist', JSON.stringify(wishlist));
+    } catch (e) {
+      console.warn('Không thể lưu wishlist vào localStorage:', e);
+    }
   }, [wishlist]);
 
   const isInWishlist = (productId) => {

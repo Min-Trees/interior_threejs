@@ -13,7 +13,8 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./backend/src/main/resources/seed/seed_products_diverse.sql:/docker-entrypoint-initdb.d/02-seed.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-phuquy_db}"]
       interval: 5s
@@ -39,10 +40,22 @@ services:
       - DB_NAME=${DB_NAME:-phuquy_db}
       - DB_USER=${DB_USER:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
-      - JWT_SECRET=${JWT_SECRET:-9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b}
+      - JWT_SECRET=${JWT_SECRET:-dev-only-phuquy-local-jwt-secret-change-this-before-deploy-2026}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://frontend:80}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
-      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
-      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173,http://frontend:80
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
+      - GROQ_CHAT_MODEL=${GROQ_CHAT_MODEL:-openai/gpt-oss-20b}
+      - GROQ_VISION_MODEL=${GROQ_VISION_MODEL:-openai/gpt-oss-20b}
+      - GROQ_CONTENT_MODEL=${GROQ_CONTENT_MODEL:-openai/gpt-oss-20b}
+      - VNP_TMN_CODE=${VNP_TMN_CODE:-}
+      - VNP_HASH_SECRET=${VNP_HASH_SECRET:-}
+      - VNPAY_API_USER=${VNPAY_API_USER:-}
+      - VIETQR_CHECKSUM_KEY=${VIETQR_CHECKSUM_KEY:-}
+      - PAYMENT_REQUIRE_SIGNATURE=${PAYMENT_REQUIRE_SIGNATURE:-false}
+      - PAYMENT_DEMO_MODE=${PAYMENT_DEMO_MODE:-true}
+      - PAYMENT_REFUND_GATEWAY=${PAYMENT_REFUND_GATEWAY:-simulated}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
     networks:
       - phuquy_network
 

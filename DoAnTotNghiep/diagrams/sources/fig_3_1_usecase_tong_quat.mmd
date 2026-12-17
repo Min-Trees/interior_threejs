@@ -1,0 +1,16 @@
+flowchart LR
+  Guest[Khách vãng lai]
+  Customer[Khách hàng]
+  Admin[Quản trị viên]
+  Ops[Staff / Kho / Kế toán]
+  Ext[VNPay / VietQR / Groq AI]
+  Guest --> UC_Browse(Duyệt & Lọc sản phẩm)
+  Guest --> UC_3D(Trải nghiệm 3D & Phòng 3D)
+  Guest --> UC_Chat(Tư vấn AI RAG & Lịch hẹn)
+  Customer --> UC_Cart(Giỏ hàng SKU & Voucher)
+  Customer --> UC_Order(Đặt hàng & Thanh toán)
+  Customer --> UC_After(Theo dõi vận đơn, RMA & Đánh giá)
+  Admin --> UC_Catalog(Quản lý SP, 3D, Danh mục, CMS)
+  Admin --> UC_Users(Quản lý Tài khoản & RBAC)
+  Admin --> UC_AIAdmin(Quản lý Tri thức RAG & Benchmark)
+  Ops --> UC_Ops(Xử lý Đơn hàng, Vận đơn & RMA)

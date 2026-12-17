@@ -324,15 +324,31 @@ const OrderHistory = () => {
           <div className="divide-y divide-stone-100 text-xs">
             {returns.map((r) => (
               <div key={r.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="font-mono font-bold text-brand-700 mr-2">{r.orderCode}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[10px] mr-2">{r.requestType}</span>
-                  <span className="text-stone-700">{r.reason}</span>
-                  {r.adminNote && <p className="text-[11px] text-amber-700 mt-0.5">Phản hồi từ Phú Quý: {r.adminNote}</p>}
+                <div className="flex flex-col gap-1">
+                  <div>
+                    <span className="font-mono font-bold text-brand-700 mr-2">{r.orderCode}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[10px] mr-2">{r.requestType}</span>
+                    <span className="text-stone-700">{r.reason}</span>
+                  </div>
+                  {r.adminNote && <p className="text-[11px] text-amber-700">Phản hồi từ Phú Quý: {r.adminNote}</p>}
+                  {r.refundedAmount != null && (
+                    <p className="text-[11px] font-bold text-emerald-700">
+                      Đã hoàn {Number(r.refundedAmount).toLocaleString('vi-VN')}đ • Mã GD: {r.refundTransactionNo}
+                    </p>
+                  )}
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">
-                  {r.status}
-                </span>
+                <div className="text-right">
+                  <span className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] ${
+                    r.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-800'
+                      : r.status === 'REJECTED' ? 'bg-rose-100 text-rose-800'
+                        : r.status === 'REFUNDING' ? 'bg-indigo-100 text-indigo-800'
+                          : r.status === 'APPROVED' ? 'bg-blue-100 text-blue-800'
+                            : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {r.status}
+                  </span>
+                  {r.completedAt && <p className="text-[10px] text-stone-400 mt-1">Hoàn tất {new Date(r.completedAt).toLocaleDateString('vi-VN')}</p>}
+                </div>
               </div>
             ))}
           </div>

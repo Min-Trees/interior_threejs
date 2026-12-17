@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="100%" height="auto">
+  <title>Sơ đồ Thực thể Quan hệ Tổng thể (ERD - 26 Bảng PostgreSQL)</title>
+  <rect x="0" y="0" width="1180" height="760" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="590.0" y="30" text-anchor="middle" class="title">SƠ ĐỒ THỰC THỂ QUAN HỆ TỔNG THỂ (ERD - 26 BẢNG)</text>
+  <text x="590.0" y="49" text-anchor="middle" class="subtitle">Toàn bộ 26 bảng JPA trong cơ sở dữ liệu PostgreSQL phân tách theo 5 miền nghiệp vụ</text>
+  <rect x="25" y="72" width="260" height="285" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="37" y="61" width="218.4" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="45" y="76" font-size="11" font-weight="700" fill="#1e3a5f">1. Người dùng &amp; Bảo mật (4)</text>
+  <rect x="45" y="102" width="220" height="48" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="155.0" y="123.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">roles</text>
+  <text x="155.0" y="138.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ name (5 RBAC roles)</text>
+  <rect x="45" y="165" width="220" height="58" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="155.0" y="183.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">users</text>
+  <text x="155.0" y="198.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ email | FK role_id</text>
+  <text x="155.0" y="213.5" text-anchor="middle" font-size="10.5" fill="#334155">full_name, status, avatar_url</text>
+  <rect x="45" y="238" width="220" height="46" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="155.0" y="258.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">password_reset_tokens</text>
+  <text x="155.0" y="273.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | email, otp_code, used</text>
+  <rect x="45" y="298" width="220" height="46" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="155.0" y="318.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">audit_logs</text>
+  <text x="155.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | actor_email, action, entity</text>
+  <rect x="310" y="72" width="520" height="285" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="322" y="61" width="326.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="330" y="76" font-size="11" font-weight="700" fill="#312e81">2. Danh mục, Sản phẩm đa cấu hình &amp; 3D (6)</text>
+  <rect x="330" y="102" width="220" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="440.0" y="123.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">categories</text>
+  <text x="440.0" y="138.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ slug | name, display_order</text>
+  <rect x="330" y="168" width="235" height="92" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="447.5" y="188.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">products</text>
+  <text x="447.5" y="203.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK category_id | UQ slug</text>
+  <text x="447.5" y="218.5" text-anchor="middle" font-size="10.5" fill="#334155">price, discount_price, stock_qty</text>
+  <text x="447.5" y="233.5" text-anchor="middle" font-size="10.5" fill="#334155">width/height/depth_cm, model_3d_url</text>
+  <text x="447.5" y="248.5" text-anchor="middle" font-size="10.5" fill="#334155">room_placement_role, embedding(TEXT)</text>
+  <rect x="595" y="102" width="215" height="54" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="702.5" y="118.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">product_variants</text>
+  <text x="702.5" y="133.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK product_id | UQ sku</text>
+  <text x="702.5" y="148.5" text-anchor="middle" font-size="10.5" fill="#334155">color, material, price, stock_qty</text>
+  <rect x="595" y="172" width="215" height="50" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="702.5" y="194.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">product_options</text>
+  <text x="702.5" y="209.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK product_id | option_type</text>
+  <rect x="595" y="236" width="215" height="50" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="702.5" y="258.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">product_option_values</text>
+  <text x="702.5" y="273.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK option_id | swatch, price_delta</text>
+  <rect x="595" y="298" width="215" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="702.5" y="319.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">product_specifications</text>
+  <text x="702.5" y="334.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK product_id | key, val, group</text>
+  <rect x="855" y="72" width="300" height="285" rx="10" fill="#fffbeb" fill-opacity="0.45" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="867" y="61" width="254.4" height="22" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="875" y="76" font-size="11" font-weight="700" fill="#92400e">3. AI RAG, Cá nhân hóa &amp; CMS (5)</text>
+  <rect x="875" y="102" width="260" height="48" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="1005.0" y="123.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">chat_sessions</text>
+  <text x="1005.0" y="138.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id (UUID 64) | FK user_id | title</text>
+  <rect x="875" y="165" width="260" height="48" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="1005.0" y="186.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">chat_messages</text>
+  <text x="1005.0" y="201.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK session_id | sender, metadata</text>
+  <rect x="875" y="228" width="260" height="50" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="1005.0" y="250.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">user_preferences</text>
+  <text x="1005.0" y="265.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK user_id | style, room, budget</text>
+  <rect x="875" y="292" width="125" height="50" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="937.5" y="314.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">knowledge_docs</text>
+  <text x="937.5" y="329.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | embedding</text>
+  <rect x="1010" y="292" width="125" height="50" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="1072.5" y="314.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">site_banners</text>
+  <text x="1072.5" y="329.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | slot_key</text>
+  <rect x="25" y="385" width="345" height="345" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="37" y="374" width="290.40000000000003" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="45" y="389" font-size="11" font-weight="700" fill="#115e59">4. Giỏ hàng, Yêu thích &amp; Showroom (4)</text>
+  <rect x="45" y="420" width="305" height="52" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="197.5" y="443.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">carts</text>
+  <text x="197.5" y="458.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ FK user_id (Quan hệ 1:1)</text>
+  <rect x="45" y="490" width="305" height="60" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="197.5" y="509.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">cart_items</text>
+  <text x="197.5" y="524.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK cart_id | FK product_id</text>
+  <text x="197.5" y="539.5" text-anchor="middle" font-size="10.5" fill="#334155">FK variant_id (nullable) | quantity, price</text>
+  <rect x="45" y="570" width="305" height="58" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="197.5" y="596.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">wishlists</text>
+  <text x="197.5" y="611.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ(FK user_id, FK product_id)</text>
+  <rect x="45" y="646" width="305" height="62" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="197.5" y="666.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">showroom_appointments</text>
+  <text x="197.5" y="681.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK product_id (nullable)</text>
+  <text x="197.5" y="696.5" text-anchor="middle" font-size="10.5" fill="#334155">customer_name, phone, date, status</text>
+  <rect x="395" y="385" width="760" height="345" rx="10" fill="#fff1f2" fill-opacity="0.45" stroke="#be123c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="407" y="374" width="448.8" height="22" rx="4" fill="#ffffff" stroke="#be123c" stroke-width="1"/>
+  <text x="415" y="389" font-size="11" font-weight="700" fill="#9f1239">5. Đơn hàng, Thanh toán, Khuyến mãi, Đổi trả &amp; Đánh giá (7)</text>
+  <rect x="418" y="420" width="240" height="100" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="538.0" y="444.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">orders</text>
+  <text x="538.0" y="459.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ order_code | FK user_id</text>
+  <text x="538.0" y="474.5" text-anchor="middle" font-size="10.5" fill="#334155">total, discount, shipping, voucher_code</text>
+  <text x="538.0" y="489.5" text-anchor="middle" font-size="10.5" fill="#334155">status, payment_method, payment_status</text>
+  <text x="538.0" y="504.5" text-anchor="middle" font-size="10.5" fill="#334155">tracking_code, carrier, company, tax_code</text>
+  <rect x="418" y="540" width="240" height="66" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="538.0" y="562.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">order_items</text>
+  <text x="538.0" y="577.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK order_id | FK product_id</text>
+  <text x="538.0" y="592.5" text-anchor="middle" font-size="10.5" fill="#334155">variant_id, variant_label, qty, total</text>
+  <rect x="418" y="625" width="240" height="80" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="538.0" y="647.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">payment_transactions</text>
+  <text x="538.0" y="662.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK order_id | order_code</text>
+  <text x="538.0" y="677.0" text-anchor="middle" font-size="10.5" fill="#334155">transaction_no, bank_code, amount</text>
+  <text x="538.0" y="692.0" text-anchor="middle" font-size="10.5" fill="#334155">payment_method, status, response_code</text>
+  <rect x="685" y="420" width="220" height="74" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="795.0" y="446.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">vouchers</text>
+  <text x="795.0" y="461.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | UQ code | discount_type</text>
+  <text x="795.0" y="476.5" text-anchor="middle" font-size="10.5" fill="#334155">value, min_order, max_discount, limit</text>
+  <rect x="685" y="514" width="220" height="68" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="795.0" y="537.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">voucher_usages</text>
+  <text x="795.0" y="552.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK voucher_id | FK user_id</text>
+  <text x="795.0" y="567.5" text-anchor="middle" font-size="10.5" fill="#334155">order_code, used_at (1 lần/user)</text>
+  <rect x="925" y="420" width="210" height="92" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="1030.0" y="448.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">return_requests</text>
+  <text x="1030.0" y="463.0" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK order_id | FK user_id</text>
+  <text x="1030.0" y="478.0" text-anchor="middle" font-size="10.5" fill="#334155">request_type (EXCHANGE/RETURN/WARRANTY)</text>
+  <text x="1030.0" y="493.0" text-anchor="middle" font-size="10.5" fill="#334155">reason, evidence_url, status</text>
+  <rect x="925" y="535" width="210" height="95" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="1030.0" y="564.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">product_reviews</text>
+  <text x="1030.0" y="579.5" text-anchor="middle" font-size="10.5" fill="#334155">PK id | FK product_id | FK user_id</text>
+  <text x="1030.0" y="594.5" text-anchor="middle" font-size="10.5" fill="#334155">rating, comment, status, mod_reason</text>
+  <text x="1030.0" y="609.5" text-anchor="middle" font-size="10.5" fill="#334155">is_verified_purchase, shop_reply</text>
+  <line x1="155" y1="150" x2="155" y2="165" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="141.7" y="140.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="155.0" y="151.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a5f">1:N</text>
+  <line x1="440" y1="150" x2="440" y2="168" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="426.7" y="142.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="440.0" y="153.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">1:N</text>
+  <line x1="565" y1="190" x2="595" y2="130" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="566.7" y="143.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="580.0" y="154.0" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+  <line x1="565" y1="210" x2="595" y2="197" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="566.7" y="186.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="580.0" y="197.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+  <line x1="702" y1="222" x2="702" y2="236" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="688.7" y="212.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="702.0" y="223.0" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+  <line x1="565" y1="235" x2="595" y2="320" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="566.7" y="260.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="580.0" y="271.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+  <line x1="1005" y1="150" x2="1005" y2="165" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="991.7" y="140.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="1005.0" y="151.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">1:N</text>
+  <line x1="195" y1="472" x2="195" y2="490" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="181.7" y="464.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="195.0" y="475.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">1:N</text>
+  <line x1="538" y1="520" x2="538" y2="540" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="524.7" y="513.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="538.0" y="524.0" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">1:N</text>
+  <line x1="538" y1="606" x2="538" y2="625" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="524.7" y="598.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="538.0" y="609.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">1:N</text>
+  <line x1="795" y1="494" x2="795" y2="514" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="781.7" y="487.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="795.0" y="498.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">1:N</text>
+  <line x1="658" y1="455" x2="925" y2="455" stroke="#be123c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="778.2" y="438.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="791.5" y="449.0" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">1:N</text>
+  <line x1="265" y1="195" x2="418" y2="435" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="328.2" y="298.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="341.5" y="309.0" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">1:N</text>
+  <line x1="447" y1="260" x2="447" y2="420" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <rect x="433.7" y="323.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="447.0" y="334.0" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+</svg>

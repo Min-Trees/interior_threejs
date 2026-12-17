@@ -38,6 +38,12 @@ public class VnpayService {
     @Value("${app.vietqr.checksum-key:}")
     private String vietqrChecksumKey;
 
+    @Value("${app.payment.require-signature:false}")
+    private boolean requireWebhookSignature;
+
+    @Value("${app.payment.demo-mode:true}")
+    private boolean demoMode;
+
     /**
      * Tạo liên kết thanh toán VNPAY Sandbox cho đơn hàng
      */
@@ -154,6 +160,18 @@ public class VnpayService {
             }
 
             if (isSuccess) {
+                // Đối chiếu số tiền VNPAY trả về với tổng tiền đơn hàng.
+                // Chênh lệch có thể do chỉnh sửa tham số trên URL hoặc lỗi cổng -> từ chối.
+                if (amount.compareTo(order.getTotalAmount()) != 0) {
+                    log.error("VNPAY amount mismatch cho đơn {}: kỳ vọng {} nhưng nhận {}",
+                            orderCode, order.getTotalAmount(), amount);
+                    return PaymentResultDTO.builder()
+                            .success(false)
+                            .message("Số tiền thanh toán không khớp với đơn hàng")
+                            .orderCode(orderCode)
+                            .responseCode("99")
+                            .build();
+                }
                 order.setPaymentStatus(Order.PaymentStatus.PAID);
                 order.setStatus(Order.OrderStatus.CONFIRMED);
                 log.info("Thanh toán VNPAY thành công cho đơn hàng: {}", orderCode);
@@ -229,8 +247,14 @@ public class VnpayService {
     private PaymentResultDTO processTransferWebhook(VietQrWebhookDTO webhook, String method, String defaultBank, String cardType) {
         log.info("Nhận Webhook {} tự động: {}", method, webhook);
 
-        // Xác thực chữ ký số HMAC-SHA256 nếu hệ thống có cấu hình VIETQR_CHECKSUM_KEY
-        if (vietqrChecksumKey != null && !vietqrChecksumKey.isBlank()) {
+        // Chữ ký HMAC-SHA256: bắt buộc khi app.payment.require-signature=true (production).
+        // Ở chế độ demo/sandbox cho phép thiếu để phục vụ luồng thử nghiệm có kiểm soát.
+        boolean hasChecksumKey = vietqrChecksumKey != null && !vietqrChecksumKey.isBlank();
+        if (requireWebhookSignature && !hasChecksumKey) {
+            log.error("Webhook {} bị từ chối: chưa cấu hình VIETQR_CHECKSUM_KEY nhưng hệ thống đang ở chế độ bắt buộc chữ ký", method);
+            throw new BadRequestException("Hệ thống chưa cấu hình khóa xác thực Webhook " + method);
+        }
+        if (hasChecksumKey) {
             String rawPayload = (webhook.getOrderCode() != null ? webhook.getOrderCode() : "")
                     + "|" + (webhook.getAmount() != null ? webhook.getAmount().toPlainString() : "0")
                     + "|" + (webhook.getTransactionNo() != null ? webhook.getTransactionNo() : "");
@@ -239,6 +263,8 @@ public class VnpayService {
                 log.error("Chữ ký Webhook {} không hợp lệ!", method);
                 throw new BadRequestException("Xác thực chữ ký Webhook " + method + " thất bại (Checksum mismatch)");
             }
+        } else {
+            log.warn("Webhook {} đang chạy ở chế độ KHÔNG xác thực chữ ký (demo). Không dùng cho production!", method);
         }
 
         String orderCode = webhook.getOrderCode();
@@ -266,38 +292,70 @@ public class VnpayService {
             throw new BadRequestException("Số tiền thanh toán (" + webhook.getAmount() + "đ) chưa đủ số tiền đơn hàng (" + order.getTotalAmount() + "đ)");
         }
 
-        order.setPaymentStatus(Order.PaymentStatus.PAID);
-        order.setStatus(Order.OrderStatus.CONFIRMED);
-        orderRepository.save(order);
-
-        // Ghi nhật ký giao dịch
         String txnNo = (webhook.getTransactionNo() != null && !webhook.getTransactionNo().isBlank())
                 ? webhook.getTransactionNo()
                 : method + "-" + System.currentTimeMillis();
+
+        return applyTransferPayment(order,
+                webhook.getAmount() != null ? webhook.getAmount() : order.getTotalAmount(),
+                method, txnNo,
+                webhook.getBankCode() != null ? webhook.getBankCode() : defaultBank,
+                cardType,
+                webhook.getTransferContent() != null ? webhook.getTransferContent() : "Thanh toan " + method + " tu dong");
+    }
+
+    /**
+     * Xác nhận thanh toán giả lập (demo/sandbox) — CHỈ dùng được khi bật app.payment.demo-mode.
+     * Khác với webhook public, endpoint này đi qua JWT và kiểm tra quyền sở hữu đơn ở controller.
+     */
+    @Transactional
+    public PaymentResultDTO confirmDemoPayment(String orderCode, String method, String userEmail) {
+        if (!demoMode) {
+            throw new BadRequestException("Chế độ thanh toán thử nghiệm đã bị tắt trên hệ thống này");
+        }
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+            return PaymentResultDTO.builder()
+                    .success(true)
+                    .message("Đơn hàng đã được ghi nhận thanh toán từ trước")
+                    .orderCode(order.getOrderCode())
+                    .responseCode("00")
+                    .build();
+        }
+        return applyTransferPayment(order, order.getTotalAmount(), method != null ? method : "DEMO",
+                "DEMO-" + System.currentTimeMillis(), null, null,
+                "Thanh toán thử nghiệm bởi " + userEmail);
+    }
+
+    private PaymentResultDTO applyTransferPayment(Order order, BigDecimal amount, String method,
+                                                  String txnNo, String bankCode, String cardType, String orderInfo) {
+        order.setPaymentStatus(Order.PaymentStatus.PAID);
+        order.setStatus(Order.OrderStatus.CONFIRMED);
+        orderRepository.save(order);
 
         PaymentTransaction transaction = PaymentTransaction.builder()
                 .order(order)
                 .orderCode(order.getOrderCode())
                 .transactionNo(txnNo)
-                .bankCode(webhook.getBankCode() != null ? webhook.getBankCode() : defaultBank)
-                .cardType(cardType)
-                .amount(webhook.getAmount() != null ? webhook.getAmount() : order.getTotalAmount())
+                .bankCode(bankCode != null ? bankCode : method)
+                .cardType(cardType != null ? cardType : "E_WALLET")
+                .amount(amount)
                 .paymentMethod(method)
                 .status("SUCCESS")
                 .responseCode("00")
-                .orderInfo(webhook.getTransferContent() != null ? webhook.getTransferContent() : "Thanh toan " + method + " tu dong")
+                .orderInfo(orderInfo)
                 .payDate(new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()))
                 .build();
         paymentTransactionRepository.save(transaction);
 
-        log.info("Xác thực Webhook {} thành công: Đơn hàng {} đã chuyển trạng thái PAID + CONFIRMED", method, order.getOrderCode());
-
+        log.info("Xác nhận thanh toán {} thành công: Đơn hàng {} đã chuyển PAID + CONFIRMED", method, order.getOrderCode());
         return PaymentResultDTO.builder()
                 .success(true)
-                .message("Xác nhận thanh toán " + method + " tự động thành công cho đơn hàng: " + order.getOrderCode())
+                .message("Xác nhận thanh toán " + method + " thành công cho đơn hàng: " + order.getOrderCode())
                 .orderCode(order.getOrderCode())
                 .transactionNo(txnNo)
-                .amount(transaction.getAmount())
+                .amount(amount)
                 .responseCode("00")
                 .build();
     }

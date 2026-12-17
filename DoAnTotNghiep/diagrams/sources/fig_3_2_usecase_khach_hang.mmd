@@ -1,0 +1,14 @@
+flowchart LR
+  C[Khách hàng ROLE_CUSTOMER]
+  C --> Cart(Quản lý Giỏ hàng SKU)
+  Cart -. include .-> Stock(Chọn Biến thể & Kiểm tồn)
+  C --> Order(Tạo Đơn hàng Checkout)
+  Order -. include .-> Lock(Khóa Bi quan & Trừ tồn kho)
+  Voucher(Áp dụng Voucher & Tính Ship) -. extend .-> Order
+  VAT(Xuất Hóa đơn VAT điện tử) -. extend .-> Order
+  C --> Pay(Thanh toán Trực tuyến)
+  VNPay(VNPay SHA512) -. extend .-> Pay
+  QR(VietQR / MoMo Polling) -. extend .-> Pay
+  C --> Cancel(Theo dõi & Hủy Đơn hàng)
+  Cancel -. include .-> Restore(Hoàn kho & Hoàn Voucher)
+  C --> RMA(Đổi trả RMA & Đánh giá)

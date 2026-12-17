@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="100%" height="auto">
+  <title>Kiến trúc Công nghệ Hệ thống Phú Quý Furniture</title>
+  <rect x="0" y="0" width="1120" height="620" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="560.0" y="30" text-anchor="middle" class="title">BẢN ĐỒ CÔNG NGHỆ HỆ THỐNG PHÚ QUÝ FURNITURE &amp; 3D STUDIO</text>
+  <text x="560.0" y="49" text-anchor="middle" class="subtitle">Tổng hợp stack thực tế trích xuất từ pom.xml, package.json, application.yml và Docker/Railway</text>
+  <rect x="30" y="80" width="250" height="490" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="42" y="69" width="189.6" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="50" y="84" font-size="11" font-weight="700" fill="#312e81">1. Frontend &amp; Đồ họa 3D</text>
+  <rect x="50" y="110" width="210" height="70" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="155.0" y="134.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">React 18.3.1 + Vite 5.4</text>
+  <text x="155.0" y="149.5" text-anchor="middle" font-size="10.5" fill="#334155">Single-Page Application</text>
+  <text x="155.0" y="164.5" text-anchor="middle" font-size="10.5" fill="#334155">React Router v6.26.2</text>
+  <rect x="50" y="195" width="210" height="70" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="155.0" y="219.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Tailwind CSS 3.4.13</text>
+  <text x="155.0" y="234.5" text-anchor="middle" font-size="10.5" fill="#334155">Responsive Design A4/Web/Mobile</text>
+  <text x="155.0" y="249.5" text-anchor="middle" font-size="10.5" fill="#334155">Lucide Icons + Markdown</text>
+  <rect x="50" y="280" width="210" height="82" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="155.0" y="303.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Three.js 0.185.1 (WebGL)</text>
+  <text x="155.0" y="318.0" text-anchor="middle" font-size="10.5" fill="#334155">DRACOLoader + GLTFLoader</text>
+  <text x="155.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#334155">RGBELoader + PMREM HDRI</text>
+  <text x="155.0" y="348.0" text-anchor="middle" font-size="10.5" fill="#334155">EffectComposer UnrealBloom</text>
+  <rect x="201.0" y="271" width="53.0" height="17" rx="4" fill="#4338ca"/>
+  <text x="227.5" y="283" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">3D PBR</text>
+  <rect x="50" y="378" width="210" height="76" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="155.0" y="405.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Axios 1.7.7 + Context API</text>
+  <text x="155.0" y="420.5" text-anchor="middle" font-size="10.5" fill="#334155">4 Contexts (Auth/Cart/Wish/Compare)</text>
+  <text x="155.0" y="435.5" text-anchor="middle" font-size="10.5" fill="#334155">Interceptor Auto Refresh JWT 401</text>
+  <rect x="50" y="470" width="210" height="80" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="155.0" y="499.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Web Speech &amp; Canvas</text>
+  <text x="155.0" y="514.5" text-anchor="middle" font-size="10.5" fill="#334155">SpeechRecognition (vi-VN)</text>
+  <text x="155.0" y="529.5" text-anchor="middle" font-size="10.5" fill="#334155">SpeechSynthesis TTS + AR QR</text>
+  <rect x="305" y="80" width="270" height="490" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="317" y="69" width="211.20000000000002" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="325" y="84" font-size="11" font-weight="700" fill="#1e3a5f">2. Backend &amp; Bảo mật (JVM)</text>
+  <rect x="325" y="110" width="230" height="70" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="440.0" y="134.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Java 17 &amp; Spring Boot 3.3.4</text>
+  <text x="440.0" y="149.5" text-anchor="middle" font-size="10.5" fill="#334155">21 REST Controllers (107 API)</text>
+  <text x="440.0" y="164.5" text-anchor="middle" font-size="10.5" fill="#334155">28 Business Services</text>
+  <rect x="325" y="195" width="230" height="82" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="440.0" y="218.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Spring Security + JJWT 0.12.6</text>
+  <text x="440.0" y="233.0" text-anchor="middle" font-size="10.5" fill="#334155">Stateless JWT + Refresh 7 ngày</text>
+  <text x="440.0" y="248.0" text-anchor="middle" font-size="10.5" fill="#334155">TokenBlacklist + BruteForce 5x</text>
+  <text x="440.0" y="263.0" text-anchor="middle" font-size="10.5" fill="#334155">RBAC 5 Roles (@PreAuthorize)</text>
+  <rect x="515.5" y="186" width="33.5" height="17" rx="4" fill="#1e3a5f"/>
+  <text x="532.25" y="198" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">SEC</text>
+  <rect x="325" y="292" width="230" height="80" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="440.0" y="314.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Spring Data JPA / Hibernate</text>
+  <text x="440.0" y="329.0" text-anchor="middle" font-size="10.5" fill="#334155">26 Bảng Quan Hệ + 1 Enum</text>
+  <text x="440.0" y="344.0" text-anchor="middle" font-size="10.5" fill="#334155">JPA Specification lọc đa chiều</text>
+  <text x="440.0" y="359.0" text-anchor="middle" font-size="10.5" fill="#334155">@Lock PESSIMISTIC_WRITE</text>
+  <rect x="325" y="387" width="230" height="80" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="440.0" y="409.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">Cross-Cutting Mechanisms</text>
+  <text x="440.0" y="424.0" text-anchor="middle" font-size="10.5" fill="#334155">@EnableAsync (Mail) &amp; @Cacheable</text>
+  <text x="440.0" y="439.0" text-anchor="middle" font-size="10.5" fill="#334155">@EnableScheduling (TTL 30m)</text>
+  <text x="440.0" y="454.0" text-anchor="middle" font-size="10.5" fill="#334155">Spring Boot Actuator Health</text>
+  <rect x="325" y="482" width="230" height="68" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="440.0" y="505.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">JUnit 5 + Mockito + MockMvc</text>
+  <text x="440.0" y="520.5" text-anchor="middle" font-size="10.5" fill="#334155">10 Test Suites (30 Unit Tests)</text>
+  <text x="440.0" y="535.5" text-anchor="middle" font-size="10.5" fill="#334155">AuditLog (@REQUIRES_NEW)</text>
+  <rect x="600" y="80" width="240" height="490" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="612" y="69" width="168.0" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="620" y="84" font-size="11" font-weight="700" fill="#115e59">3. Dữ liệu &amp; Lưu trữ</text>
+  <path d="M 635 125 A 85.0 10 0 0 1 805 125 L 805 230 A 85.0 10 0 0 1 635 230 Z" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <ellipse cx="720.0" cy="125" rx="85.0" ry="10" fill="#ffffff" fill-opacity="0.7" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="720.0" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">PostgreSQL 16/17</text>
+  <text x="720.0" y="167" text-anchor="middle" font-size="10.2" fill="#334155">pgvector Docker image</text>
+  <text x="720.0" y="181" text-anchor="middle" font-size="10.2" fill="#334155">26 Bảng chuẩn hóa</text>
+  <text x="720.0" y="195" text-anchor="middle" font-size="10.2" fill="#334155">HikariCP (Asia/HCM)</text>
+  <rect x="620" y="265" width="200" height="80" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="720.0" y="287.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">File Upload &amp; Static 3D</text>
+  <text x="720.0" y="302.0" text-anchor="middle" font-size="10.5" fill="#334155">/uploads/images (&lt;=15MB)</text>
+  <text x="720.0" y="317.0" text-anchor="middle" font-size="10.5" fill="#334155">/uploads/models (&lt;=100MB)</text>
+  <text x="720.0" y="332.0" text-anchor="middle" font-size="10.5" fill="#334155">WebMvcConfig ResourceHandler</text>
+  <rect x="620" y="365" width="200" height="85" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="720.0" y="389.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">In-Memory Cache &amp; State</text>
+  <text x="720.0" y="404.5" text-anchor="middle" font-size="10.5" fill="#334155">Categories / Banners / Featured</text>
+  <text x="720.0" y="419.5" text-anchor="middle" font-size="10.5" fill="#334155">VectorCache 128-dim ConcurrentMap</text>
+  <text x="720.0" y="434.5" text-anchor="middle" font-size="10.5" fill="#334155">FAQ Cache &amp; RateLimiter 20/60s</text>
+  <rect x="620" y="470" width="200" height="80" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="720.0" y="492.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">Three.js Assets</text>
+  <text x="720.0" y="507.0" text-anchor="middle" font-size="10.5" fill="#334155">/models/furniture/*.glb, .gltf</text>
+  <text x="720.0" y="522.0" text-anchor="middle" font-size="10.5" fill="#334155">/hdri/*.hdr + /draco/gltf/</text>
+  <text x="720.0" y="537.0" text-anchor="middle" font-size="10.5" fill="#334155">/textures/{wood,marble,plaster}</text>
+  <rect x="865" y="80" width="225" height="490" rx="10" fill="#fffbeb" fill-opacity="0.45" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="877" y="69" width="211.20000000000002" height="22" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="885" y="84" font-size="11" font-weight="700" fill="#92400e">4. AI, Thanh toán &amp; DevOps</text>
+  <rect x="885" y="110" width="185" height="85" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="977.5" y="134.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Groq Cloud AI + RAG</text>
+  <text x="977.5" y="149.5" text-anchor="middle" font-size="10.5" fill="#334155">Chat SSE Stream &amp; Vision</text>
+  <text x="977.5" y="164.5" text-anchor="middle" font-size="10.5" fill="#334155">BM25 (k1=1.2, b=0.75)</text>
+  <text x="977.5" y="179.5" text-anchor="middle" font-size="10.5" fill="#334155">Cosine 128d + RRF (K=60)</text>
+  <rect x="1017.5" y="101" width="46.5" height="17" rx="4" fill="#b45309"/>
+  <text x="1040.75" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">AI/IR</text>
+  <rect x="885" y="210" width="185" height="85" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="977.5" y="234.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Thanh toán Điện tử</text>
+  <text x="977.5" y="249.5" text-anchor="middle" font-size="10.5" fill="#334155">VNPay Sandbox HMAC-SHA512</text>
+  <text x="977.5" y="264.5" text-anchor="middle" font-size="10.5" fill="#334155">VietQR Napas247 HMAC-SHA256</text>
+  <text x="977.5" y="279.5" text-anchor="middle" font-size="10.5" fill="#334155">MoMo Webhook + Trả góp 0%</text>
+  <rect x="885" y="310" width="185" height="70" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="977.5" y="334.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">SMTP Mail Service</text>
+  <text x="977.5" y="349.5" text-anchor="middle" font-size="10.5" fill="#334155">JavaMailSender @Async</text>
+  <text x="977.5" y="364.5" text-anchor="middle" font-size="10.5" fill="#334155">Xác nhận đơn &amp; OTP 15 phút</text>
+  <rect x="885" y="395" width="185" height="75" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="977.5" y="422.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Docker &amp; Nginx Reverse Proxy</text>
+  <text x="977.5" y="437.0" text-anchor="middle" font-size="10.5" fill="#334155">Multi-stage Maven/Node Build</text>
+  <text x="977.5" y="452.0" text-anchor="middle" font-size="10.5" fill="#334155">Nginx /api/ -&gt; :8080</text>
+  <rect x="885" y="485" width="185" height="65" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="977.5" y="507.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Railway Cloud Deploy</text>
+  <text x="977.5" y="522.0" text-anchor="middle" font-size="10.5" fill="#334155">railway.toml Dockerfile</text>
+  <text x="977.5" y="537.0" text-anchor="middle" font-size="10.5" fill="#334155">Healthcheck /api/v1/products</text>
+  <line x1="260" y1="145" x2="325" y2="145" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="257.5" y="128.0" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="292.5" y="139.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a5f">REST + SSE</text>
+  <line x1="555" y1="175" x2="635" y2="175" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="560.0" y="158.0" width="70.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="595.0" y="169.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">JDBC / JPA</text>
+  <line x1="555" y1="145" x2="885" y2="145" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="688.1" y="128.0" width="63.800000000000004" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="720.0" y="139.0" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">HTTPS API</text>
+  <line x1="555" y1="245" x2="885" y2="245" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="678.8" y="228.0" width="82.4" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="720.0" y="239.0" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Callback/IPN</text>
+</svg>

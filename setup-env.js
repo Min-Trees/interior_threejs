@@ -21,7 +21,7 @@ const ROOT_DIR = __dirname;
 const ENV_FILE = path.join(ROOT_DIR, '.env');
 const BACKEND_ENV_FILE = path.join(ROOT_DIR, 'backend', '.env');
 
-// Cấu hình Database Railway Cloud mặc định (Đã nạp đầy đủ 16 bảng và 14 sản phẩm nội thất 3D)
+// Cấu hình Database Railway Cloud mặc định (Đã nạp đầy đủ 26 bảng và 36 sản phẩm nội thất 3D)
 const DEFAULT_CONFIG = {
   // Railway Public TCP Proxy Configuration
   RAILWAY_TCP_PROXY_DOMAIN: 'iriguchi.proxy.rlwy.net',
@@ -30,9 +30,9 @@ const DEFAULT_CONFIG = {
   PGPORT: '50783',
   PGDATABASE: 'railway',
   PGUSER: 'postgres',
-  PGPASSWORD: 'WvuYhBooPMynozmoAWoGisDxVOviVUgs',
-  DATABASE_URL: 'postgresql://postgres:WvuYhBooPMynozmoAWoGisDxVOviVUgs@iriguchi.proxy.rlwy.net:50783/railway',
-  DATABASE_PUBLIC_URL: 'postgresql://postgres:WvuYhBooPMynozmoAWoGisDxVOviVUgs@iriguchi.proxy.rlwy.net:50783/railway',
+  PGPASSWORD: 'CHANGE_ME_DB_PASSWORD',
+  DATABASE_URL: 'postgresql://postgres:CHANGE_ME_DB_PASSWORD@iriguchi.proxy.rlwy.net:50783/railway',
+  DATABASE_PUBLIC_URL: 'postgresql://postgres:CHANGE_ME_DB_PASSWORD@iriguchi.proxy.rlwy.net:50783/railway',
 
   // Local Database Fallback (khi không dùng cloud)
   DB_HOST: 'localhost',
@@ -42,15 +42,15 @@ const DEFAULT_CONFIG = {
   DB_PASSWORD: 'postgres',
 
   // JWT Secret Key
-  JWT_SECRET: '9a6747f3a778795c654d6a2f0e2d81f215f103f728f70cbe1fc44d5d5102bb8b497b790772d19c622a09b191492333260624d6b6706a461d1c371bc2e7f97c7b',
+  JWT_SECRET: 'CHANGE_ME_JWT_SECRET',
 
   // Groq AI API
   GROQ_API_KEY: 'your_groq_api_key_here',
-  GROQ_MODEL: 'llama-3.3-70b-versatile',
+  GROQ_MODEL: 'openai/gpt-oss-20b',
 
   // VNPay Sandbox
   VNP_TMN_CODE: '2QXUI4J4',
-  VNP_HASH_SECRET: 'RAOCTPBM2IHMD3ENFRAPGCSYHH3SBNUE',
+  VNP_HASH_SECRET: 'CHANGE_ME_VNPAY_HASH_SECRET',
   VNP_PAY_URL: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
   VNP_RETURN_URL: 'http://localhost:5173/payment/vnpay/callback',
 };

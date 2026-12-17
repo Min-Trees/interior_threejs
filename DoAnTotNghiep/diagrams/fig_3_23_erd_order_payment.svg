@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 700" width="100%" height="auto">
+  <title>ERD Chi tiết Phân hệ Đơn hàng, Thanh toán, Voucher &amp; RMA</title>
+  <rect x="0" y="0" width="1140" height="700" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="570.0" y="30" text-anchor="middle" class="title">MÔ HÌNH VẬT LÝ CHI TIẾT: GIỎ HÀNG, ĐƠN HÀNG, THANH TOÁN &amp; HẬU MÃI</text>
+  <text x="570.0" y="49" text-anchor="middle" class="subtitle">10 bảng giao dịch thương mại điện tử với khóa ngoại và ràng buộc toàn vẹn</text>
+  <rect x="35" y="85" width="235" height="84" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <path d="M 35 91 Q 35 85 41 85 L 264 85 Q 270 85 270 91 L 270 111 L 35 111 Z" fill="#0f766e"/>
+  <text x="152.5" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">carts</text>
+  <text x="42" y="126" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="71" y="126" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="263" y="126" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="131" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="144" font-size="9.2" font-weight="700" fill="#0f766e">[FK UQ] </text>
+  <text x="71" y="144" font-size="10.2" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="263" y="144" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="43" y="162" font-size="10.2" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+  <text x="263" y="162" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TIMESTAMP</text>
+  <rect x="35" y="200" width="235" height="138" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <path d="M 35 206 Q 35 200 41 200 L 264 200 Q 270 200 270 206 L 270 226 L 35 226 Z" fill="#0f766e"/>
+  <text x="152.5" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">cart_items</text>
+  <text x="42" y="241" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="71" y="241" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="263" y="241" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="246" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="259" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="71" y="259" font-size="10.2" font-weight="600" fill="#0f172a">cart_id</text>
+  <text x="263" y="259" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="42" y="277" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="71" y="277" font-size="10.2" font-weight="600" fill="#0f172a">product_id</text>
+  <text x="263" y="277" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="282" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="295" font-size="9.2" font-weight="700" fill="#0f766e">[FK] </text>
+  <text x="71" y="295" font-size="10.2" font-weight="600" fill="#0f172a">variant_id</text>
+  <text x="263" y="295" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="42" y="313" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="313" font-size="10.2" font-weight="600" fill="#0f172a">quantity</text>
+  <text x="263" y="313" text-anchor="end" font-size="9.5" fill="#475569" class="mono">INT</text>
+  <rect x="36" y="318" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="331" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="331" font-size="10.2" font-weight="600" fill="#0f172a">price</text>
+  <text x="263" y="331" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <rect x="35" y="365" width="235" height="192" rx="6" fill="#ffffff" stroke="#4338ca" stroke-width="1.5"/>
+  <path d="M 35 371 Q 35 365 41 365 L 264 365 Q 270 365 270 371 L 270 391 L 35 391 Z" fill="#4338ca"/>
+  <text x="152.5" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">vouchers</text>
+  <text x="42" y="406" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="71" y="406" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="263" y="406" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="411" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="424" font-size="9.2" font-weight="700" fill="#4338ca">[UQ NN] </text>
+  <text x="71" y="424" font-size="10.2" font-weight="600" fill="#0f172a">code</text>
+  <text x="263" y="424" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(32)</text>
+  <text x="42" y="442" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="442" font-size="10.2" font-weight="600" fill="#0f172a">title</text>
+  <text x="263" y="442" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(255)</text>
+  <rect x="36" y="447" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="460" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="460" font-size="10.2" font-weight="600" fill="#0f172a">discount_type</text>
+  <text x="263" y="460" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(20)</text>
+  <text x="42" y="478" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="478" font-size="10.2" font-weight="600" fill="#0f172a">discount_value</text>
+  <text x="263" y="478" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <rect x="36" y="483" width="233" height="18" fill="#f8fafc"/>
+  <text x="43" y="496" font-size="10.2" font-weight="600" fill="#0f172a">min_order / max_disc</text>
+  <text x="263" y="496" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <text x="42" y="514" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="514" font-size="10.2" font-weight="600" fill="#0f172a">usage_limit / used_count</text>
+  <text x="263" y="514" text-anchor="end" font-size="9.5" fill="#475569" class="mono">INT</text>
+  <rect x="36" y="519" width="233" height="18" fill="#f8fafc"/>
+  <text x="43" y="532" font-size="10.2" font-weight="600" fill="#0f172a">start_date / end_date</text>
+  <text x="263" y="532" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TIMESTAMP</text>
+  <text x="42" y="550" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="550" font-size="10.2" font-weight="600" fill="#0f172a">is_active</text>
+  <text x="263" y="550" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BOOLEAN</text>
+  <rect x="35" y="575" width="235" height="120" rx="6" fill="#ffffff" stroke="#4338ca" stroke-width="1.5"/>
+  <path d="M 35 581 Q 35 575 41 575 L 264 575 Q 270 575 270 581 L 270 601 L 35 601 Z" fill="#4338ca"/>
+  <text x="152.5" y="592" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">voucher_usages</text>
+  <text x="42" y="616" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="71" y="616" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="263" y="616" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="621" width="233" height="18" fill="#f8fafc"/>
+  <text x="42" y="634" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="71" y="634" font-size="10.2" font-weight="600" fill="#0f172a">voucher_id</text>
+  <text x="263" y="634" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="42" y="652" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="71" y="652" font-size="10.2" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="263" y="652" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="36" y="657" width="233" height="18" fill="#f8fafc"/>
+  <text x="43" y="670" font-size="10.2" font-weight="600" fill="#0f172a">order_code</text>
+  <text x="263" y="670" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(64)</text>
+  <text x="42" y="688" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="71" y="688" font-size="10.2" font-weight="600" fill="#0f172a">used_at</text>
+  <text x="263" y="688" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TIMESTAMP</text>
+  <rect x="335" y="85" width="305" height="264" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M 335 91 Q 335 85 341 85 L 634 85 Q 640 85 640 91 L 640 111 L 335 111 Z" fill="#b45309"/>
+  <text x="487.5" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">orders</text>
+  <text x="342" y="126" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="371" y="126" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="633" y="126" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="336" y="131" width="303" height="18" fill="#f8fafc"/>
+  <text x="342" y="144" font-size="9.2" font-weight="700" fill="#4338ca">[UQ NN] </text>
+  <text x="371" y="144" font-size="10.2" font-weight="600" fill="#0f172a">order_code</text>
+  <text x="633" y="144" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(64)</text>
+  <text x="342" y="162" font-size="9.2" font-weight="700" fill="#0f766e">[FK] </text>
+  <text x="371" y="162" font-size="10.2" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="633" y="162" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="336" y="167" width="303" height="18" fill="#f8fafc"/>
+  <text x="342" y="180" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="180" font-size="10.2" font-weight="600" fill="#0f172a">total_amount</text>
+  <text x="633" y="180" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <text x="343" y="198" font-size="10.2" font-weight="600" fill="#0f172a">discount_amount / shipping_fee</text>
+  <text x="633" y="198" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <rect x="336" y="203" width="303" height="18" fill="#f8fafc"/>
+  <text x="343" y="216" font-size="10.2" font-weight="600" fill="#0f172a">voucher_code</text>
+  <text x="633" y="216" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(32)</text>
+  <text x="342" y="234" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="234" font-size="10.2" font-weight="600" fill="#0f172a">status</text>
+  <text x="633" y="234" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(30)</text>
+  <rect x="336" y="239" width="303" height="18" fill="#f8fafc"/>
+  <text x="342" y="252" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="252" font-size="10.2" font-weight="600" fill="#0f172a">payment_method / status</text>
+  <text x="633" y="252" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(30)</text>
+  <text x="342" y="270" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="270" font-size="10.2" font-weight="600" fill="#0f172a">recipient_name / phone / addr</text>
+  <text x="633" y="270" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR</text>
+  <rect x="336" y="275" width="303" height="18" fill="#f8fafc"/>
+  <text x="343" y="288" font-size="10.2" font-weight="600" fill="#0f172a">company_name / tax_code / email</text>
+  <text x="633" y="288" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR</text>
+  <text x="343" y="306" font-size="10.2" font-weight="600" fill="#0f172a">installment_months</text>
+  <text x="633" y="306" text-anchor="end" font-size="9.5" fill="#475569" class="mono">INT</text>
+  <rect x="336" y="311" width="303" height="18" fill="#f8fafc"/>
+  <text x="343" y="324" font-size="10.2" font-weight="600" fill="#0f172a">shipping_carrier / tracking_code</text>
+  <text x="633" y="324" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR</text>
+  <text x="343" y="342" font-size="10.2" font-weight="600" fill="#0f172a">confirmed_at / shipped_at / completed_at</text>
+  <text x="633" y="342" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TIMESTAMP</text>
+  <rect x="335" y="420" width="305" height="156" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M 335 426 Q 335 420 341 420 L 634 420 Q 640 420 640 426 L 640 446 L 335 446 Z" fill="#b45309"/>
+  <text x="487.5" y="437" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">order_items</text>
+  <text x="342" y="461" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="371" y="461" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="633" y="461" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="336" y="466" width="303" height="18" fill="#f8fafc"/>
+  <text x="342" y="479" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="371" y="479" font-size="10.2" font-weight="600" fill="#0f172a">order_id</text>
+  <text x="633" y="479" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="342" y="497" font-size="9.2" font-weight="700" fill="#0f766e">[FK] </text>
+  <text x="371" y="497" font-size="10.2" font-weight="600" fill="#0f172a">product_id</text>
+  <text x="633" y="497" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="336" y="502" width="303" height="18" fill="#f8fafc"/>
+  <text x="343" y="515" font-size="10.2" font-weight="600" fill="#0f172a">variant_id / variant_label</text>
+  <text x="633" y="515" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT/STR</text>
+  <text x="342" y="533" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="533" font-size="10.2" font-weight="600" fill="#0f172a">product_name / thumbnail</text>
+  <text x="633" y="533" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR</text>
+  <rect x="336" y="538" width="303" height="18" fill="#f8fafc"/>
+  <text x="342" y="551" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="551" font-size="10.2" font-weight="600" fill="#0f172a">quantity</text>
+  <text x="633" y="551" text-anchor="end" font-size="9.5" fill="#475569" class="mono">INT</text>
+  <text x="342" y="569" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="371" y="569" font-size="10.2" font-weight="600" fill="#0f172a">unit_price / total_price</text>
+  <text x="633" y="569" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <rect x="715" y="85" width="385" height="192" rx="6" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.5"/>
+  <path d="M 715 91 Q 715 85 721 85 L 1094 85 Q 1100 85 1100 91 L 1100 111 L 715 111 Z" fill="#1e3a5f"/>
+  <text x="907.5" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">payment_transactions</text>
+  <text x="722" y="126" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="751" y="126" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="1093" y="126" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="716" y="131" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="144" font-size="9.2" font-weight="700" fill="#0f766e">[FK] </text>
+  <text x="751" y="144" font-size="10.2" font-weight="600" fill="#0f172a">order_id</text>
+  <text x="1093" y="144" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="722" y="162" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="162" font-size="10.2" font-weight="600" fill="#0f172a">order_code</text>
+  <text x="1093" y="162" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(64)</text>
+  <rect x="716" y="167" width="383" height="18" fill="#f8fafc"/>
+  <text x="723" y="180" font-size="10.2" font-weight="600" fill="#0f172a">transaction_no</text>
+  <text x="1093" y="180" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(64)</text>
+  <text x="723" y="198" font-size="10.2" font-weight="600" fill="#0f172a">bank_code / card_type</text>
+  <text x="1093" y="198" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(30)</text>
+  <rect x="716" y="203" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="216" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="216" font-size="10.2" font-weight="600" fill="#0f172a">amount</text>
+  <text x="1093" y="216" text-anchor="end" font-size="9.5" fill="#475569" class="mono">NUM(12,2)</text>
+  <text x="723" y="234" font-size="10.2" font-weight="600" fill="#0f172a">payment_method</text>
+  <text x="1093" y="234" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(30)</text>
+  <rect x="716" y="239" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="252" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="252" font-size="10.2" font-weight="600" fill="#0f172a">status / response_code</text>
+  <text x="1093" y="252" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR</text>
+  <text x="723" y="270" font-size="10.2" font-weight="600" fill="#0f172a">order_info / pay_date / created_at</text>
+  <text x="1093" y="270" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TEXT/STR/TS</text>
+  <rect x="715" y="305" width="385" height="156" rx="6" fill="#ffffff" stroke="#be123c" stroke-width="1.5"/>
+  <path d="M 715 311 Q 715 305 721 305 L 1094 305 Q 1100 305 1100 311 L 1100 331 L 715 331 Z" fill="#be123c"/>
+  <text x="907.5" y="322" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">return_requests</text>
+  <text x="722" y="346" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="751" y="346" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="1093" y="346" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="716" y="351" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="364" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="751" y="364" font-size="10.2" font-weight="600" fill="#0f172a">order_id</text>
+  <text x="1093" y="364" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="722" y="382" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="751" y="382" font-size="10.2" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="1093" y="382" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="716" y="387" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="400" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="400" font-size="10.2" font-weight="600" fill="#0f172a">request_type</text>
+  <text x="1093" y="400" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(20)</text>
+  <text x="723" y="418" font-size="10.2" font-weight="600" fill="#0f172a">reason / evidence_image_url</text>
+  <text x="1093" y="418" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TEXT/STR</text>
+  <rect x="716" y="423" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="436" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="436" font-size="10.2" font-weight="600" fill="#0f172a">status</text>
+  <text x="1093" y="436" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(20)</text>
+  <text x="723" y="454" font-size="10.2" font-weight="600" fill="#0f172a">admin_note</text>
+  <text x="1093" y="454" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TEXT</text>
+  <rect x="715" y="485" width="385" height="174" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <path d="M 715 491 Q 715 485 721 485 L 1094 485 Q 1100 485 1100 491 L 1100 511 L 715 511 Z" fill="#0f766e"/>
+  <text x="907.5" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">product_reviews</text>
+  <text x="722" y="526" font-size="9.2" font-weight="700" fill="#b45309">[PK] </text>
+  <text x="751" y="526" font-size="10.2" font-weight="600" fill="#0f172a">id</text>
+  <text x="1093" y="526" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="716" y="531" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="544" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="751" y="544" font-size="10.2" font-weight="600" fill="#0f172a">product_id</text>
+  <text x="1093" y="544" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <text x="722" y="562" font-size="9.2" font-weight="700" fill="#0f766e">[FK NN] </text>
+  <text x="751" y="562" font-size="10.2" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="1093" y="562" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BIGINT</text>
+  <rect x="716" y="567" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="580" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="580" font-size="10.2" font-weight="600" fill="#0f172a">rating</text>
+  <text x="1093" y="580" text-anchor="end" font-size="9.5" fill="#475569" class="mono">INT</text>
+  <text x="723" y="598" font-size="10.2" font-weight="600" fill="#0f172a">comment / moderation_reason</text>
+  <text x="1093" y="598" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TEXT</text>
+  <rect x="716" y="603" width="383" height="18" fill="#f8fafc"/>
+  <text x="722" y="616" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="616" font-size="10.2" font-weight="600" fill="#0f172a">status</text>
+  <text x="1093" y="616" text-anchor="end" font-size="9.5" fill="#475569" class="mono">VARCHAR(30)</text>
+  <text x="722" y="634" font-size="9.2" font-weight="700" fill="#64748b">[NN] </text>
+  <text x="751" y="634" font-size="10.2" font-weight="600" fill="#0f172a">is_verified_purchase</text>
+  <text x="1093" y="634" text-anchor="end" font-size="9.5" fill="#475569" class="mono">BOOLEAN</text>
+  <rect x="716" y="639" width="383" height="18" fill="#f8fafc"/>
+  <text x="723" y="652" font-size="10.2" font-weight="600" fill="#0f172a">shop_reply / replied_at</text>
+  <text x="1093" y="652" text-anchor="end" font-size="9.5" fill="#475569" class="mono">TEXT/TS</text>
+  <line x1="152" y1="169" x2="152" y2="200" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="138.7" y="167.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="152.0" y="178.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">1:N</text>
+  <line x1="152" y1="540" x2="152" y2="575" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="138.7" y="540.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="152.0" y="551.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">1:N</text>
+  <line x1="487" y1="375" x2="487" y2="420" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="473.7" y="380.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="487.0" y="391.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">1:N</text>
+  <line x1="640" y1="180" x2="715" y2="180" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="664.2" y="163.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="677.5" y="174.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a5f">1:N</text>
+  <line x1="640" y1="310" x2="715" y2="355" stroke="#be123c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="664.2" y="315.5" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="677.5" y="326.5" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">1:N</text>
+</svg>

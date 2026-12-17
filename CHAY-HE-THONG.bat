@@ -22,10 +22,10 @@ set EXITCODE=%ERRORLEVEL%
 
 echo.
 if "%EXITCODE%"=="0" (
-    echo [!] Script gap loi. Xem logs\backend.log va logs\frontend.log de chan do.
-) else (
     echo [+] He thong dang chay. Cua so backend/frontend o trang thai Minimized.
     echo     Mo trinh duyet tai http://localhost:5173
+) else (
+    echo [!] Script gap loi (exit code %EXITCODE%). Xem logs\backend.log va logs\frontend.log de chan do.
 )
 echo.
 

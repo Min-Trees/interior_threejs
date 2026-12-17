@@ -25,7 +25,13 @@ public class ReturnRequestDTO {
     private String evidenceImageUrl;
     private String status;
     private String adminNote;
+    private BigDecimal refundedAmount;
+    private String refundTransactionNo;
+    private LocalDateTime approvedAt;
+    private LocalDateTime refundedAt;
+    private LocalDateTime completedAt;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public static ReturnRequestDTO fromEntity(ReturnRequest r) {
         return ReturnRequestDTO.builder()
@@ -40,7 +46,13 @@ public class ReturnRequestDTO {
                 .evidenceImageUrl(r.getEvidenceImageUrl())
                 .status(r.getStatus().name())
                 .adminNote(r.getAdminNote())
+                .refundedAmount(r.getRefundedAmount())
+                .refundTransactionNo(r.getRefundTransactionNo())
+                .approvedAt(r.getApprovedAt())
+                .refundedAt(r.getRefundedAt())
+                .completedAt(r.getCompletedAt())
                 .createdAt(r.getCreatedAt())
+                .updatedAt(r.getUpdatedAt())
                 .build();
     }
 }
