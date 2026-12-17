@@ -69,6 +69,15 @@ public class OrderController {
         return ResponseEntity.ok(ApiResponse.ok("Hủy đơn hàng thành công! Số lượng sản phẩm đã được hoàn trả về kho.", order));
     }
 
+    @PostMapping("/{orderCode}/reorder")
+    public ResponseEntity<ApiResponse<Integer>> reorder(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable String orderCode
+    ) {
+        int added = orderService.reorder(userDetails.getUsername(), orderCode);
+        return ResponseEntity.ok(ApiResponse.ok("Đã thêm " + added + " sản phẩm vào giỏ hàng", added));
+    }
+
     // Admin & Operations endpoints
     @GetMapping("/admin/all")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF','WAREHOUSE','ACCOUNTANT')")

@@ -1,6 +1,7 @@
 package com.phuquy.furniture.controller;
 
 import com.phuquy.furniture.dto.request.AddToCartRequest;
+import com.phuquy.furniture.dto.request.MergeCartRequest;
 import com.phuquy.furniture.dto.request.UpdateCartItemRequest;
 import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.CartDTO;
@@ -31,6 +32,15 @@ public class CartController {
     ) {
         CartDTO cart = cartService.addToCart(userDetails.getUsername(), request);
         return ResponseEntity.ok(ApiResponse.ok("Đã thêm sản phẩm vào giỏ hàng", cart));
+    }
+
+    @PostMapping("/merge")
+    public ResponseEntity<ApiResponse<CartDTO>> mergeGuestCart(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody MergeCartRequest request
+    ) {
+        CartDTO cart = cartService.mergeGuestCart(userDetails.getUsername(), request);
+        return ResponseEntity.ok(ApiResponse.ok("Đã gộp giỏ hàng vào tài khoản", cart));
     }
 
     @PutMapping("/items/{itemId}")

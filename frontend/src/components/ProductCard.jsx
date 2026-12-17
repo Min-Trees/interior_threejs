@@ -95,6 +95,16 @@ const ProductCard = ({ product }) => {
               Nổi bật
             </span>
           )}
+          {product.stockQuantity > 0 && product.stockQuantity <= 5 && (
+            <span className="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+              Chỉ còn {product.stockQuantity} sản phẩm
+            </span>
+          )}
+          {product.stockQuantity <= 0 && (
+            <span className="bg-stone-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+              Hết hàng
+            </span>
+          )}
         </div>
 
         {/* Action icons at top-right (3D, Wishlist, Compare) */}

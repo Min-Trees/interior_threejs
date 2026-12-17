@@ -20,6 +20,7 @@ const Cart = () => {
   const [appliedVoucher, setAppliedVoucher] = useState(null);
   const [voucherError, setVoucherError] = useState('');
   const [availableVouchers, setAvailableVouchers] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
     api.get('/vouchers')
@@ -29,6 +30,10 @@ const Cart = () => {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    setSelectedIds(cart.items.map((i) => i.id));
+  }, [cart.items]);
+
   const handleApplyVoucher = async (codeToApply) => {
     const code = (codeToApply || voucherInput).trim().toUpperCase();
     if (!code) return;
@@ -36,7 +41,7 @@ const Cart = () => {
     try {
       const res = await api.post('/vouchers/apply', {
         code,
-        orderAmount: cart.totalPrice,
+        orderAmount: selectedSubtotal,
       });
       if (res.data && res.data.valid) {
         setAppliedVoucher(res.data);
@@ -53,28 +58,22 @@ const Cart = () => {
     setVoucherError('');
   };
 
-  const finalAmount = appliedVoucher ? appliedVoucher.finalAmount : cart.totalPrice;
+  const selectedItems = cart.items.filter((i) => selectedIds.includes(i.id));
+  const selectedSubtotal = selectedItems.reduce((sum, i) => sum + (i.totalPrice || (i.unitPrice || 0) * i.quantity), 0);
+  const finalAmount = appliedVoucher ? appliedVoucher.finalAmount : selectedSubtotal;
 
-  if (!user) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <div className="w-16 h-16 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
-          <ShoppingBag className="w-8 h-8" />
-        </div>
-        <h2 className="text-xl font-bold text-stone-900 mb-2">Bạn chưa đăng nhập</h2>
-        <p className="text-xs text-stone-500 mb-6">Vui lòng đăng nhập để xem và quản lý giỏ hàng của bạn.</p>
-        <Link
-          to="/login"
-          className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-6 py-3 rounded-xl transition shadow"
-        >
-          Đăng nhập ngay
-        </Link>
-      </div>
-    );
-  }
+  return (
+    <>
+  {!user && (
+    <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between">
+      <span>Bạn đang lưu giỏ hàng tạm trên thiết bị. Đăng nhập để thanh toán và giỏ hàng sẽ được gộp tự động.</span>
+      <Link to="/login" className="ml-4 shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl">
+        Đăng nhập
+      </Link>
+    </div>
+  )}
 
-  if (cart.items.length === 0) {
-    return (
+  {cart.items.length === 0 ? (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
         <div className="w-16 h-16 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4">
           <ShoppingBag className="w-8 h-8" />
@@ -90,21 +89,29 @@ const Cart = () => {
           Khám phá sản phẩm
         </Link>
       </div>
-    );
-  }
-
-  return (
+    ) : (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex items-center justify-between pb-6 border-b border-stone-200 mb-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-serif">
           Giỏ Hàng ({cart.totalItems} sản phẩm)
         </h1>
-        <button
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={cart.items.length > 0 && selectedIds.length === cart.items.length}
+              onChange={(e) => setSelectedIds(e.target.checked ? cart.items.map((i) => i.id) : [])}
+              className="w-4 h-4 text-brand-600"
+            />
+            Chọn tất cả ({selectedIds.length}/{cart.items.length})
+          </label>
+          <button
           onClick={clearCart}
           className="text-xs text-red-600 hover:underline flex items-center gap-1 font-semibold"
         >
           <Trash2 className="w-3.5 h-3.5" /> Xóa tất cả
         </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -115,6 +122,15 @@ const Cart = () => {
               key={item.id}
               className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4"
             >
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(item.id)}
+                onChange={(e) => setSelectedIds((prev) => e.target.checked
+                  ? [...prev, item.id]
+                  : prev.filter((id) => id !== item.id))}
+                className="w-4 h-4 shrink-0 text-brand-600"
+                title="Chọn để đặt hàng"
+              />
               {/* Image */}
               <Link to={`/products/${item.productSlug}`} className="w-24 h-24 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
                 <img
@@ -202,8 +218,8 @@ const Cart = () => {
               <span className="font-bold text-stone-900">{cart.totalItems} chiếc</span>
             </div>
             <div className="flex justify-between">
-              <span>Tạm tính tiền hàng:</span>
-              <span className="font-bold text-stone-900">{formatPrice(cart.totalPrice)}</span>
+              <span>Tạm tính tiền hàng ({selectedItems.length} món đã chọn):</span>
+              <span className="font-bold text-stone-900">{formatPrice(selectedSubtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span>Phí vận chuyển & lắp đặt:</span>
@@ -299,14 +315,17 @@ const Cart = () => {
           </div>
 
           <button
-            onClick={() => navigate('/checkout', { state: { voucherCode: appliedVoucher?.code } })}
-            className="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-lg hover:shadow-brand-600/30 transition flex items-center justify-center gap-2"
+            disabled={selectedIds.length === 0}
+            onClick={() => navigate('/checkout', { state: { voucherCode: appliedVoucher?.code, cartItemIds: selectedIds } })}
+            className="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs shadow-lg hover:shadow-brand-600/30 transition flex items-center justify-center gap-2"
           >
-            Tiến Hành Đặt Hàng <ArrowRight className="w-4 h-4" />
+            Tiến Hành Đặt Hàng ({selectedIds.length} món) <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
     </div>
+    )}
+      </>
   );
 };
 

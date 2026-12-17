@@ -261,9 +261,12 @@ const ProductDetail = () => {
             )}
             <div className="ml-auto">
               <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
-                activeStock > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                activeStock > 5 ? 'bg-emerald-100 text-emerald-700'
+                  : activeStock > 0 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700'
               }`}>
-                {activeStock > 0 ? `Còn hàng (${activeStock})` : 'Tạm hết hàng'}
+                {activeStock > 5 ? `Còn hàng (${activeStock})`
+                  : activeStock > 0 ? `Sắp hết hàng — chỉ còn ${activeStock}`
+                  : 'Tạm hết hàng'}
               </span>
             </div>
           </div>

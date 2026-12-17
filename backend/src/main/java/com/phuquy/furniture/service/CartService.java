@@ -1,6 +1,7 @@
 package com.phuquy.furniture.service;
 
 import com.phuquy.furniture.dto.request.AddToCartRequest;
+import com.phuquy.furniture.dto.request.MergeCartRequest;
 import com.phuquy.furniture.dto.response.CartDTO;
 import com.phuquy.furniture.entity.Cart;
 import com.phuquy.furniture.entity.CartItem;
@@ -163,6 +164,28 @@ public class CartService {
         }
 
         return CartDTO.fromEntity(cart);
+    }
+
+    /** Gộp giỏ khách vãng lai vào giỏ user sau khi đăng nhập. */
+    @Transactional
+    public CartDTO mergeGuestCart(String email, MergeCartRequest request) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            return getCart(email);
+        }
+        for (MergeCartRequest.GuestCartItem guestItem : request.getItems()) {
+            if (guestItem == null || guestItem.getProductId() == null) continue;
+            AddToCartRequest add = new AddToCartRequest();
+            add.setProductId(guestItem.getProductId());
+            add.setVariantId(guestItem.getVariantId());
+            add.setQuantity(guestItem.getQuantity() != null ? guestItem.getQuantity() : 1);
+            add.setOptionValueIds(guestItem.getOptionValueIds());
+            try {
+                addToCart(email, add);
+            } catch (BadRequestException | ResourceNotFoundException e) {
+                log.warn("Bỏ qua item giỏ khách không hợp lệ (productId={}): {}", guestItem.getProductId(), e.getMessage());
+            }
+        }
+        return getCart(email);
     }
 
     @Transactional

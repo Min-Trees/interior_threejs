@@ -18,6 +18,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByOrderCode(String orderCode);
 
+    Optional<Order> findByOrderCodeAndUserId(String orderCode, Long userId);
+
     List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
 
     Page<Order> findAllByOrderByCreatedAtDesc(Pageable pageable);

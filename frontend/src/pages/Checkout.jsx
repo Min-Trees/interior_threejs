@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ShieldCheck, Truck, CreditCard, Banknote, CheckCircle, ArrowRight, Tag, X } from 'lucide-react';
+import { ShieldCheck, Truck, CreditCard, Banknote, CheckCircle, ArrowRight, Tag, X, MapPinned } from 'lucide-react';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -31,6 +31,27 @@ const Checkout = () => {
     installmentMonths: 0,
   });
   const [needInvoice, setNeedInvoice] = useState(false);
+  const [addresses, setAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const selectedCartItemIds = location.state?.cartItemIds || null;
+  const checkoutItems = selectedCartItemIds
+    ? cart.items.filter((i) => selectedCartItemIds.includes(i.id))
+    : cart.items;
+  const checkoutSubtotal = checkoutItems.reduce(
+    (sum, i) => sum + (i.totalPrice || (i.unitPrice || 0) * i.quantity), 0);
+
+  const handleSelectAddress = (id) => {
+    setSelectedAddressId(id);
+    const a = addresses.find((x) => String(x.id) === String(id));
+    if (a) {
+      setFormData((prev) => ({
+        ...prev,
+        recipientName: a.recipientName,
+        recipientPhone: a.recipientPhone,
+        shippingAddress: a.fullAddress,
+      }));
+    }
+  };
 
   // Voucher states
   const [voucherInput, setVoucherInput] = useState(location.state?.voucherCode || '');
@@ -45,7 +66,26 @@ const Checkout = () => {
   const [shippingQuote, setShippingQuote] = useState({ shippingFee: 0, freeShipping: true, zone: 'Nội thành', estimatedDelivery: '24 - 48 giờ' });
 
   useEffect(() => {
-    const subtotalAfterDiscount = appliedVoucher ? appliedVoucher.finalAmount : cart.totalPrice;
+    if (!user) return;
+    api.get('/addresses').then((res) => {
+      if (res.success && res.data) {
+        setAddresses(res.data);
+        const def = res.data.find((a) => a.isDefault) || res.data[0];
+        if (def) {
+          setSelectedAddressId(def.id);
+          setFormData((prev) => ({
+            ...prev,
+            recipientName: def.recipientName,
+            recipientPhone: def.recipientPhone,
+            shippingAddress: def.fullAddress,
+          }));
+        }
+      }
+    }).catch(() => {});
+  }, [user]);
+
+  useEffect(() => {
+    const subtotalAfterDiscount = appliedVoucher ? appliedVoucher.finalAmount : checkoutSubtotal;
     if (!subtotalAfterDiscount) return;
     const timer = setTimeout(() => {
       api.get(`/orders/shipping-quote?address=${encodeURIComponent(formData.shippingAddress || '')}&orderAmount=${subtotalAfterDiscount}`)
@@ -57,7 +97,7 @@ const Checkout = () => {
         .catch(() => {});
     }, 350);
     return () => clearTimeout(timer);
-  }, [formData.shippingAddress, cart.totalPrice, appliedVoucher]);
+  }, [formData.shippingAddress, checkoutSubtotal, appliedVoucher]);
 
   useEffect(() => {
     // Tải danh sách voucher đang hiệu lực
@@ -83,7 +123,7 @@ const Checkout = () => {
     try {
       const res = await api.post('/vouchers/apply', {
         code,
-        orderAmount: cart.totalPrice,
+        orderAmount: checkoutSubtotal,
       });
       if (res.data && res.data.valid) {
         setAppliedVoucher(res.data);
@@ -103,7 +143,7 @@ const Checkout = () => {
 
   const subtotalAfterDiscount = appliedVoucher
     ? appliedVoucher.finalAmount
-    : cart.totalPrice;
+    : checkoutSubtotal;
   const finalAmount = subtotalAfterDiscount + (shippingQuote?.shippingFee || 0);
 
   const handleSubmit = async (e) => {
@@ -115,7 +155,7 @@ const Checkout = () => {
 
     setLoading(true);
     try {
-      const res = await api.post('/orders', formData);
+      const res = await api.post('/orders', { ...formData, cartItemIds: selectedCartItemIds });
       if (res.success && res.data) {
         const orderData = res.data;
         setSuccessOrder(orderData);
@@ -233,6 +273,26 @@ const Checkout = () => {
             <h2 className="text-sm font-bold uppercase tracking-wider text-stone-900 flex items-center gap-2 font-serif">
               <Truck className="w-4 h-4 text-brand-600" /> Thông Tin Người Nhận
             </h2>
+
+            {addresses.length > 0 && (
+              <div>
+                <label className="text-xs font-semibold text-stone-700 block mb-1 flex items-center gap-1">
+                  <MapPinned className="w-3.5 h-3.5 text-brand-600" /> Chọn từ sổ địa chỉ
+                </label>
+                <select
+                  value={selectedAddressId}
+                  onChange={(e) => handleSelectAddress(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                >
+                  <option value="">— Nhập địa chỉ mới bên dưới —</option>
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} — {a.recipientName}: {a.fullAddress}{a.isDefault ? ' (Mặc định)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -470,12 +530,12 @@ const Checkout = () => {
         <div className="space-y-6">
           <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-md space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-stone-900 font-serif">
-              Đơn Hàng ({cart.items.length} món)
+              Đơn Hàng ({checkoutItems.length} món)
             </h3>
 
             {/* Items list */}
             <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
-              {cart.items.map((item) => (
+              {checkoutItems.map((item) => (
                 <div key={item.id} className="flex items-center gap-3 text-xs pb-2 border-b border-stone-100 last:border-0">
                   <img
                     src={item.productThumbnail}
@@ -563,7 +623,7 @@ const Checkout = () => {
             <div className="pt-3 border-t border-stone-200 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-stone-500">Tạm tính:</span>
-                <span className="font-bold text-stone-800">{formatPrice(cart.totalPrice)}</span>
+                <span className="font-bold text-stone-800">{formatPrice(checkoutSubtotal)}</span>
               </div>
               {appliedVoucher && (
                 <div className="flex justify-between text-emerald-600 font-medium">
@@ -587,7 +647,7 @@ const Checkout = () => {
 
             <button
               type="submit"
-              disabled={loading || cart.items.length === 0}
+              disabled={loading || checkoutItems.length === 0}
               className="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs shadow-lg transition flex items-center justify-center gap-2"
             >
               {loading ? 'Đang xử lý đặt hàng...' : 'Xác Nhận Đặt Hàng Ngay'} <ArrowRight className="w-4 h-4" />

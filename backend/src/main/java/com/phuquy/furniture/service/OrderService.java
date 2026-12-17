@@ -1,5 +1,6 @@
 package com.phuquy.furniture.service;
 
+import com.phuquy.furniture.dto.request.AddToCartRequest;
 import com.phuquy.furniture.dto.request.CreateOrderRequest;
 import com.phuquy.furniture.dto.request.UpdateOrderStatusRequest;
 import com.phuquy.furniture.dto.response.DashboardStatsDTO;
@@ -43,6 +44,33 @@ public class OrderService {
     private final ShippingService shippingService;
     private final EmailService emailService;
     private final AuditLogService auditLogService;
+    private final CartService cartService;
+
+    /** Mua lại: đưa toàn bộ sản phẩm trong đơn cũ vào giỏ (bỏ qua sản phẩm đã ngừng bán/hết hàng). */
+    @Transactional
+    public int reorder(String email, String orderCode) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+        Order order = orderRepository.findByOrderCodeAndUserId(orderCode, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng " + orderCode));
+
+        int added = 0;
+        for (OrderItem item : order.getItems()) {
+            if (item.getProduct() == null) continue;
+            AddToCartRequest req = new AddToCartRequest();
+            req.setProductId(item.getProduct().getId());
+            req.setVariantId(item.getVariantId());
+            req.setQuantity(item.getQuantity());
+            req.setOptionValueIds(null); // chọn lại option khi cần
+            try {
+                cartService.addToCart(email, req);
+                added++;
+            } catch (BadRequestException | ResourceNotFoundException e) {
+                log.warn("Reorder bỏ qua item {}: {}", item.getProductName(), e.getMessage());
+            }
+        }
+        return added;
+    }
 
     @Transactional
     public OrderDTO createOrder(String email, CreateOrderRequest request) {
@@ -54,6 +82,16 @@ public class OrderService {
 
         if (cart.getItems() == null || cart.getItems().isEmpty()) {
             throw new BadRequestException("Giỏ hàng của bạn đang trống, không thể đặt hàng");
+        }
+
+        List<CartItem> itemsToOrder = new ArrayList<>(cart.getItems());
+        if (request.getCartItemIds() != null && !request.getCartItemIds().isEmpty()) {
+            itemsToOrder = itemsToOrder.stream()
+                    .filter(i -> request.getCartItemIds().contains(i.getId()))
+                    .collect(Collectors.toList());
+            if (itemsToOrder.isEmpty()) {
+                throw new BadRequestException("Không tìm thấy sản phẩm nào được chọn trong giỏ hàng");
+            }
         }
 
         // Tạo mã đơn hàng độc nhất
@@ -81,7 +119,7 @@ public class OrderService {
                 .installmentMonths(request.getInstallmentMonths() != null ? request.getInstallmentMonths() : 0)
                 .build();
 
-        for (CartItem cartItem : cart.getItems()) {
+        for (CartItem cartItem : itemsToOrder) {
             Long prodId = cartItem.getProduct().getId();
             Product product = productRepository.findByIdWithLock(prodId)
                     .orElseThrow(() -> new BadRequestException("Sản phẩm ID: " + prodId + " không tồn tại"));
@@ -160,9 +198,10 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Làm rỗng giỏ hàng
-        cart.getItems().clear();
-        cartItemRepository.deleteByCartId(cart.getId());
+        // Chỉ xóa các item đã thanh toán khỏi giỏ (hỗ trợ checkout một phần)
+        List<Long> orderedItemIds = itemsToOrder.stream().map(CartItem::getId).collect(Collectors.toList());
+        cart.getItems().removeIf(i -> orderedItemIds.contains(i.getId()));
+        if (!orderedItemIds.isEmpty()) cartItemRepository.deleteByIdIn(orderedItemIds);
 
         // Gửi email xác nhận đơn hàng bất đồng bộ
         emailService.sendOrderConfirmation(user.getEmail(), savedOrder);

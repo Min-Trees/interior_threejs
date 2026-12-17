@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Phone, MapPin, Lock, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import AddressBook from '../components/AddressBook';
 
 const ProfilePage = () => {
   const { user, updateProfile } = useAuth();
@@ -213,6 +214,8 @@ const ProfilePage = () => {
           </button>
         </form>
       </div>
+
+      <AddressBook />
     </div>
   );
 };

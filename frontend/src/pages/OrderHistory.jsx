@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, FileText, RotateCcw, X } from 'lucide-react';
+import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, FileText, RotateCcw, X, ShoppingCart } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import EInvoiceModal from '../components/EInvoiceModal';
 
 const formatPrice = (amount) => {
@@ -32,6 +33,7 @@ const STATUS_MAP = {
 
 const OrderHistory = () => {
   const { user } = useAuth();
+  const { fetchCart } = useCart();
   const [orders, setOrders] = useState([]);
   const [returns, setReturns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -93,6 +95,19 @@ const OrderHistory = () => {
       alert(err?.response?.data?.message || err.message || 'Không thể hủy đơn hàng');
     } finally {
       setCancellingCode(null);
+    }
+  };
+
+  const handleReorder = async (orderCode) => {
+    try {
+      const res = await api.post(`/orders/${orderCode}/reorder`);
+      const added = res.data ?? 0;
+      alert(added > 0
+        ? `Đã thêm ${added} sản phẩm vào giỏ hàng.`
+        : 'Không có sản phẩm nào có thể thêm lại (hết hàng hoặc ngừng bán).');
+      await fetchCart();
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Không thể mua lại đơn hàng');
     }
   };
 
@@ -207,12 +222,21 @@ const OrderHistory = () => {
                       <FileText className="w-3.5 h-3.5" /> Hóa Đơn
                     </button>
                     {order.status === 'COMPLETED' && (
-                      <button
-                        onClick={() => setRmaOrder(order)}
-                        className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-bold rounded-xl transition flex items-center gap-1"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Đổi trả / BH
-                      </button>
+                      <>
+                        <button
+                          onClick={() => handleReorder(order.orderCode)}
+                          className="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1"
+                          title="Thêm lại các sản phẩm vào giỏ hàng"
+                        >
+                          <ShoppingCart className="w-3.5 h-3.5" /> Mua lại
+                        </button>
+                        <button
+                          onClick={() => setRmaOrder(order)}
+                          className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-bold rounded-xl transition flex items-center gap-1"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" /> Đổi trả / BH
+                        </button>
+                      </>
                     )}
                     {order.status === 'PENDING' && (
                       <button
