@@ -5,6 +5,7 @@ import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import EInvoiceModal from '../components/EInvoiceModal';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -32,6 +33,7 @@ const STATUS_MAP = {
 };
 
 const OrderHistory = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { user } = useAuth();
   const { fetchCart } = useCart();
   const [orders, setOrders] = useState([]);
@@ -55,7 +57,7 @@ const OrderHistory = () => {
         setRmaForm((prev) => ({ ...prev, evidenceImageUrl: res.data.url }));
       }
     } catch (err) {
-      alert('Không thể tải ảnh minh chứng');
+      toast.error('Không thể tải ảnh minh chứng')
     } finally {
       setUploadingEvidence(false);
     }
@@ -70,29 +72,29 @@ const OrderHistory = () => {
         ...rmaForm,
       });
       if (res.success && res.data) {
-        alert('Đã gửi yêu cầu đổi trả / bảo hành thành công!');
+        toast.success('Đã gửi yêu cầu đổi trả / bảo hành thành công!')
         setReturns((prev) => [res.data, ...prev]);
         setRmaOrder(null);
         setRmaForm({ requestType: 'EXCHANGE', reason: '', evidenceImageUrl: '' });
       }
     } catch (err) {
-      alert(err.message || 'Không thể gửi yêu cầu');
+      toast.error(err.message || 'Không thể gửi yêu cầu')
     }
   };
 
   const handleCancelOrder = async (orderCode) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn hủy đơn hàng ${orderCode}?`)) return;
+    if (!await confirmDialog(`Bạn có chắc chắn muốn hủy đơn hàng ${orderCode}?`, { danger: true, confirmText: 'Hủy đơn' })) return;
     try {
       setCancellingCode(orderCode);
       const res = await api.post(`/orders/${orderCode}/cancel?reason=Khách hàng hủy trên trang lịch sử`);
       if (res.success) {
-        alert('Đã hủy đơn hàng thành công! Số lượng sản phẩm đã được hoàn trả về kho.');
+        toast.success('Đã hủy đơn hàng thành công! Số lượng sản phẩm đã được hoàn trả về kho.')
         setOrders((prev) =>
           prev.map((o) => (o.orderCode === orderCode ? { ...o, status: 'CANCELLED' } : o))
         );
       }
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Không thể hủy đơn hàng');
+      toast.error(err?.response?.data?.message || err.message || 'Không thể hủy đơn hàng')
     } finally {
       setCancellingCode(null);
     }
@@ -102,12 +104,11 @@ const OrderHistory = () => {
     try {
       const res = await api.post(`/orders/${orderCode}/reorder`);
       const added = res.data ?? 0;
-      alert(added > 0
-        ? `Đã thêm ${added} sản phẩm vào giỏ hàng.`
-        : 'Không có sản phẩm nào có thể thêm lại (hết hàng hoặc ngừng bán).');
+      if (added > 0) toast.success(`Đã thêm ${added} sản phẩm vào giỏ hàng.`);
+      else toast.info('Không có sản phẩm nào có thể thêm lại (hết hàng hoặc ngừng bán).');
       await fetchCart();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Không thể mua lại đơn hàng');
+      toast.error(err?.response?.data?.message || err.message || 'Không thể mua lại đơn hàng')
     }
   };
 

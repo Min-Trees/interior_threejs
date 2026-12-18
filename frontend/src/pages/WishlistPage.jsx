@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
+import useToast from '../context/ToastContext';
 
 const WishlistPage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { wishlist, wishlistCount, clearWishlist } = useWishlist();
   const { addToCart } = useCart();
 
@@ -18,9 +20,9 @@ const WishlistPage = () => {
       }
     }
     if (failed.length) {
-      alert('Không thể thêm: ' + failed.join(', ') + '. Vui lòng đăng nhập và thử lại.');
+      toast.error('Không thể thêm: ' + failed.join(', ') + '. Vui lòng đăng nhập và thử lại.')
     } else {
-      alert('Đã thêm tất cả sản phẩm yêu thích vào giỏ hàng.');
+      toast.success('Đã thêm tất cả sản phẩm yêu thích vào giỏ hàng.')
     }
   };
 

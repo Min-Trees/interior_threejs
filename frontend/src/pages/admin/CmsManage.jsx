@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutTemplate, Plus, Trash2, Save, CheckCircle2, Image as ImageIcon } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const CmsManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
@@ -38,7 +40,7 @@ const CmsManage = () => {
     try {
       const res = await api.post('/admin/cms/banners', formData);
       if (res.success && res.data) {
-        alert('Đã lưu Banner CMS mới thành công!');
+        toast.success('Đã lưu Banner CMS mới thành công!')
         setFormData({
           slotKey: 'HERO_MAIN',
           title: '',
@@ -51,7 +53,7 @@ const CmsManage = () => {
         fetchBanners();
       }
     } catch (err) {
-      alert(err.message || 'Không thể lưu banner');
+      toast.error(err.message || 'Không thể lưu banner')
     }
   };
 
@@ -63,17 +65,17 @@ const CmsManage = () => {
       });
       if (res.success) fetchBanners();
     } catch (err) {
-      alert(err.message || 'Lỗi cập nhật trạng thái banner');
+      toast.error(err.message || 'Lỗi cập nhật trạng thái banner')
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Xóa banner này?')) return;
+    if (!await confirmDialog('Xóa banner này?')) return;
     try {
       await api.delete(`/admin/cms/banners/${id}`);
       fetchBanners();
     } catch (err) {
-      alert(err.message || 'Không thể xóa banner');
+      toast.error(err.message || 'Không thể xóa banner')
     }
   };
 

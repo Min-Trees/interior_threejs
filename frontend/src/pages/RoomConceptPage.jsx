@@ -33,6 +33,7 @@ import {
 import api from '../api/client';
 import RoomScene3D from '../components/RoomScene3D';
 import { useCart } from '../context/CartContext';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -97,6 +98,7 @@ const WALL_PALETTES = [
 ];
 
 export default function RoomConceptPage() {
+  const { toast } = useToast();
   const { addToCart } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const roomParam = searchParams.get('room');
@@ -172,7 +174,7 @@ export default function RoomConceptPage() {
         setTimeout(() => setDesignSavedMsg(''), 2500);
       }
     } catch (err) {
-      alert('Không thể tải thiết kế đã lưu: ' + err.message);
+      toast.error('Không thể tải thiết kế đã lưu: ' + err.message)
     }
   };
 
@@ -293,7 +295,7 @@ export default function RoomConceptPage() {
         setSelectedItem(null);
       }
     } catch (err) {
-      alert('Không thể đổi món: ' + err.message);
+      toast.error('Không thể đổi món: ' + err.message)
     } finally {
       setSwapping(false);
     }
@@ -308,7 +310,7 @@ export default function RoomConceptPage() {
       setAddAllSuccess(true);
       setTimeout(() => setAddAllSuccess(false), 3000);
     } catch (err) {
-      alert('Lỗi thêm giỏ hàng: ' + err.message);
+      toast.error('Lỗi thêm giỏ hàng: ' + err.message)
     }
   };
 

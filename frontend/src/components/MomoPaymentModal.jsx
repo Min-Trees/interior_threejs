@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
+import useToast from '../context/ToastContext';
 
 const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [timeLeft, setTimeLeft] = useState(600);
   const [confirming, setConfirming] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
@@ -51,7 +53,7 @@ const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
         setTimeout(() => onPaymentConfirmed(), 1200);
       }
     } catch (err) {
-      alert(err.message || 'Không thể xác nhận thanh toán MoMo');
+      toast.error(err.message || 'Không thể xác nhận thanh toán MoMo')
     } finally {
       setConfirming(false);
     }

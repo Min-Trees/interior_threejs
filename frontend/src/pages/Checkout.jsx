@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import VietQRCodeModal from '../components/VietQRCodeModal';
 import MomoPaymentModal from '../components/MomoPaymentModal';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -13,6 +14,7 @@ const formatPrice = (amount) => {
 };
 
 const Checkout = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { cart, fetchCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -149,7 +151,7 @@ const Checkout = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.recipientName || !formData.recipientPhone || !formData.shippingAddress) {
-      alert('Vui lòng điền đầy đủ thông tin giao hàng');
+      toast.error('Vui lòng điền đầy đủ thông tin giao hàng')
       return;
     }
 
@@ -175,7 +177,7 @@ const Checkout = () => {
         }
       }
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     } finally {
       setLoading(false);
     }

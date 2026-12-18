@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Users, Lock, Unlock, Search, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const UserManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,7 +30,7 @@ const UserManage = () => {
 
   const handleToggleStatus = async (user) => {
     const action = user.status === 'ACTIVE' ? 'khóa' : 'mở khóa';
-    if (!window.confirm(`Bạn có chắc chắn muốn ${action} tài khoản ${user.email}?`)) return;
+    if (!await confirmDialog(`Bạn có chắc chắn muốn ${action} tài khoản ${user.email}?`)) return;
 
     try {
       setUpdatingId(user.id);
@@ -39,7 +41,7 @@ const UserManage = () => {
         );
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Không thể cập nhật trạng thái');
+      toast.error(err.response?.data?.message || err.message || 'Không thể cập nhật trạng thái')
     } finally {
       setUpdatingId(null);
     }
@@ -55,7 +57,7 @@ const UserManage = () => {
         );
       }
     } catch (err) {
-      alert(err.message || 'Không thể cập nhật phân quyền');
+      toast.error(err.message || 'Không thể cập nhật phân quyền')
     } finally {
       setUpdatingId(null);
     }

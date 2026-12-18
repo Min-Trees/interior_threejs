@@ -35,7 +35,7 @@ const Navbar = () => {
               <span className="text-xl sm:text-2xl font-bold tracking-wider text-brand-950 block font-serif whitespace-nowrap leading-none sm:leading-tight">
                 PHÚ QUÝ
               </span>
-              <span className="text-[9px] sm:text-[10px] tracking-widest text-brand-600 uppercase font-semibold block whitespace-nowrap mt-0.5">
+              <span className="text-[9px] sm:text-[10px] tracking-widest text-brand-600 uppercase font-semibold block whitespace-nowrap mt-0.5 hidden sm:block">
                 Luxury Furniture
               </span>
             </div>
@@ -60,7 +60,7 @@ const Navbar = () => {
           </div>
 
           {/* Actions - strictly flex-shrink-0 and flex-nowrap */}
-          <div className="flex items-center gap-1 sm:gap-2.5 md:gap-3 flex-shrink-0 flex-nowrap">
+          <div className="flex items-center gap-0.5 sm:gap-2.5 md:gap-3 flex-shrink-0 flex-nowrap min-w-0">
             {/* Compare Button */}
             <Link
               to="/so-sanh"
@@ -171,7 +171,7 @@ const Navbar = () => {
               <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                 <Link
                   to="/login"
-                  className="text-xs font-semibold text-stone-700 hover:text-brand-600 px-2 sm:px-3 py-1.5 rounded-lg transition whitespace-nowrap"
+                  className="hidden sm:inline-flex text-xs font-semibold text-stone-700 hover:text-brand-600 px-2 sm:px-3 py-1.5 rounded-lg transition whitespace-nowrap"
                 >
                   Đăng nhập
                 </Link>

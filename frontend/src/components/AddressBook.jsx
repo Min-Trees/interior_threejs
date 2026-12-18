@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { MapPinned, Plus, Trash2, Star, Pencil } from 'lucide-react';
 import api from '../api/client';
+import useToast from '../context/ToastContext';
 
 const EMPTY = { label: '', recipientName: '', recipientPhone: '', addressLine: '', ward: '', district: '', city: '', isDefault: false };
 
 /** Sổ địa chỉ giao hàng — dùng trong Hồ sơ và có thể tái dùng ở Checkout. */
 const AddressBook = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [addresses, setAddresses] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
@@ -35,17 +37,17 @@ const AddressBook = () => {
       setShowForm(false);
       await fetchAddresses();
     } catch (err) {
-      alert(err.message || 'Không thể lưu địa chỉ');
+      toast.error(err.message || 'Không thể lưu địa chỉ')
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Xóa địa chỉ này?')) return;
+    if (!await confirmDialog('Xóa địa chỉ này?')) return;
     try {
       await api.delete(`/addresses/${id}`);
       await fetchAddresses();
     } catch (err) {
-      alert(err.message || 'Không thể xóa địa chỉ');
+      toast.error(err.message || 'Không thể xóa địa chỉ')
     }
   };
 
@@ -54,7 +56,7 @@ const AddressBook = () => {
       await api.put(`/addresses/${id}/default`);
       await fetchAddresses();
     } catch (err) {
-      alert(err.message || 'Không thể đặt địa chỉ mặc định');
+      toast.error(err.message || 'Không thể đặt địa chỉ mặc định')
     }
   };
 

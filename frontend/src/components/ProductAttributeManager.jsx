@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Layers, ListTree, SlidersHorizontal, Sparkles, Trash2, Plus, RefreshCw, X, Wand2, FileText } from 'lucide-react';
 import api from '../api/client';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (n) => n ? new Intl.NumberFormat('vi-VN').format(n) + ' đ' : '—';
 
@@ -16,6 +17,7 @@ const TABS = [
  * Dùng chung trong modal quản lý sản phẩm của admin.
  */
 const ProductAttributeManager = ({ product, onClose, onChanged, onApplyDescription }) => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [tab, setTab] = useState('variants');
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
@@ -107,7 +109,7 @@ const ProductAttributeManager = ({ product, onClose, onChanged, onApplyDescripti
   };
 
   const handleDelete = async (kind, id) => {
-    if (!window.confirm('Xóa mục này?')) return;
+    if (!await confirmDialog('Xóa mục này?')) return;
     try {
       const path = kind === 'variants' ? `/products/variants/${id}`
         : kind === 'options' ? `/products/options/${id}` : `/products/specifications/${id}`;
@@ -314,7 +316,7 @@ const ProductAttributeManager = ({ product, onClose, onChanged, onApplyDescripti
               <span>Đã cập nhật thuộc tính? Nạp lại embedding để chatbot RAG tư vấn đúng thông tin mới.</span>
               <button disabled={busy === 'embeddings'} onClick={async () => {
                 setBusy('embeddings'); setError('');
-                try { const res = await api.post('/chat/admin/rag/regenerate-embeddings'); alert(`Đã nạp lại ${res.data?.count ?? 0} embedding.`); }
+                try { const res = await api.post('/chat/admin/rag/regenerate-embeddings'); toast.success(`Đã nạp lại ${res.data?.count ?? 0} embedding.`) }
                 catch (err) { setError(err.message || 'Không nạp được embedding'); }
                 finally { setBusy(null); }
               }} className="shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg flex items-center gap-1 disabled:opacity-50">

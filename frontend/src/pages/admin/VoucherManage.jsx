@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Tag, Plus, Trash2, X, CheckCircle2, Clock, Percent, DollarSign } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -8,6 +9,7 @@ const formatPrice = (amount) => {
 };
 
 const VoucherManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [vouchers, setVouchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -59,24 +61,24 @@ const VoucherManage = () => {
 
       const res = await api.post('/admin/vouchers', payload);
       if (res.success) {
-        alert('Tạo mã voucher thành công!');
+        toast.success('Tạo mã voucher thành công!')
         setModalOpen(false);
         fetchVouchers();
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Không thể tạo mã voucher');
+      toast.error(err.response?.data?.message || err.message || 'Không thể tạo mã voucher')
     }
   };
 
   const handleDeleteVoucher = async (id, code) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa/tạm khóa voucher ${code}?`)) return;
+    if (!await confirmDialog(`Bạn có chắc muốn xóa/tạm khóa voucher ${code}?`)) return;
     try {
       const res = await api.delete(`/admin/vouchers/${id}`);
       if (res.success) {
         fetchVouchers();
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Lỗi xóa voucher');
+      toast.error(err.response?.data?.message || err.message || 'Lỗi xóa voucher')
     }
   };
 

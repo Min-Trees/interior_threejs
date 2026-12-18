@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MessageSquare, CheckCircle2, XCircle, Star, Reply, ShieldCheck, Send } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const STATUS_BADGE = {
   APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -9,6 +10,7 @@ const STATUS_BADGE = {
 };
 
 const ReviewManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [replyingId, setReplyingId] = useState(null);
@@ -39,7 +41,7 @@ const ReviewManage = () => {
         setReviews((prev) => prev.map((r) => (r.id === id ? res.data : r)));
       }
     } catch (err) {
-      alert(err.message || 'Không thể cập nhật trạng thái đánh giá');
+      toast.error(err.message || 'Không thể cập nhật trạng thái đánh giá')
     }
   };
 
@@ -53,7 +55,7 @@ const ReviewManage = () => {
         setReplyText('');
       }
     } catch (err) {
-      alert(err.message || 'Không thể gửi phản hồi');
+      toast.error(err.message || 'Không thể gửi phản hồi')
     }
   };
 

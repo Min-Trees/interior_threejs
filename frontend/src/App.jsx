@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { CompareProvider } from './context/CompareContext';
+import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ChatWidget from './components/ChatWidget';
@@ -56,6 +57,7 @@ const CustomerLayout = () => (
 
 function App() {
   return (
+    <ToastProvider>
     <AuthProvider>
       <CartProvider>
         <WishlistProvider>
@@ -108,6 +110,7 @@ function App() {
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>
+    </ToastProvider>
   );
 }
 

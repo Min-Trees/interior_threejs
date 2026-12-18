@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Plus, Trash2, RefreshCw, Sparkles, BookOpen, FileText, Upload } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const AiKnowledgeManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [activeTab, setActiveTab] = useState('docs'); // 'docs' | 'faqs'
   const [docs, setDocs] = useState([]);
   const [docForm, setDocForm] = useState({ title: '', category: 'CHÍNH SÁCH', content: '' });
@@ -45,10 +47,10 @@ const AiKnowledgeManage = () => {
       if (res.success && res.data) {
         setDocs((prev) => [res.data, ...prev]);
         setDocForm({ title: '', category: 'CHÍNH SÁCH', content: '' });
-        alert('Đã nạp tài liệu tri thức vào Vector RAG!');
+        toast.success('Đã nạp tài liệu tri thức vào Vector RAG!')
       }
     } catch (err) {
-      alert(err.message || 'Không thể nạp tài liệu');
+      toast.error(err.message || 'Không thể nạp tài liệu')
     }
   };
 
@@ -65,22 +67,22 @@ const AiKnowledgeManage = () => {
       });
       if (res.success && res.data) {
         setDocs((prev) => [res.data, ...prev]);
-        alert('Đã đọc tệp văn bản và lập chỉ mục Vector RAG thành công!');
+        toast.success('Đã đọc tệp văn bản và lập chỉ mục Vector RAG thành công!')
       }
     } catch (err) {
-      alert(err.message || 'Không thể tải tệp');
+      toast.error(err.message || 'Không thể tải tệp')
     } finally {
       setUploadingDoc(false);
     }
   };
 
   const handleDeleteDoc = async (id) => {
-    if (!window.confirm('Xóa tài liệu tri thức này khỏi kho RAG?')) return;
+    if (!await confirmDialog('Xóa tài liệu tri thức này khỏi kho RAG?')) return;
     try {
       await api.delete(`/chat/admin/knowledge/${id}`);
       setDocs((prev) => prev.filter((d) => d.id !== id));
     } catch (err) {
-      alert(err.message || 'Lỗi xóa tài liệu');
+      toast.error(err.message || 'Lỗi xóa tài liệu')
     }
   };
 
@@ -93,20 +95,20 @@ const AiKnowledgeManage = () => {
         setFaqs(res.data);
         setKeyword('');
         setAnswer('');
-        alert('Đã cập nhật tri thức FAQ cho AI!');
+        toast.success('Đã cập nhật tri thức FAQ cho AI!')
       }
     } catch (err) {
-      alert(err.message || 'Không thể lưu FAQ');
+      toast.error(err.message || 'Không thể lưu FAQ')
     }
   };
 
   const handleDeleteFaq = async (kw) => {
-    if (!window.confirm(`Xóa từ khóa FAQ "${kw}"?`)) return;
+    if (!await confirmDialog(`Xóa từ khóa FAQ "${kw}"?`)) return;
     try {
       const res = await api.delete(`/chat/admin/faqs?keyword=${encodeURIComponent(kw)}`);
       if (res.success && res.data) setFaqs(res.data);
     } catch (err) {
-      alert(err.message || 'Lỗi xóa FAQ');
+      toast.error(err.message || 'Lỗi xóa FAQ')
     }
   };
 
@@ -114,9 +116,9 @@ const AiKnowledgeManage = () => {
     try {
       setSyncing(true);
       const res = await api.post('/ai/sync-embeddings');
-      alert(res.message || 'Đã đồng bộ Vector Embeddings thành công!');
+      toast.success(res.message || 'Đã đồng bộ Vector Embeddings thành công!')
     } catch (err) {
-      alert(err.message || 'Lỗi đồng bộ Vector');
+      toast.error(err.message || 'Lỗi đồng bộ Vector')
     } finally {
       setSyncing(false);
     }
@@ -132,7 +134,7 @@ const AiKnowledgeManage = () => {
       });
       if (res.success) setDebugResult(res.data);
     } catch (err) {
-      alert(err.message || 'Không truy xuất được RAG context');
+      toast.error(err.message || 'Không truy xuất được RAG context')
     } finally {
       setDebugging(false);
     }

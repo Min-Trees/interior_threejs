@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -19,6 +20,7 @@ const SUGGESTIONS = [
 ];
 
 const ChatWidget = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -93,7 +95,7 @@ const ChatWidget = () => {
         setShowHistory(false);
       }
     } catch (err) {
-      alert(err.message || 'Không tải được lịch sử phiên');
+      toast.error(err.message || 'Không tải được lịch sử phiên')
     } finally {
       setLoadingHistory(false);
     }
@@ -142,7 +144,7 @@ const ChatWidget = () => {
 
   const toggleVoiceInput = () => {
     if (!recognitionRef.current) {
-      alert('Trình duyệt của bạn không hỗ trợ tính năng nhận diện giọng nói. Vui lòng thử Google Chrome hoặc Edge.');
+      toast.error('Trình duyệt của bạn không hỗ trợ tính năng nhận diện giọng nói. Vui lòng thử Google Chrome hoặc Edge.')
       return;
     }
 
@@ -393,14 +395,14 @@ const ChatWidget = () => {
 
   const handleQuickAdd = async (productId) => {
     if (!user) {
-      alert('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
+      toast.error('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng')
       return;
     }
     try {
       await addToCart(productId, 1);
-      alert('Đã thêm sản phẩm vào giỏ hàng thành công!');
+      toast.success('Đã thêm sản phẩm vào giỏ hàng thành công!')
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 
@@ -408,7 +410,7 @@ const ChatWidget = () => {
   const handleAppointmentSubmit = async (e) => {
     e.preventDefault();
     if (!appointForm.customerName || !appointForm.phone || !appointForm.appointmentDate) {
-      alert('Vui lòng điền đầy đủ họ tên, số điện thoại và ngày hẹn');
+      toast.error('Vui lòng điền đầy đủ họ tên, số điện thoại và ngày hẹn')
       return;
     }
     try {
@@ -429,7 +431,7 @@ const ChatWidget = () => {
         ]);
       }, 1500);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 

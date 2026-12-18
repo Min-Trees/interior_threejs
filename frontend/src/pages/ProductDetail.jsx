@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import Furniture3DViewer from '../components/Furniture3DViewer';
 import ProductOptions from '../components/ProductOptions';
 import ProductSpecs from '../components/ProductSpecs';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -15,6 +16,7 @@ const formatPrice = (amount) => {
 };
 
 const ProductDetail = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { slug } = useParams();
   const { addToCart } = useCart();
   const { user } = useAuth();
@@ -86,7 +88,7 @@ const ProductDetail = () => {
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert('Vui lòng đăng nhập để viết đánh giá');
+      toast.error('Vui lòng đăng nhập để viết đánh giá')
       return;
     }
     if (!commentInput.trim()) return;
@@ -103,7 +105,7 @@ const ProductDetail = () => {
         setRatingInput(5);
       }
     } catch (err) {
-      alert(err.message || 'Không thể gửi đánh giá');
+      toast.error(err.message || 'Không thể gửi đánh giá')
     } finally {
       setSubmittingReview(false);
     }
@@ -145,7 +147,7 @@ const ProductDetail = () => {
       setAddedSuccess(true);
       setTimeout(() => setAddedSuccess(false), 2500);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     } finally {
       setAdding(false);
     }

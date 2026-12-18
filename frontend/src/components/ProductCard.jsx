@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
 import ProductQuickView3DModal from './ProductQuickView3DModal';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -13,6 +14,7 @@ const formatPrice = (amount) => {
 };
 
 const ProductCard = ({ product }) => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { addToCart } = useCart();
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -41,7 +43,7 @@ const ProductCard = ({ product }) => {
     e.stopPropagation();
     const result = toggleCompare(product);
     if (result.message) {
-      alert(result.message);
+      toast.error(result.message)
     }
   };
 
@@ -64,7 +66,7 @@ const ProductCard = ({ product }) => {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     } finally {
       setLoading(false);
     }

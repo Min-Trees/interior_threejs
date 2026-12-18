@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Armchair, Mail, Lock, ArrowRight, Shield, User, X, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import useToast from '../context/ToastContext';
 
 const Login = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -52,7 +54,7 @@ const Login = () => {
         newPassword,
       });
       if (res.success) {
-        alert('Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.');
+        toast.success('Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.')
         setForgotOpen(false);
         setEmail(forgotEmail);
         setResetStep(1);

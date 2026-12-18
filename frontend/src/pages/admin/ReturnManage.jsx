@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RotateCcw, CheckCircle2, XCircle, Clock, Image as ImageIcon } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const STATUS_STYLE = {
   PENDING: 'bg-amber-100 text-amber-800',
@@ -13,6 +14,7 @@ const STATUS_STYLE = {
 const STATUS_FLOW = ['PENDING', 'APPROVED', 'REFUNDING', 'COMPLETED'];
 
 const ReturnManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,7 +37,7 @@ const ReturnManage = () => {
   }, []);
 
   const handleUpdate = async (id, status) => {
-    if (status === 'COMPLETED' && !window.confirm(
+    if (status === 'COMPLETED' && !await confirmDialog(
       'Hoàn tất yêu cầu này sẽ hoàn lại tồn kho và thực hiện hoàn tiền (nếu đơn đã thanh toán). Bạn có chắc chắn?'
     )) return;
     const adminNote = window.prompt('Nhập ghi chú xử lý cho khách hàng (tùy chọn):', '');
@@ -46,7 +48,7 @@ const ReturnManage = () => {
         setRequests((prev) => prev.map((r) => (r.id === id ? res.data : r)));
       }
     } catch (err) {
-      alert(err.message || 'Không thể cập nhật trạng thái RMA');
+      toast.error(err.message || 'Không thể cập nhật trạng thái RMA')
     }
   };
 

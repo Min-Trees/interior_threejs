@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const CategoryManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -71,25 +73,25 @@ const CategoryManage = () => {
       const payload = { ...formData, parentId: formData.parentId ? Number(formData.parentId) : null };
       if (editingCat) {
         await api.put(`/categories/${editingCat.id}`, payload);
-        alert('Cập nhật danh mục thành công!');
+        toast.success('Cập nhật danh mục thành công!')
       } else {
         await api.post('/categories', payload);
-        alert('Tạo danh mục mới thành công!');
+        toast.success('Tạo danh mục mới thành công!')
       }
       setModalOpen(false);
       fetchCategories();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa danh mục này?')) {
+    if (await confirmDialog('Bạn có chắc muốn xóa danh mục này?')) {
       try {
         await api.delete(`/categories/${id}`);
         fetchCategories();
       } catch (err) {
-        alert(err.message);
+        toast.error(err.message)
       }
     }
   };

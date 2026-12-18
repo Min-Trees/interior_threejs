@@ -16,6 +16,7 @@ import {
 import Furniture3DViewer from './Furniture3DViewer';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import useToast from '../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -64,7 +65,7 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
       setAddedSuccess(true);
       setTimeout(() => setAddedSuccess(false), 2000);
     } catch (err) {
-      alert(err.message || 'Lỗi thêm vào giỏ hàng');
+      toast.error(err.message || 'Lỗi thêm vào giỏ hàng')
     } finally {
       setAdding(false);
     }

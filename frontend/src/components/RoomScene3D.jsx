@@ -49,6 +49,7 @@ import {
   getDetailedWoodTextures,
   getBrushedMetalTextures
 } from '../utils/roomTextures';
+import useToast from '../context/ToastContext';
 
 // DRACOLoader and GLTFLoader Singleton setup
 const dracoLoader = new DRACOLoader();
@@ -264,6 +265,7 @@ export default function RoomScene3D({
   activeFloor = 1,
   onSelectFloor,
 }) {
+  const { toast } = useToast();
   const mountRef = useRef(null);
   const minimapCanvasRef = useRef(null);
   const { addToCart } = useCart();
@@ -1653,7 +1655,7 @@ export default function RoomScene3D({
       setAddedItemSuccess(true);
       setTimeout(() => setAddedItemSuccess(false), 2000);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 

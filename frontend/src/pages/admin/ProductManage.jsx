@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, X, CheckCircle, AlertCircle, Box, Wand2 } from 'lucide-react';
 import api from '../../api/client';
 import ProductAttributeManager from '../../components/ProductAttributeManager';
+import useToast from '../../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -9,6 +10,7 @@ const formatPrice = (amount) => {
 };
 
 const ProductManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +36,7 @@ const ProductManage = () => {
         setFormData((prev) => ({ ...prev, model3dUrl: res.data.url }));
       }
     } catch (err) {
-      alert('Tải mô hình 3D thất bại: ' + (err.message || 'Lỗi'));
+      toast.error('Tải mô hình 3D thất bại: ' + (err.message || 'Lỗi'))
     } finally {
       setUploadingModel(false);
     }
@@ -54,7 +56,7 @@ const ProductManage = () => {
         setFormData((prev) => ({ ...prev, thumbnail: res.data.url }));
       }
     } catch (err) {
-      alert('Tải ảnh thất bại: ' + (err.response?.data?.message || err.message));
+      toast.error('Tải ảnh thất bại: ' + (err.response?.data?.message || err.message))
     } finally {
       setUploadingImage(false);
     }
@@ -150,15 +152,15 @@ const ProductManage = () => {
     try {
       if (editingProduct) {
         await api.put(`/products/${editingProduct.id}`, formData);
-        alert('Cập nhật sản phẩm thành công!');
+        toast.success('Cập nhật sản phẩm thành công!')
       } else {
         await api.post('/products', formData);
-        alert('Thêm sản phẩm mới thành công!');
+        toast.success('Thêm sản phẩm mới thành công!')
       }
       setModalOpen(false);
       fetchProducts();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 
@@ -168,20 +170,20 @@ const ProductManage = () => {
     setFormData((prev) => ({ ...prev, description }));
     try {
       await api.put(`/products/${attributeProduct.id}`, payload);
-      alert('Đã áp dụng mô tả AI và lưu vào sản phẩm!');
+      toast.success('Đã áp dụng mô tả AI và lưu vào sản phẩm!')
       fetchProducts();
     } catch (err) {
-      alert(err.message || 'Đã điền mô tả vào form nhưng lưu thất bại');
+      toast.error(err.message || 'Đã điền mô tả vào form nhưng lưu thất bại')
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc chắn muốn ngưng kinh doanh sản phẩm này?')) {
+    if (await confirmDialog('Bạn có chắc chắn muốn ngưng kinh doanh sản phẩm này?')) {
       try {
         await api.delete(`/products/${id}`);
         fetchProducts();
       } catch (err) {
-        alert(err.message);
+        toast.error(err.message)
       }
     }
   };

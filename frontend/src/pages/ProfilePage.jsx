@@ -3,8 +3,10 @@ import { User, Phone, MapPin, Lock, ShieldCheck, CheckCircle2 } from 'lucide-rea
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 import AddressBook from '../components/AddressBook';
+import useToast from '../context/ToastContext';
 
 const ProfilePage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { user, updateProfile } = useAuth();
   const [profileForm, setProfileForm] = useState({
     fullName: user?.fullName || '',
@@ -38,7 +40,7 @@ const ProfilePage = () => {
       await updateProfile(profileForm);
       setProfileMsg('Đã cập nhật thông tin tài khoản thành công!');
     } catch (err) {
-      alert(err.message || 'Cập nhật thất bại');
+      toast.error(err.message || 'Cập nhật thất bại')
     } finally {
       setSavingProfile(false);
     }

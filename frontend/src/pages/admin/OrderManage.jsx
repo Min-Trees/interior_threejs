@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye, CheckCircle2, Clock, Truck, XCircle, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import api from '../../api/client';
 import EInvoiceModal from '../../components/EInvoiceModal';
+import useToast from '../../context/ToastContext';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -29,6 +30,7 @@ const ORDER_STATUSES = [
 ];
 
 const OrderManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -44,12 +46,12 @@ const OrderManage = () => {
         trackingCode: trackingInput || undefined,
       });
       if (res.success && res.data) {
-        alert(`Đã xuất kho & cấp mã vận đơn ${res.data.trackingCode}!`);
+        toast.success(`Đã xuất kho & cấp mã vận đơn ${res.data.trackingCode}!`)
         setSelectedOrder(res.data);
         fetchOrders();
       }
     } catch (err) {
-      alert(err.message || 'Không thể cập nhật vận đơn');
+      toast.error(err.message || 'Không thể cập nhật vận đơn')
     }
   };
 
@@ -74,20 +76,20 @@ const OrderManage = () => {
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await api.put(`/orders/admin/${orderId}/status`, { status: newStatus });
-      alert('Đã cập nhật trạng thái đơn hàng!');
+      toast.success('Đã cập nhật trạng thái đơn hàng!')
       fetchOrders();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 
   const handleQueryVnpay = async (orderCode) => {
     try {
       const res = await api.get(`/payments/vnpay/query?orderCode=${orderCode}`);
-      alert(res.message || res.data?.message || 'Đã kiểm tra đối soát VNPAY');
+      toast.success(res.message || res.data?.message || 'Đã kiểm tra đối soát VNPAY')
       fetchOrders();
     } catch (err) {
-      alert(err.message || 'Lỗi đối soát giao dịch');
+      toast.error(err.message || 'Lỗi đối soát giao dịch')
     }
   };
 
@@ -97,12 +99,12 @@ const OrderManage = () => {
     try {
       const res = await api.post(`/payments/vnpay/refund?orderCode=${order.orderCode}&amount=${order.totalAmount}&reason=${encodeURIComponent(reason)}`);
       if (res.success) {
-        alert(res.message || 'Hoàn tiền thành công!');
+        toast.success(res.message || 'Hoàn tiền thành công!')
         setSelectedOrder(null);
         fetchOrders();
       }
     } catch (err) {
-      alert(err.message || 'Không thể hoàn tiền');
+      toast.error(err.message || 'Không thể hoàn tiền')
     }
   };
 

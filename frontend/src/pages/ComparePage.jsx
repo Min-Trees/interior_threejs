@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCompare } from '../context/CompareContext';
 import { useCart } from '../context/CartContext';
+import useToast from '../context/ToastContext';
 
 const ComparePage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const { compareList, compareCount, removeFromCompare, clearCompare } = useCompare();
   const { addToCart } = useCart();
 
@@ -213,7 +215,7 @@ const ComparePage = () => {
                         try {
                           await addToCart(p.id, 1);
                         } catch (err) {
-                          alert(err.message || 'Không thể thêm vào giỏ hàng');
+                          toast.error(err.message || 'Không thể thêm vào giỏ hàng')
                         }
                       }}
                       className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-amber-950 font-bold text-xs rounded-xl shadow transition"

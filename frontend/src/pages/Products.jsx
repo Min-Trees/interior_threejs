@@ -101,7 +101,7 @@ const Products = () => {
         <div>
           <h1 className="text-3xl font-extrabold text-stone-900 font-serif">Bộ Sưu Tập Nội Thất</h1>
           <p className="text-xs text-stone-500 mt-1">
-            Hiển thị {pageInfo.totalElements} sản phẩm nội thất cao cấp
+            {loading ? 'Đang tải sản phẩm...' : `Hiển thị ${pageInfo.totalElements} sản phẩm nội thất cao cấp`}
           </p>
         </div>
 

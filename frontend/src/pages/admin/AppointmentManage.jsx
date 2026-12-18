@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, Phone, Clock, User, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import api from '../../api/client';
+import useToast from '../../context/ToastContext';
 
 const STATUS_MAP = {
   PENDING: { label: 'Chờ xác nhận', color: 'bg-amber-100 text-amber-800' },
@@ -10,6 +11,7 @@ const STATUS_MAP = {
 };
 
 const AppointmentManage = () => {
+  const { toast, confirm: confirmDialog } = useToast();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,10 +36,10 @@ const AppointmentManage = () => {
   const handleStatusChange = async (id, newStatus) => {
     try {
       await api.put(`/appointments/admin/${id}/status?status=${newStatus}`);
-      alert('Đã cập nhật trạng thái lịch hẹn!');
+      toast.success('Đã cập nhật trạng thái lịch hẹn!')
       fetchAppointments();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message)
     }
   };
 
