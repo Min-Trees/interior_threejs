@@ -7,6 +7,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
 import ProductQuickView3DModal from './ProductQuickView3DModal';
 import useToast from '../context/ToastContext';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -73,13 +74,14 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden hover:shadow-xl hover:border-brand-300 transition-all duration-300 flex flex-col relative">
+    <div className="group bg-white rounded-2xl shadow-[0_2px_12px_rgba(28,25,23,0.06)] overflow-hidden hover:shadow-[0_14px_30px_rgba(28,25,23,0.12)] transition-all duration-300 flex flex-col relative">
       {/* Image thumbnail container */}
       <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden block">
         <Link to={`/products/${product.slug}`} className="block w-full h-full">
           <img
-            src={product.thumbnail || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80'}
+            src={product.thumbnail || FALLBACK_PRODUCT_IMAGE}
             alt={product.name}
+            onError={handleProductImageError}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
           />
@@ -114,7 +116,7 @@ const ProductCard = ({ product }) => {
           <button
             type="button"
             onClick={handleOpen3D}
-            className="bg-stone-900/85 hover:bg-amber-500 text-amber-300 hover:text-stone-950 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md border border-amber-400/30 group/btn"
+            className="bg-stone-900/80 hover:bg-amber-500 text-amber-300 hover:text-stone-950 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md group/btn"
             title="Mở trải nghiệm 3D tương tác 360°"
           >
             <Box className="w-3.5 h-3.5 text-amber-400 group-hover/btn:rotate-12 transition-transform" />
@@ -198,7 +200,7 @@ const ProductCard = ({ product }) => {
         </div>
 
         {/* Price & Action */}
-        <div className="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+        <div className="pt-3 flex items-center justify-between gap-2">
           <div>
             <div className="text-base sm:text-lg font-extrabold text-brand-700">
               {formatPrice(product.discountPrice || product.price)}

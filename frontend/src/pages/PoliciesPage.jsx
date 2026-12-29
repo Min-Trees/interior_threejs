@@ -33,12 +33,12 @@ const SECTIONS = {
       'Kiểm tra và siết lại ốc vít, bản lề định kỳ 6 tháng một lần để giữ độ bền ổn định.',
     ],
   },
-  'doa-tra': {
+  'doi-tra': {
     title: 'Chính sách đổi trả trong 30 ngày',
     icon: ShieldCheck,
     content: [
-      'Đối trả trong vòng 30 ngày kể từ ngày nhận hàng, sản phẩm còn nguyên vẹn, không có dấu hiệu sử dụng.',
-      'Áp dụng đổi mẫu/màu/kích thước hoặc trả hàng hoàn tiền. Sản phẩm mới phát sinh theo chênh lệch giá (nếu có).',
+      'Đổi trả trong vòng 30 ngày kể từ ngày nhận hàng nếu sản phẩm còn nguyên vẹn, chưa qua sử dụng hoặc phát sinh lỗi kỹ thuật.',
+      'Áp dụng đổi mẫu/màu/kích thước hoặc trả hàng hoàn tiền. Sản phẩm mới phát sinh chênh lệch giá (nếu có).',
       'Trường hợp sản phẩm lỗi do nhà sản xuất: Phú Quý chi trả toàn bộ chi phí vận chuyển đổi trả.',
       'Gửi yêu cầu tại Lịch sử đơn hàng → Đổi trả / Bảo hành. Sau khi duyệt, tiền được hoàn về phương thức thanh toán ban đầu trong 3-7 ngày làm việc.',
     ],
@@ -48,20 +48,22 @@ const SECTIONS = {
     icon: Ruler,
     content: [
       'Phú Quý nhận thiết kế và thi công nội thất trọn gói cho căn hộ, nhà phố, biệt thự và showroom.',
-      'Quy trình: tư vấn → khảo sát实景 → phác thảo 3D → báo giá → sản xuất → lắp đặt → nghiệm thu.',
+      'Quy trình: tư vấn → khảo sát thực tế → phác thảo 3D → báo giá → sản xuất → lắp đặt → nghiệm thu.',
       'Khách có thể dùng công cụ Phòng 3D trên website để thử bố trí nội thất trước khi đặt hàng.',
       'Liên hệ Hotline 1900 6868 hoặc đặt lịch hẹn showroom để được kiến trúc sư tư vấn miễn phí.',
     ],
   },
 };
 
+const normalizeSectionKey = (raw) => (raw === 'doa-tra' ? 'doi-tra' : raw) || 'bao-hanh';
+
 const PoliciesPage = () => {
-  const [key, setKey] = useState(() => window.location.hash.replace('#', '') || 'bao-hanh');
+  const [key, setKey] = useState(() => normalizeSectionKey(window.location.hash.replace('#', '')));
   const section = SECTIONS[key] || SECTIONS['bao-hanh'];
   const Icon = section.icon;
 
   useEffect(() => {
-    const onHashChange = () => setKey(window.location.hash.replace('#', '') || 'bao-hanh');
+    const onHashChange = () => setKey(normalizeSectionKey(window.location.hash.replace('#', '')));
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);

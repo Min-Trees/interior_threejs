@@ -19,6 +19,9 @@ public class OrderItemDTO {
     private String variantLabel;
     private String productName;
     private String productThumbnail;
+    private String material;
+    private String dimensions;
+    private String selectedOptions;
     private Integer quantity;
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
@@ -31,6 +34,9 @@ public class OrderItemDTO {
                 .variantLabel(item.getVariantLabel())
                 .productName(item.getProductName())
                 .productThumbnail(item.getProductThumbnail())
+                .material(item.getProduct() != null ? item.getProduct().getMaterial() : null)
+                .dimensions(item.getProduct() != null ? item.getProduct().getDimensions() : null)
+                .selectedOptions(item.getSelectedOptions())
                 .quantity(item.getQuantity())
                 .unitPrice(item.getUnitPrice())
                 .totalPrice(item.getTotalPrice())

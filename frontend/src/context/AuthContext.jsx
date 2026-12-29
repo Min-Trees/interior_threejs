@@ -84,10 +84,11 @@ export const AuthProvider = ({ children }) => {
     throw new Error(res.message || 'Cập nhật thất bại');
   };
 
+  const isAuthenticated = Boolean(user && token);
   const isAdmin = user && ['ROLE_ADMIN', 'ROLE_STAFF', 'ROLE_WAREHOUSE', 'ROLE_ACCOUNTANT'].includes(user.role);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateProfile, isAdmin }}>
+    <AuthContext.Provider value={{ user, token, loading, isAuthenticated, login, register, logout, updateProfile, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

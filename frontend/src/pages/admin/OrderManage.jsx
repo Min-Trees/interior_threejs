@@ -83,6 +83,19 @@ const OrderManage = () => {
     }
   };
 
+  const handlePaymentStatusChange = async (order, newPaymentStatus) => {
+    try {
+      await api.put(`/orders/admin/${order.id}/status`, {
+        status: order.status,
+        paymentStatus: newPaymentStatus,
+      });
+      toast.success('Đã cập nhật trạng thái thanh toán!')
+      fetchOrders();
+    } catch (err) {
+      toast.error(err.message || 'Không thể cập nhật trạng thái thanh toán')
+    }
+  };
+
   const handleQueryVnpay = async (orderCode) => {
     try {
       const res = await api.get(`/payments/vnpay/query?orderCode=${orderCode}`);
@@ -94,10 +107,11 @@ const OrderManage = () => {
   };
 
   const handleRefundOrder = async (order) => {
-    const reason = window.prompt(`Nhập lý do hoàn tiền cho đơn ${order.orderCode}:`, 'Khách yêu cầu hủy và hoàn tiền');
+    const refundableAmt = (order.paidAmount && Number(order.paidAmount) > 0) ? order.paidAmount : order.totalAmount;
+    const reason = window.prompt(`Nhập lý do hoàn tiền (${formatPrice(refundableAmt)}) cho đơn ${order.orderCode}:`, 'Khách yêu cầu hủy và hoàn tiền');
     if (!reason) return;
     try {
-      const res = await api.post(`/payments/vnpay/refund?orderCode=${order.orderCode}&amount=${order.totalAmount}&reason=${encodeURIComponent(reason)}`);
+      const res = await api.post(`/payments/vnpay/refund?orderCode=${order.orderCode}&amount=${refundableAmt}&reason=${encodeURIComponent(reason)}`);
       if (res.success) {
         toast.success(res.message || 'Hoàn tiền thành công!')
         setSelectedOrder(null);
@@ -134,9 +148,14 @@ const OrderManage = () => {
         ) : orders.length === 0 ? (
           <p className="text-xs text-stone-500 py-12 text-center">Chưa có đơn hàng nào.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="text-[11px] text-stone-400 uppercase bg-stone-50 border-b border-stone-100">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Bảng quản lý đơn hàng"
+            className="overflow-auto max-h-[70vh]"
+          >
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="sticky top-0 z-10 text-[11px] text-stone-500 uppercase bg-stone-50 border-b border-stone-200 shadow-xs">
                 <tr>
                   <th className="px-4 py-3">Mã đơn</th>
                   <th className="px-4 py-3">Người nhận</th>
@@ -159,9 +178,25 @@ const OrderManage = () => {
                     <td className="px-4 py-3 font-mono font-bold text-brand-700">
                       {formatPrice(order.totalAmount)}
                     </td>
-                    <td className="px-4 py-3 text-stone-600">
-                      <span className="font-semibold">{order.paymentMethod}</span>
-                      <div className="text-[10px] text-stone-400">{order.paymentStatus}</div>
+                    <td className="px-4 py-3 text-stone-600 space-y-1">
+                      <div className="font-semibold">{order.paymentMethod}</div>
+                      <select
+                        value={order.paymentStatus}
+                        onChange={(e) => handlePaymentStatusChange(order, e.target.value)}
+                        aria-label={`Trạng thái thanh toán ${order.orderCode}`}
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md border focus:outline-none ${
+                          order.paymentStatus === 'PAID'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : order.paymentStatus === 'DEPOSIT_PAID'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        <option value="UNPAID">Chưa thanh toán</option>
+                        <option value="DEPOSIT_PAID">Đã cọc ({order.depositPercent > 0 && order.depositPercent < 100 ? `${order.depositPercent}%` : 'Cọc'})</option>
+                        <option value="PAID">Đã thanh toán</option>
+                        <option value="REFUNDED">Đã hoàn tiền</option>
+                      </select>
                     </td>
                     <td className="px-4 py-3">
                       <select
@@ -263,9 +298,23 @@ const OrderManage = () => {
                 ))}
               </div>
 
-              <div className="pt-2 border-t flex justify-between text-sm font-bold">
-                <span>Tổng tiền thanh toán:</span>
-                <span className="text-brand-700 font-mono">{formatPrice(selectedOrder.totalAmount)}</span>
+              <div className="pt-2 border-t space-y-1 text-xs">
+                <div className="flex justify-between text-sm font-bold">
+                  <span>Tổng giá trị đơn hàng:</span>
+                  <span className="text-brand-700 font-mono">{formatPrice(selectedOrder.totalAmount)}</span>
+                </div>
+                {selectedOrder.depositPercent > 0 && selectedOrder.depositPercent < 100 && (
+                  <>
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span>Đã đặt cọc ({selectedOrder.depositPercent}%):</span>
+                      <span className="font-mono">{formatPrice(selectedOrder.paidAmount || 0)}</span>
+                    </div>
+                    <div className="flex justify-between text-amber-700 font-bold">
+                      <span>Còn lại cần thu khi giao (COD):</span>
+                      <span className="font-mono">{formatPrice(selectedOrder.remainingAmount ?? selectedOrder.totalAmount)}</span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -285,7 +334,7 @@ const OrderManage = () => {
                     🔍 Đối soát VNPAY (QueryDR)
                   </button>
                 )}
-                {selectedOrder.paymentStatus === 'PAID' && (
+                {(selectedOrder.paymentStatus === 'PAID' || selectedOrder.paymentStatus === 'DEPOSIT_PAID') && (
                   <button
                     onClick={() => handleRefundOrder(selectedOrder)}
                     className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition"

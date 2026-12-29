@@ -6,14 +6,16 @@ Tài liệu hướng dẫn cho bộ dữ liệu mở rộng và các tính năng
 
 ## 1. Tổng quan
 
-| Hạng mục | Trước | Sau |
-|----------|-------|-----|
-| Danh mục | 5 | **10** |
-| Sản phẩm | 14 | **36** |
-| Biến thể SKU | 0 | **35** |
-| Nhóm option cấu hình | 0 | **20** |
-| Giá trị option | 0 | **39** |
-| Thông số kỹ thuật | 0 | **45** |
+| Hạng mục | Khởi tạo (`DataSeeder`) | Đợt 1 (`seed_products_diverse.sql`) | Bộ 72 sản phẩm (`seed_products_72.sql`) |
+|----------|-------------------------|-------------------------------------|-----------------------------------------|
+| Danh mục | 5 | 10 | **10** |
+| Sản phẩm | 14 | 36 | **72** |
+| Biến thể SKU | 0 | 35 | **68** |
+| Nhóm option cấu hình | 0 | 20 | **33** |
+| Giá trị option | 0 | 39 | **74** |
+| Thông số kỹ thuật | 0 | 45 | **92** |
+
+File JSON tham chiếu toàn bộ 72 sản phẩm: `backend/src/main/resources/seed/products_dataset_72.json`.
 
 ---
 

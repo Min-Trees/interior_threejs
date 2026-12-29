@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCompare } from '../context/CompareContext';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const CompareDrawer = () => {
   const { compareList, compareCount, removeFromCompare, clearCompare } = useCompare();
@@ -23,8 +24,9 @@ const CompareDrawer = () => {
             {compareList.map((item) => (
               <div key={item.id} className="relative group flex-shrink-0">
                 <img
-                  src={item.thumbnail}
+                  src={item.thumbnail || FALLBACK_PRODUCT_IMAGE}
                   alt={item.name}
+                  onError={handleProductImageError}
                   className="w-12 h-12 rounded-lg object-cover border border-amber-600/40 bg-stone-800"
                 />
                 <button

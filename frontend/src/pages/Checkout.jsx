@@ -31,6 +31,7 @@ const Checkout = () => {
     taxCode: '',
     invoiceEmail: user?.email || '',
     installmentMonths: 0,
+    depositPercent: 100,
   });
   const [needInvoice, setNeedInvoice] = useState(false);
   const [addresses, setAddresses] = useState([]);
@@ -147,6 +148,12 @@ const Checkout = () => {
     ? appliedVoucher.finalAmount
     : checkoutSubtotal;
   const finalAmount = subtotalAfterDiscount + (shippingQuote?.shippingFee || 0);
+  const supportsDeposit = ['VNPAY', 'BANKING', 'MOMO'].includes(formData.paymentMethod);
+  const effectiveDepositPct = supportsDeposit ? (Number(formData.depositPercent) || 100) : 0;
+  const payNowAmount = supportsDeposit
+    ? (effectiveDepositPct === 100 ? finalAmount : Math.round((finalAmount * effectiveDepositPct) / 100))
+    : 0;
+  const remainingCodAmount = supportsDeposit ? Math.max(0, finalAmount - payNowAmount) : finalAmount;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -157,7 +164,11 @@ const Checkout = () => {
 
     setLoading(true);
     try {
-      const res = await api.post('/orders', { ...formData, cartItemIds: selectedCartItemIds });
+      const res = await api.post('/orders', {
+        ...formData,
+        depositPercent: supportsDeposit ? effectiveDepositPct : 0,
+        cartItemIds: selectedCartItemIds,
+      });
       if (res.success && res.data) {
         const orderData = res.data;
         setSuccessOrder(orderData);
@@ -483,6 +494,52 @@ const Checkout = () => {
                 )}
               </label>
 
+              {/* Tùy chọn đặt cọc trước để giao hàng (chỉ áp dụng khi thanh toán online) */}
+              {supportsDeposit && (
+                <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-stone-900">
+                      Mức thanh toán trước (Đặt cọc giao hàng nội thất)
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">
+                      Linh hoạt
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-stone-600">
+                    Với đồ nội thất giá trị cao, bạn có thể chọn thanh toán đủ 100% hoặc đặt cọc trước 30% / 50% để xưởng xuất kho giao hàng; phần còn lại trả khi nghiệm thu tại nhà.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    {[
+                      { pct: 100, title: 'Thanh toán 100%', sub: 'Không phát sinh COD khi nhận' },
+                      { pct: 30, title: 'Đặt cọc 30%', sub: 'Trả 70% còn lại khi nhận hàng' },
+                      { pct: 50, title: 'Đặt cọc 50%', sub: 'Trả 50% còn lại khi nhận hàng' },
+                    ].map((opt) => {
+                      const active = effectiveDepositPct === opt.pct;
+                      const amt = opt.pct === 100 ? finalAmount : Math.round((finalAmount * opt.pct) / 100);
+                      return (
+                        <button
+                          key={opt.pct}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, depositPercent: opt.pct })}
+                          className={`text-left p-3 rounded-xl border transition ${
+                            active
+                              ? 'bg-white border-brand-600 ring-2 ring-brand-500/20 shadow-xs'
+                              : 'bg-white/70 border-stone-200 hover:bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs font-bold text-stone-900">
+                            <span>{opt.title}</span>
+                            {active && <span className="text-brand-600">✓</span>}
+                          </div>
+                          <div className="font-mono font-bold text-brand-700 text-xs mt-1">{formatPrice(amt)}</div>
+                          <div className="text-[10px] text-stone-500 mt-0.5">{opt.sub}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Xuất Hóa Đơn Điện Tử VAT */}
               <div className="pt-3 border-t border-stone-200/70 space-y-3">
                 <label className="flex items-center gap-2 text-xs font-bold text-stone-800 cursor-pointer">
@@ -642,9 +699,21 @@ const Checkout = () => {
                 )}
               </div>
               <div className="flex justify-between pt-2 border-t text-sm font-extrabold text-stone-900">
-                <span>Tổng thanh toán:</span>
-                <span className="text-brand-700 font-mono text-base">{formatPrice(finalAmount)}</span>
+                <span>Tổng giá trị đơn hàng:</span>
+                <span className="text-stone-900 font-mono text-base">{formatPrice(finalAmount)}</span>
               </div>
+              {supportsDeposit && effectiveDepositPct < 100 && (
+                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-1.5 text-xs">
+                  <div className="flex justify-between font-bold text-brand-700">
+                    <span>Cần thanh toán ngay (Cọc {effectiveDepositPct}%):</span>
+                    <span className="font-mono">{formatPrice(payNowAmount)}</span>
+                  </div>
+                  <div className="flex justify-between text-stone-600">
+                    <span>Còn lại thanh toán khi nhận hàng:</span>
+                    <span className="font-mono font-semibold text-stone-800">{formatPrice(remainingCodAmount)}</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <button
@@ -652,7 +721,12 @@ const Checkout = () => {
               disabled={loading || checkoutItems.length === 0}
               className="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs shadow-lg transition flex items-center justify-center gap-2"
             >
-              {loading ? 'Đang xử lý đặt hàng...' : 'Xác Nhận Đặt Hàng Ngay'} <ArrowRight className="w-4 h-4" />
+              {loading
+                ? 'Đang xử lý đặt hàng...'
+                : (supportsDeposit && effectiveDepositPct < 100
+                  ? `Đặt Cọc ${effectiveDepositPct}% (${formatPrice(payNowAmount)}) & Giao Hàng`
+                  : 'Xác Nhận Đặt Hàng Ngay')}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>

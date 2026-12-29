@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Clock, X, Loader2 } from 'lucide-react';
 import api from '../api/client';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const RECENT_KEY = 'phuquy_recent_searches';
 const readRecent = () => {
@@ -91,7 +92,7 @@ const SearchAutocomplete = ({ mobile = false, onDone }) => {
               {results.map((p) => (
                 <Link key={p.id} to={`/products/${p.slug}`} onClick={() => { saveRecent(p.name); setOpen(false); if (onDone) onDone(); }}
                   className="flex items-center gap-2 px-3 py-2 hover:bg-brand-50 transition border-b border-stone-100 last:border-0">
-                  <img src={p.thumbnail} alt="" className="w-9 h-9 rounded-lg object-cover bg-stone-100 shrink-0" />
+                  <img src={p.thumbnail || FALLBACK_PRODUCT_IMAGE} alt="" onError={handleProductImageError} className="w-9 h-9 rounded-lg object-cover bg-stone-100 shrink-0" />
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold text-stone-800 truncate">{p.name}</span>
                     <span className="text-[10px] text-brand-700 font-mono">

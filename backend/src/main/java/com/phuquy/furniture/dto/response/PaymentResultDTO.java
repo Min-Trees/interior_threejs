@@ -20,4 +20,8 @@ public class PaymentResultDTO {
     private BigDecimal amount;
     private String payDate;
     private String responseCode;
+    private String paymentStatus;
+    private boolean depositOrder;
+    private Integer depositPercent;
+    private BigDecimal remainingAmount;
 }

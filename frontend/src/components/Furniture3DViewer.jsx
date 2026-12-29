@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import {
   RotateCw,
   Maximize2,
@@ -29,11 +29,14 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
-  getParquetFloorTextures,
-  getFabricBumpMap,
-  getMarbleTexture,
   getContactShadowTexture
 } from '../utils/roomTextures';
+import {
+  resolveProductModelSource,
+  upgradePbrMaterials,
+  applyStudioMaterialPreset,
+  buildDetailedSpecialModel,
+} from '../utils/furniture3DHelpers';
 
 // DRACOLoader and GLTFLoader Singleton setup
 const dracoLoader = new DRACOLoader();
@@ -44,72 +47,37 @@ gltfLoader.setDRACOLoader(dracoLoader);
 // Model Cache Map
 const modelCacheMap = new Map();
 const envCacheMap = new Map();
-const rgbeLoader = new RGBELoader();
+const rgbeLoader = new HDRLoader();
 
 // Model Mapping by Product Attributes
 export const getModelUrlForProduct = (product) => {
-  if (product?.model3dUrl && (product.model3dUrl.endsWith('.glb') || product.model3dUrl.endsWith('.gltf'))) {
-    if (product.model3dUrl.startsWith('/models/furniture/')) {
-      return product.model3dUrl;
-    }
-  }
-
-  const name = (product?.name || '').toLowerCase();
-  const cat = (product?.category?.slug || product?.category?.name || '').toLowerCase();
-  const role = product?.roomPlacementRole;
-
-  if (role === 'SOFA' || name.includes('sofa')) {
-    if (name.includes('đơn') || name.includes('armchair') || name.includes('barcelona') || name.includes('thư giãn')) {
-      return '/models/furniture/armchair_barcelona.glb';
-    }
-    return '/models/furniture/sofa_luxury.glb';
-  }
-  if (role === 'ARMCHAIR' || name.includes('armchair') || name.includes('ghế thư giãn') || name.includes('ghế đơn')) {
-    return '/models/furniture/armchair_barcelona.glb';
-  }
-  if (role === 'COFFEE_TABLE' || name.includes('bàn trà') || name.includes('bàn sofa') || name.includes('venus')) {
-    return '/models/furniture/coffee_table/scene.gltf';
-  }
-  if (role === 'DINING_TABLE' || name.includes('bàn ăn') || name.includes('royal')) {
-    return '/models/furniture/dining_table/scene.gltf';
-  }
-  if (role === 'BED' || name.includes('giường') || cat.includes('giuong')) {
-    return '/models/furniture/bed/scene.gltf';
-  }
-  if (role === 'DESK' || name.includes('bàn làm việc') || name.includes('smartdesk') || name.includes('nâng hạ')) {
-    return '/models/furniture/desk/scene.gltf';
-  }
-  if (role === 'OFFICE_CHAIR' || name.includes('công thái học') || name.includes('ghế xoay') || name.includes('văn phòng')) {
-    return '/models/furniture/office_chair/scene.gltf';
-  }
-  if (role === 'BOOKSHELF' || name.includes('kệ sách') || name.includes('giá sách') || name.includes('tủ sách') || name.includes('loft')) {
-    return '/models/furniture/bookshelf/scene.gltf';
-  }
-  if (role === 'TV_STAND' || role === 'WARDROBE' || name.includes('kệ tivi') || name.includes('tủ quần áo') || name.includes('tủ') || name.includes('kệ')) {
+  const source = resolveProductModelSource(product);
+  if (source.startsWith('procedural:')) {
     return '/models/furniture/cabinet/scene.gltf';
   }
-  if (role === 'FLOOR_LAMP' || name.includes('đèn')) {
-    return '/models/furniture/lamp/scene.gltf';
-  }
-  if (role === 'PLANT' || name.includes('cây')) {
-    return '/models/furniture/plant/scene.gltf';
-  }
-
-  // Fallbacks
-  if (cat.includes('ban') || name.includes('bàn')) return '/models/furniture/dining_table/scene.gltf';
-  if (cat.includes('ghe') || name.includes('ghế')) return '/models/furniture/armchair_barcelona.glb';
-  return '/models/furniture/sofa_luxury.glb';
+  return source;
 };
 
 // Rich PBR Material Presets
 export const MATERIAL_PRESETS = [
+  // 0. Nguyên bản PBR theo từng bộ phận của sản phẩm
+  {
+    id: 'original',
+    name: 'Nguyên Bản PBR (Chuẩn 1K)',
+    color: 0xffffff,
+    roughness: 0.48,
+    metalness: 0.05,
+    previewColor: 'linear-gradient(135deg,#e2d5c1 0%,#8b5a3c 55%,#272523 100%)',
+    category: 'original',
+    badge: 'Mặc định',
+  },
   // 1. Nhóm Da Thật (Italian & Nappa Leather)
   {
     id: 'cognac',
     name: 'Da Bò Ý Cognac Mastrotto',
     color: 0xa85a28,
     roughness: 0.42,
-    metalness: 0.08,
+    metalness: 0.06,
     previewColor: '#a85a28',
     category: 'da',
     badge: 'Bán chạy',
@@ -250,10 +218,14 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [arModalOpen, setArModalOpen] = useState(false);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('da');
+  const [activeCategory, setActiveCategory] = useState('original');
   const [modelLoading, setModelLoading] = useState(true);
 
   // References
+  const selectedPresetRef = useRef(selectedPreset);
+  selectedPresetRef.current = selectedPreset;
+  const wireframeModeRef = useRef(wireframeMode);
+  wireframeModeRef.current = wireframeMode;
   const controlsRef = useRef(null);
   const sceneRef = useRef(null);
   const cameraRef = useRef(null);
@@ -444,41 +416,48 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
     scene.add(modelGroup);
     modelGroupRef.current = modelGroup;
 
-    const modelUrl = getModelUrlForProduct(product);
+    const modelSource = resolveProductModelSource(product);
     setModelLoading(true);
 
-    const applyModel = (sourceGltfScene) => {
-      const model = sourceGltfScene.clone(true);
-      const meshes = [];
-
+    const mountAndFitModel = (model, skipPbrUpgrade = false) => {
       model.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
-          // Clone material so color modifications don't mutate cache
-          if (child.material) {
-            child.material = child.material.clone();
-            meshes.push(child);
-          }
         }
       });
 
+      if (!skipPbrUpgrade) {
+        upgradePbrMaterials(model, rendererRef.current, product);
+      }
+
+      const meshes = [];
+      model.traverse((child) => {
+        if (child.isMesh && child.material) {
+          meshes.push(child);
+        }
+      });
       primaryMeshesRef.current = meshes;
 
       // Fit and center model proportionally
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
       if (size.x > 0 && size.y > 0 && size.z > 0) {
-        // Target showroom bounds: around 2.2m max width
         const maxExtent = Math.max(size.x, size.y, size.z);
-        const scaleFactor = 2.1 / maxExtent;
+        const scaleFactor = 2.15 / maxExtent;
         model.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
         const newBox = new THREE.Box3().setFromObject(model);
         const center = newBox.getCenter(new THREE.Vector3());
+        const fittedSize = newBox.getSize(new THREE.Vector3());
         model.position.x = -center.x;
-        model.position.y = -newBox.min.y; // Grounded on floor
+        model.position.y = -newBox.min.y;
         model.position.z = -center.z;
+
+        if (controlsRef.current) {
+          controlsRef.current.target.set(0, Math.max(0.35, fittedSize.y * 0.45), 0);
+          controlsRef.current.update();
+        }
 
         // Build 3D Dimension Calipers
         buildDimensionCalipers(newBox);
@@ -487,28 +466,34 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
       modelGroup.add(model);
       setModelLoading(false);
 
-      // Apply initial material preset
-      applyMaterialPreset(selectedPreset);
+      // Apply current material preset cleanly without flattening multi-material trims
+      applyStudioMaterialPreset(meshes, selectedPresetRef.current, wireframeModeRef.current);
     };
 
-    if (modelCacheMap.has(modelUrl)) {
-      applyModel(modelCacheMap.get(modelUrl));
+    if (modelSource.startsWith('procedural:')) {
+      const built = buildDetailedSpecialModel(modelSource, product);
+      mountAndFitModel(built, true);
+      return;
+    }
+
+    if (modelCacheMap.has(modelSource)) {
+      mountAndFitModel(modelCacheMap.get(modelSource).clone(true));
     } else {
       gltfLoader.load(
-        modelUrl,
+        modelSource,
         (gltf) => {
-          modelCacheMap.set(modelUrl, gltf.scene);
-          applyModel(gltf.scene);
+          modelCacheMap.set(modelSource, gltf.scene);
+          mountAndFitModel(gltf.scene.clone(true));
         },
         undefined,
         (err) => {
           console.warn('Failed to load GLTF, using procedural fallback:', err);
-          buildProceduralFallback(modelGroup, product);
-          setModelLoading(false);
+          const fallback = buildDetailedSpecialModel('procedural:kitchen-cabinet', product);
+          mountAndFitModel(fallback, true);
         }
       );
     }
-  }, [product?.id, product?.name]);
+  }, [product?.id, product?.name, product?.model3dUrl]);
 
   // 3. HDRI Environment Manager
   const loadHDRI = (renderer, scene, mode) => {
@@ -583,18 +568,8 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
   // 5. Apply Material Preset & Wireframe
   const applyMaterialPreset = useCallback((preset) => {
     setSelectedPreset(preset);
-    if (!primaryMeshesRef.current || primaryMeshesRef.current.length === 0) return;
-
-    primaryMeshesRef.current.forEach((mesh) => {
-      if (mesh && mesh.material) {
-        mesh.material.color.setHex(preset.color);
-        mesh.material.roughness = preset.roughness;
-        mesh.material.metalness = preset.metalness;
-        mesh.material.wireframe = wireframeMode;
-        mesh.material.needsUpdate = true;
-      }
-    });
-  }, [wireframeMode]);
+    applyStudioMaterialPreset(primaryMeshesRef.current, preset, wireframeModeRef.current);
+  }, []);
 
   // Update Wireframe Mode
   useEffect(() => {
@@ -745,7 +720,7 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
 
   return (
     <div
-      className={`relative rounded-3xl overflow-hidden border border-stone-200/80 shadow-2xl transition-all duration-300 select-none bg-gradient-to-b ${currentLighting.bgClass
+      className={`relative rounded-3xl overflow-hidden ring-1 ring-black/5 shadow-2xl transition-all duration-300 select-none bg-gradient-to-b ${currentLighting.bgClass
         } ${isFullscreen ? 'fixed inset-4 z-50 shadow-2xl' : 'w-full aspect-[4/3] min-h-[420px]'}`}
     >
       {/* 3D Canvas Mount Point */}
@@ -947,6 +922,7 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
           {/* Category tabs */}
           <div className="flex items-center gap-1 bg-stone-950/60 p-1 rounded-xl">
             {[
+              { id: 'original', label: 'Nguyên bản' },
               { id: 'da', label: 'Da Thật' },
               { id: 'vai', label: 'Vải & Nỉ' },
               { id: 'go', label: 'Gỗ Tự Nhiên' },
@@ -954,8 +930,13 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
             ].map((c) => (
               <button
                 key={c.id}
-                onClick={() => setActiveCategory(c.id)}
-                className={`flex-1 py-1 text-[10px] font-bold rounded-lg transition ${activeCategory === c.id ? 'bg-amber-500 text-stone-950 shadow-xs' : 'text-stone-400 hover:text-white'
+                onClick={() => {
+                  setActiveCategory(c.id);
+                  if (c.id === 'original') {
+                    applyMaterialPreset(MATERIAL_PRESETS[0]);
+                  }
+                }}
+                className={`flex-1 py-1 px-1.5 text-[10px] font-bold rounded-lg transition whitespace-nowrap ${activeCategory === c.id ? 'bg-amber-500 text-stone-950 shadow-xs' : 'text-stone-400 hover:text-white'
                   }`}
               >
                 {c.label}
@@ -975,7 +956,7 @@ export default function Furniture3DViewer({ product, className = '', onAddToCart
                       ? 'scale-115 border-amber-400 ring-2 ring-amber-500/40 shadow-lg'
                       : 'border-stone-700 hover:scale-105'
                     }`}
-                  style={{ backgroundColor: preset.previewColor }}
+                  style={{ background: preset.previewColor }}
                   title={`${preset.name} (${preset.badge})`}
                 >
                   {isSelected && (

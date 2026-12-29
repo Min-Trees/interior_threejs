@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,10 +46,11 @@ public class VnpayService {
     private boolean demoMode;
 
     /**
-     * Tạo liên kết thanh toán VNPAY Sandbox cho đơn hàng
+     * Tạo liên kết thanh toán VNPAY Sandbox cho đơn hàng (hỗ trợ cả thanh toán 100% và đặt cọc 30%/50%)
      */
     public String createPaymentUrl(Order order, String ipAddress) {
-        long amount = order.getTotalAmount().multiply(BigDecimal.valueOf(100)).longValue();
+        BigDecimal payableNow = order.getPayableOnlineAmount();
+        long amount = payableNow.multiply(BigDecimal.valueOf(100)).longValue();
 
         Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
         SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
@@ -57,6 +59,10 @@ public class VnpayService {
         cld.add(Calendar.MINUTE, 15);
         String vnpExpireDate = formatter.format(cld.getTime());
 
+        String orderDesc = order.isDepositOrder()
+                ? "Dat coc " + order.getDepositPercent() + "% don hang Phu Quy: " + order.getOrderCode()
+                : "Thanh toan don hang Phu Quy: " + order.getOrderCode();
+
         Map<String, String> vnpParams = new HashMap<>();
         vnpParams.put("vnp_Version", "2.1.0");
         vnpParams.put("vnp_Command", "pay");
@@ -64,7 +70,7 @@ public class VnpayService {
         vnpParams.put("vnp_Amount", String.valueOf(amount));
         vnpParams.put("vnp_CurrCode", "VND");
         vnpParams.put("vnp_TxnRef", order.getOrderCode());
-        vnpParams.put("vnp_OrderInfo", "Thanh toan don hang Phu Quy: " + order.getOrderCode());
+        vnpParams.put("vnp_OrderInfo", orderDesc);
         vnpParams.put("vnp_OrderType", "other");
         vnpParams.put("vnp_Locale", "vn");
         vnpParams.put("vnp_ReturnUrl", vnpayConfig.getReturnUrl());
@@ -74,7 +80,7 @@ public class VnpayService {
 
         String queryAndHash = vnpayConfig.buildQueryAndHash(vnpParams);
         String paymentUrl = vnpayConfig.getPayUrl() + "?" + queryAndHash;
-        log.info("Đã tạo VNPay Sandbox Payment URL cho đơn hàng {}: {}", order.getOrderCode(), paymentUrl);
+        log.info("Đã tạo VNPay Sandbox Payment URL cho đơn hàng {} (số tiền {}đ): {}", order.getOrderCode(), payableNow, paymentUrl);
         return paymentUrl;
     }
 
@@ -143,38 +149,46 @@ public class VnpayService {
 
         if (orderOpt.isPresent()) {
             Order order = orderOpt.get();
+            boolean isDeposit = order.isDepositOrder();
+            BigDecimal expectedAmount = order.getPayableOnlineAmount();
 
             // Idempotency guard: Tránh xử lý trùng lặp khi VNPAY retry IPN nhiều lần
-            if (order.getPaymentStatus() == Order.PaymentStatus.PAID && isSuccess) {
-                log.info("IPN Idempotency: Đơn hàng {} đã được thanh toán trước đó, bỏ qua cập nhật lặp.", orderCode);
+            boolean alreadySettled = order.getPaymentStatus() == Order.PaymentStatus.PAID
+                    || order.getPaymentStatus() == Order.PaymentStatus.DEPOSIT_PAID;
+            if (alreadySettled && isSuccess) {
+                log.info("IPN Idempotency: Đơn hàng {} đã được ghi nhận thanh toán trước đó, bỏ qua cập nhật lặp.", orderCode);
                 return PaymentResultDTO.builder()
                         .success(true)
-                        .message("Đơn hàng đã được ghi nhận thanh toán thành công!")
+                        .message(isDeposit
+                                ? "Đơn hàng đã được ghi nhận đặt cọc " + order.getDepositPercent() + "% thành công!"
+                                : "Đơn hàng đã được ghi nhận thanh toán thành công!")
                         .orderCode(orderCode)
                         .transactionNo(transactionNo)
                         .bankCode(bankCode)
                         .amount(amount)
                         .payDate(payDate)
                         .responseCode(responseCode)
+                        .paymentStatus(order.getPaymentStatus().name())
+                        .depositOrder(isDeposit)
+                        .depositPercent(order.getDepositPercent())
+                        .remainingAmount(order.getRemainingAmount())
                         .build();
             }
 
             if (isSuccess) {
-                // Đối chiếu số tiền VNPAY trả về với tổng tiền đơn hàng.
-                // Chênh lệch có thể do chỉnh sửa tham số trên URL hoặc lỗi cổng -> từ chối.
-                if (amount.compareTo(order.getTotalAmount()) != 0) {
+                // Đối chiếu số tiền VNPAY trả về với số tiền cần thanh toán online (cọc hoặc toàn bộ).
+                if (amount.compareTo(expectedAmount) != 0) {
                     log.error("VNPAY amount mismatch cho đơn {}: kỳ vọng {} nhưng nhận {}",
-                            orderCode, order.getTotalAmount(), amount);
+                            orderCode, expectedAmount, amount);
                     return PaymentResultDTO.builder()
                             .success(false)
-                            .message("Số tiền thanh toán không khớp với đơn hàng")
+                            .message("Số tiền thanh toán không khớp với yêu cầu đơn hàng")
                             .orderCode(orderCode)
                             .responseCode("99")
                             .build();
                 }
-                order.setPaymentStatus(Order.PaymentStatus.PAID);
-                order.setStatus(Order.OrderStatus.CONFIRMED);
-                log.info("Thanh toán VNPAY thành công cho đơn hàng: {}", orderCode);
+                markOrderPaymentSucceeded(order, expectedAmount);
+                log.info("Thanh toán VNPAY thành công cho đơn hàng {} ({})", orderCode, order.getPaymentStatus());
             } else {
                 order.setPaymentStatus(Order.PaymentStatus.UNPAID);
                 log.warn("Thanh toán VNPAY thất bại với mã lỗi {}: {}", responseCode, orderCode);
@@ -196,6 +210,25 @@ public class VnpayService {
                     .payDate(payDate)
                     .build();
             paymentTransactionRepository.save(transaction);
+
+            return PaymentResultDTO.builder()
+                    .success(isSuccess)
+                    .message(isSuccess
+                            ? (isDeposit
+                                ? "Đặt cọc " + order.getDepositPercent() + "% qua VNPAY thành công! Đơn hàng đang được chuẩn bị giao."
+                                : "Thanh toán đơn hàng qua VNPAY thành công!")
+                            : getVnpayErrorMessage(responseCode))
+                    .orderCode(orderCode)
+                    .transactionNo(transactionNo)
+                    .bankCode(bankCode)
+                    .amount(amount)
+                    .payDate(payDate)
+                    .responseCode(responseCode)
+                    .paymentStatus(order.getPaymentStatus().name())
+                    .depositOrder(isDeposit)
+                    .depositPercent(order.getDepositPercent())
+                    .remainingAmount(order.getRemainingAmount())
+                    .build();
         }
 
         return PaymentResultDTO.builder()
@@ -285,11 +318,13 @@ public class VnpayService {
         Order order = orderRepository.findByOrderCode(finalOrderCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + finalOrderCode));
 
-        // Kiểm tra số tiền chuyển khoản
-        if (webhook.getAmount() != null && webhook.getAmount().compareTo(order.getTotalAmount()) < 0) {
+        BigDecimal expectedAmount = order.getPayableOnlineAmount();
+
+        // Kiểm tra số tiền chuyển khoản (so với tiền cọc nếu đặt cọc, hoặc tổng đơn nếu thanh toán đủ)
+        if (webhook.getAmount() != null && webhook.getAmount().compareTo(expectedAmount) < 0) {
             log.warn("{} thiếu tiền: Cần {} nhưng chỉ nhận {} cho đơn {}",
-                    method, order.getTotalAmount(), webhook.getAmount(), finalOrderCode);
-            throw new BadRequestException("Số tiền thanh toán (" + webhook.getAmount() + "đ) chưa đủ số tiền đơn hàng (" + order.getTotalAmount() + "đ)");
+                    method, expectedAmount, webhook.getAmount(), finalOrderCode);
+            throw new BadRequestException("Số tiền thanh toán (" + webhook.getAmount() + "đ) chưa đủ số tiền cần thanh toán (" + expectedAmount + "đ)");
         }
 
         String txnNo = (webhook.getTransactionNo() != null && !webhook.getTransactionNo().isBlank())
@@ -297,7 +332,7 @@ public class VnpayService {
                 : method + "-" + System.currentTimeMillis();
 
         return applyTransferPayment(order,
-                webhook.getAmount() != null ? webhook.getAmount() : order.getTotalAmount(),
+                webhook.getAmount() != null ? webhook.getAmount() : expectedAmount,
                 method, txnNo,
                 webhook.getBankCode() != null ? webhook.getBankCode() : defaultBank,
                 cardType,
@@ -315,23 +350,40 @@ public class VnpayService {
         }
         Order order = orderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
-        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID || order.getPaymentStatus() == Order.PaymentStatus.DEPOSIT_PAID) {
             return PaymentResultDTO.builder()
                     .success(true)
                     .message("Đơn hàng đã được ghi nhận thanh toán từ trước")
                     .orderCode(order.getOrderCode())
+                    .paymentStatus(order.getPaymentStatus().name())
+                    .depositOrder(order.isDepositOrder())
+                    .depositPercent(order.getDepositPercent())
+                    .remainingAmount(order.getRemainingAmount())
                     .responseCode("00")
                     .build();
         }
-        return applyTransferPayment(order, order.getTotalAmount(), method != null ? method : "DEMO",
+        return applyTransferPayment(order, order.getPayableOnlineAmount(), method != null ? method : "DEMO",
                 "DEMO-" + System.currentTimeMillis(), null, null,
                 "Thanh toán thử nghiệm bởi " + userEmail);
     }
 
+    private void markOrderPaymentSucceeded(Order order, BigDecimal paidNow) {
+        if (order.getConfirmedAt() == null) {
+            order.setConfirmedAt(LocalDateTime.now());
+        }
+        order.setStatus(Order.OrderStatus.CONFIRMED);
+        order.setPaidAmount(paidNow);
+        BigDecimal total = order.getTotalAmount() != null ? order.getTotalAmount() : paidNow;
+        BigDecimal remaining = total.subtract(paidNow).max(BigDecimal.ZERO);
+        order.setRemainingAmount(remaining);
+        order.setPaymentStatus(order.isDepositOrder() && remaining.compareTo(BigDecimal.ZERO) > 0
+                ? Order.PaymentStatus.DEPOSIT_PAID
+                : Order.PaymentStatus.PAID);
+    }
+
     private PaymentResultDTO applyTransferPayment(Order order, BigDecimal amount, String method,
                                                   String txnNo, String bankCode, String cardType, String orderInfo) {
-        order.setPaymentStatus(Order.PaymentStatus.PAID);
-        order.setStatus(Order.OrderStatus.CONFIRMED);
+        markOrderPaymentSucceeded(order, amount);
         orderRepository.save(order);
 
         PaymentTransaction transaction = PaymentTransaction.builder()
@@ -349,13 +401,21 @@ public class VnpayService {
                 .build();
         paymentTransactionRepository.save(transaction);
 
-        log.info("Xác nhận thanh toán {} thành công: Đơn hàng {} đã chuyển PAID + CONFIRMED", method, order.getOrderCode());
+        boolean isDeposit = order.isDepositOrder();
+        log.info("Xác nhận thanh toán {} thành công: Đơn hàng {} -> {} + CONFIRMED",
+                method, order.getOrderCode(), order.getPaymentStatus());
         return PaymentResultDTO.builder()
                 .success(true)
-                .message("Xác nhận thanh toán " + method + " thành công cho đơn hàng: " + order.getOrderCode())
+                .message(isDeposit
+                        ? "Xác nhận đặt cọc " + order.getDepositPercent() + "% qua " + method + " thành công cho đơn: " + order.getOrderCode()
+                        : "Xác nhận thanh toán " + method + " thành công cho đơn hàng: " + order.getOrderCode())
                 .orderCode(order.getOrderCode())
                 .transactionNo(txnNo)
                 .amount(amount)
+                .paymentStatus(order.getPaymentStatus().name())
+                .depositOrder(isDeposit)
+                .depositPercent(order.getDepositPercent())
+                .remainingAmount(order.getRemainingAmount())
                 .responseCode("00")
                 .build();
     }
@@ -373,6 +433,10 @@ public class VnpayService {
         statusMap.put("paymentStatus", order.getPaymentStatus().name());
         statusMap.put("orderStatus", order.getStatus().name());
         statusMap.put("totalAmount", order.getTotalAmount());
+        statusMap.put("depositPercent", order.getDepositPercent());
+        statusMap.put("depositAmount", order.getDepositAmount());
+        statusMap.put("paidAmount", order.getPaidAmount());
+        statusMap.put("remainingAmount", order.getRemainingAmount());
         statusMap.put("paymentMethod", order.getPaymentMethod().name());
         return statusMap;
     }
@@ -386,11 +450,14 @@ public class VnpayService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
 
         Optional<PaymentTransaction> txnOpt = paymentTransactionRepository.findByOrderCode(orderCode);
-        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID || order.getPaymentStatus() == Order.PaymentStatus.DEPOSIT_PAID) {
             return PaymentResultDTO.builder()
                     .success(true)
-                    .message("Đơn hàng đã được ghi nhận thanh toán thành công trước đó")
+                    .message(order.getPaymentStatus() == Order.PaymentStatus.DEPOSIT_PAID
+                            ? "Đơn hàng đã ghi nhận đặt cọc " + order.getDepositPercent() + "% thành công"
+                            : "Đơn hàng đã được ghi nhận thanh toán thành công trước đó")
                     .orderCode(orderCode)
+                    .paymentStatus(order.getPaymentStatus().name())
                     .responseCode("00")
                     .build();
         }
@@ -431,13 +498,17 @@ public class VnpayService {
         Order order = orderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderCode));
 
-        if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
-            throw new BadRequestException("Đơn hàng chưa thanh toán, không thể hoàn tiền");
+        if (order.getPaymentStatus() != Order.PaymentStatus.PAID
+                && order.getPaymentStatus() != Order.PaymentStatus.DEPOSIT_PAID) {
+            throw new BadRequestException("Đơn hàng chưa thanh toán hoặc đặt cọc, không thể hoàn tiền");
         }
 
+        BigDecimal maxPaid = (order.getPaidAmount() != null && order.getPaidAmount().compareTo(BigDecimal.ZERO) > 0)
+                ? order.getPaidAmount()
+                : order.getPayableOnlineAmount();
         BigDecimal amountToRefund = (refundAmount != null && refundAmount.compareTo(BigDecimal.ZERO) > 0)
-                ? refundAmount
-                : order.getTotalAmount();
+                ? refundAmount.min(maxPaid)
+                : maxPaid;
 
         String refundRequestId = "RF-" + System.currentTimeMillis();
         String vnpCommand = "refund";

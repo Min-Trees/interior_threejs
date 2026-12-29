@@ -48,6 +48,10 @@ public class DataSourceConfig {
     @Value("${RAILWAY_TCP_PROXY_PORT:#{null}}")
     private String railwayTcpProxyPort;
 
+    // Optional explicit database name override (useful on shared Railway Postgres hosting multiple DBs)
+    @Value("${DB_NAME:#{null}}")
+    private String dbNameOverride;
+
     // 3. Fallback standard spring.datasource properties
     @Value("${spring.datasource.url:#{null}}")
     private String defaultJdbcUrl;
@@ -97,6 +101,10 @@ public class DataSourceConfig {
 
                 String path = uri.getPath();
                 String database = (path != null && path.length() > 1) ? path.substring(1) : "railway";
+                String explicitDb = getFirstNonBlank(dbNameOverride, System.getenv("DB_NAME"));
+                if ("railway".equalsIgnoreCase(database) && explicitDb != null && !explicitDb.isBlank()) {
+                    database = explicitDb.trim();
+                }
 
                 String userInfo = uri.getUserInfo();
                 String username = defaultUsername;

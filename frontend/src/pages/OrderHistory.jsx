@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, FileText, RotateCcw, X, ShoppingCart } from 'lucide-react';
+import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, FileText, RotateCcw, X, ShoppingCart, CreditCard } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import EInvoiceModal from '../components/EInvoiceModal';
 import useToast from '../context/ToastContext';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -32,6 +33,23 @@ const STATUS_MAP = {
   CANCELLED: { label: 'Đã hủy', color: 'bg-rose-100 text-rose-800 border-rose-200', icon: XCircle },
 };
 
+const formatPaymentMethod = (order) => {
+  switch (order.paymentMethod) {
+    case 'COD':
+      return 'Tiền mặt khi nhận hàng (COD)';
+    case 'BANKING':
+      return 'Chuyển khoản VietQR Napas247';
+    case 'VNPAY':
+      return 'Cổng thanh toán VNPay';
+    case 'MOMO':
+      return 'Ví điện tử MoMo';
+    case 'INSTALLMENT':
+      return `Trả góp 0% (${order.installmentMonths || 6} tháng)`;
+    default:
+      return order.paymentMethod || 'Chuyển khoản';
+  }
+};
+
 const OrderHistory = () => {
   const { toast, confirm: confirmDialog } = useToast();
   const { user } = useAuth();
@@ -40,6 +58,7 @@ const OrderHistory = () => {
   const [returns, setReturns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingCode, setCancellingCode] = useState(null);
+  const [payingOrderCode, setPayingOrderCode] = useState(null);
   const [invoiceOrder, setInvoiceOrder] = useState(null);
   const [rmaOrder, setRmaOrder] = useState(null);
   const [rmaForm, setRmaForm] = useState({ requestType: 'EXCHANGE', reason: '', evidenceImageUrl: '' });
@@ -109,6 +128,22 @@ const OrderHistory = () => {
       await fetchCart();
     } catch (err) {
       toast.error(err?.response?.data?.message || err.message || 'Không thể mua lại đơn hàng')
+    }
+  };
+
+  const handlePayWithVnpay = async (orderCode) => {
+    try {
+      setPayingOrderCode(orderCode);
+      const res = await api.get(`/payments/vnpay/create-url?orderCode=${encodeURIComponent(orderCode)}`);
+      if (res.success && res.data?.paymentUrl) {
+        window.location.href = res.data.paymentUrl;
+        return;
+      }
+      toast.error('Không tạo được liên kết thanh toán VNPAY');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || 'Lỗi tạo liên kết thanh toán VNPAY');
+    } finally {
+      setPayingOrderCode(null);
     }
   };
 
@@ -222,6 +257,16 @@ const OrderHistory = () => {
                     >
                       <FileText className="w-3.5 h-3.5" /> Hóa Đơn
                     </button>
+                    {order.paymentMethod === 'VNPAY' && order.paymentStatus === 'UNPAID' && order.status !== 'CANCELLED' && (
+                      <button
+                        onClick={() => handlePayWithVnpay(order.orderCode)}
+                        disabled={payingOrderCode === order.orderCode}
+                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 shadow-sm disabled:opacity-50"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        {payingOrderCode === order.orderCode ? 'Đang chuyển...' : 'Thanh toán VNPAY'}
+                      </button>
+                    )}
                     {order.status === 'COMPLETED' && (
                       <>
                         <button
@@ -239,7 +284,7 @@ const OrderHistory = () => {
                         </button>
                       </>
                     )}
-                    {order.status === 'PENDING' && (
+                    {(order.status === 'PENDING' || order.status === 'CONFIRMED') && (
                       <button
                         onClick={() => handleCancelOrder(order.orderCode)}
                         disabled={cancellingCode === order.orderCode}
@@ -254,18 +299,18 @@ const OrderHistory = () => {
                 {/* Delivery Tracking Stepper Timeline */}
                 {order.status !== 'CANCELLED' && (
                   <div className="px-5 py-3.5 bg-white border-b border-stone-100">
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                    <div className="flex items-start justify-between text-[11px] font-semibold">
                       {[
-                        { key: 'PENDING', label: 'Đặt hàng' },
-                        { key: 'CONFIRMED', label: 'Đã xác nhận' },
-                        { key: 'SHIPPING', label: 'Đang giao hàng' },
-                        { key: 'COMPLETED', label: 'Hoàn thành' },
+                        { key: 'PENDING', label: 'Đặt hàng', time: order.createdAt },
+                        { key: 'CONFIRMED', label: 'Đã xác nhận', time: order.confirmedAt },
+                        { key: 'SHIPPING', label: 'Đang giao hàng', time: order.shippedAt },
+                        { key: 'COMPLETED', label: 'Hoàn thành', time: order.completedAt },
                       ].map((step, idx, arr) => {
                         const orderIdx = ['PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED'].indexOf(order.status);
                         const active = idx <= orderIdx;
                         return (
                           <React.Fragment key={step.key}>
-                            <div className="flex flex-col items-center gap-1">
+                            <div className="flex flex-col items-center gap-1 min-w-[64px] text-center">
                               <span
                                 className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                                   active ? 'bg-emerald-500 text-white' : 'bg-stone-200 text-stone-500'
@@ -276,9 +321,14 @@ const OrderHistory = () => {
                               <span className={active ? 'text-emerald-700 font-bold' : 'text-stone-400'}>
                                 {step.label}
                               </span>
+                              {step.time && active && (
+                                <span className="text-[10px] text-stone-400 font-normal">
+                                  {formatDate(step.time)}
+                                </span>
+                              )}
                             </div>
                             {idx < arr.length - 1 && (
-                              <div className={`flex-1 h-0.5 mx-2 ${idx < orderIdx ? 'bg-emerald-500' : 'bg-stone-200'}`} />
+                              <div className={`flex-1 h-0.5 mx-2 mt-2.5 ${idx < orderIdx ? 'bg-emerald-500' : 'bg-stone-200'}`} />
                             )}
                           </React.Fragment>
                         );
@@ -302,14 +352,18 @@ const OrderHistory = () => {
                   {order.items.map((item) => (
                     <div key={item.id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-4">
                       <img
-                        src={item.productThumbnail || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=200&q=80'}
+                        src={item.productThumbnail || FALLBACK_PRODUCT_IMAGE}
                         alt={item.productName}
+                        onError={handleProductImageError}
                         className="w-14 h-14 rounded-xl object-cover bg-stone-100 flex-shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-xs sm:text-sm text-stone-900 truncate">
                           {item.productName}
                         </h4>
+                        {item.variantLabel && (
+                          <p className="text-[10px] text-brand-700 font-semibold">{item.variantLabel}</p>
+                        )}
                         <p className="text-[11px] text-stone-500">
                           {formatPrice(item.unitPrice)} x {item.quantity}
                         </p>
@@ -327,11 +381,33 @@ const OrderHistory = () => {
                     <span>Giao đến: </span>
                     <span className="font-medium text-stone-800">{order.recipientName} - {order.recipientPhone} ({order.shippingAddress})</span>
                   </div>
-                  <div>
-                    <span>Thanh toán: </span>
-                    <span className="font-semibold text-stone-800">
-                      {order.paymentMethod === 'COD' ? 'Tiền mặt khi nhận hàng (COD)' : 'Chuyển khoản'}
-                    </span>
+                  <div className="space-y-1 text-right">
+                    <div>
+                      <span>Thanh toán: </span>
+                      <span className="font-semibold text-stone-800">
+                        {formatPaymentMethod(order)}
+                      </span>{' '}
+                      <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        order.paymentStatus === 'PAID'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : order.paymentStatus === 'DEPOSIT_PAID'
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {order.paymentStatus === 'PAID'
+                          ? 'Đã thanh toán'
+                          : order.paymentStatus === 'DEPOSIT_PAID'
+                            ? `Đã đặt cọc ${order.depositPercent || ''}%`
+                            : 'Chưa thanh toán'}
+                      </span>
+                    </div>
+                    {order.depositPercent > 0 && order.depositPercent < 100 && (
+                      <div className="text-[11px] text-stone-600">
+                        Đã trả: <span className="font-mono font-bold text-emerald-700">{formatPrice(order.paidAmount || 0)}</span>
+                        {' • '}
+                        Còn thu khi giao: <span className="font-mono font-bold text-amber-700">{formatPrice(order.remainingAmount ?? order.totalAmount)}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

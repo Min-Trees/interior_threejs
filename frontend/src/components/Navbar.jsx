@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ShoppingBag, User as UserIcon, LogOut, Shield, Menu, X, Armchair, Heart, Scale } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -8,15 +8,46 @@ import { useCompare } from '../context/CompareContext';
 import SearchAutocomplete from './SearchAutocomplete';
 
 const Navbar = () => {
+  const location = useLocation();
   const { user, logout, isAdmin } = useAuth();
   const { cart } = useCart();
   const { wishlistCount } = useWishlist();
   const { compareCount } = useCompare();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const currentFull = `${location.pathname}${location.search}`;
+  const isNavActive = (target) => {
+    if (target === '/') return location.pathname === '/';
+    if (target === '/products') return location.pathname === '/products' && !location.search.includes('categoryId=');
+    return currentFull === target || location.pathname === target;
+  };
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setUserDropdown(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const handleOutsideOrEsc = (e) => {
+      if (e.type === 'keydown' && e.key === 'Escape') {
+        setUserDropdown(false);
+        setMobileMenuOpen(false);
+      } else if (e.type === 'mousedown' && dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setUserDropdown(false);
+      }
+    };
+    window.addEventListener('keydown', handleOutsideOrEsc);
+    document.addEventListener('mousedown', handleOutsideOrEsc);
+    return () => {
+      window.removeEventListener('keydown', handleOutsideOrEsc);
+      document.removeEventListener('mousedown', handleOutsideOrEsc);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 transition-all shadow-sm">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur shadow-sm transition-all">
       {/* Top Banner - single line with truncate on mobile */}
       <div className="bg-brand-900 text-brand-100 text-[11px] sm:text-xs py-1.5 px-3 text-center font-medium tracking-wide overflow-hidden">
         <p className="truncate max-w-full">
@@ -41,17 +72,51 @@ const Navbar = () => {
             </div>
           </Link>
 
-          {/* Desktop Nav Links - visible at lg and xl with whitespace-nowrap and sensible gaps */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-stone-700 flex-shrink-0">
-            <Link to="/" className="hover:text-brand-600 transition whitespace-nowrap py-1">Trang Chủ</Link>
-            <Link to="/products" className="hover:text-brand-600 transition whitespace-nowrap py-1">Sản Phẩm</Link>
-            <Link to="/phong-3d" className="hover:text-amber-700 text-amber-900 bg-amber-50 px-2.5 py-1 rounded-full font-bold transition whitespace-nowrap flex items-center gap-1 border border-amber-200 shadow-xs">
+          {/* Desktop Nav Links - visible at lg and xl with aria-current indicator */}
+          <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-stone-700 flex-shrink-0">
+            <Link
+              to="/"
+              aria-current={isNavActive('/') ? 'page' : undefined}
+              className={`transition whitespace-nowrap py-1.5 border-b-2 ${isNavActive('/') ? 'text-brand-700 border-brand-600 font-bold' : 'border-transparent hover:text-brand-600'}`}
+            >
+              Trang Chủ
+            </Link>
+            <Link
+              to="/products"
+              aria-current={isNavActive('/products') ? 'page' : undefined}
+              className={`transition whitespace-nowrap py-1.5 border-b-2 ${isNavActive('/products') ? 'text-brand-700 border-brand-600 font-bold' : 'border-transparent hover:text-brand-600'}`}
+            >
+              Sản Phẩm
+            </Link>
+            <Link
+              to="/phong-3d"
+              aria-current={isNavActive('/phong-3d') ? 'page' : undefined}
+              className={`px-3 py-1 rounded-full font-bold transition whitespace-nowrap flex items-center gap-1 shadow-xs ${isNavActive('/phong-3d') ? 'bg-amber-500 text-stone-950' : 'text-amber-900 bg-amber-100/70 hover:bg-amber-100'}`}
+            >
               <span>🏛️ Phòng 3D AI</span>
               <span className="bg-amber-500 text-amber-950 text-[9px] px-1 py-0.2 rounded font-black">HOT</span>
             </Link>
-            <Link to="/products?categoryId=1" className="hover:text-brand-600 transition whitespace-nowrap py-1">Sofa & Ghế</Link>
-            <Link to="/products?categoryId=2" className="hover:text-brand-600 transition whitespace-nowrap py-1">Bàn Ăn</Link>
-            <Link to="/products?categoryId=3" className="hover:text-brand-600 transition whitespace-nowrap py-1">Giường Ngủ</Link>
+            <Link
+              to="/products?categoryId=1"
+              aria-current={isNavActive('/products?categoryId=1') ? 'page' : undefined}
+              className={`transition whitespace-nowrap py-1.5 border-b-2 ${isNavActive('/products?categoryId=1') ? 'text-brand-700 border-brand-600 font-bold' : 'border-transparent hover:text-brand-600'}`}
+            >
+              Sofa & Ghế
+            </Link>
+            <Link
+              to="/products?categoryId=2"
+              aria-current={isNavActive('/products?categoryId=2') ? 'page' : undefined}
+              className={`transition whitespace-nowrap py-1.5 border-b-2 ${isNavActive('/products?categoryId=2') ? 'text-brand-700 border-brand-600 font-bold' : 'border-transparent hover:text-brand-600'}`}
+            >
+              Bàn Ăn
+            </Link>
+            <Link
+              to="/products?categoryId=3"
+              aria-current={isNavActive('/products?categoryId=3') ? 'page' : undefined}
+              className={`transition whitespace-nowrap py-1.5 border-b-2 ${isNavActive('/products?categoryId=3') ? 'text-brand-700 border-brand-600 font-bold' : 'border-transparent hover:text-brand-600'}`}
+            >
+              Giường Ngủ
+            </Link>
           </nav>
 
           {/* Search bar - shown at xl to preserve space on lg and mobile */}
@@ -105,9 +170,13 @@ const Navbar = () => {
 
             {/* User Menu / Auth buttons */}
             {user ? (
-              <div className="relative flex-shrink-0">
+              <div ref={dropdownRef} className="relative flex-shrink-0">
                 <button
+                  type="button"
                   onClick={() => setUserDropdown(!userDropdown)}
+                  aria-expanded={userDropdown}
+                  aria-haspopup="true"
+                  aria-controls="navbar-user-menu"
                   className="flex items-center gap-1.5 text-sm font-medium text-stone-800 p-1 rounded-full hover:bg-stone-100 transition"
                 >
                   {user.avatarUrl ? (
@@ -123,7 +192,7 @@ const Navbar = () => {
                 </button>
 
                 {userDropdown && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-stone-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+                  <div id="navbar-user-menu" className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-stone-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                     <div className="px-4 py-2 border-b border-stone-100">
                       <p className="text-xs font-semibold text-stone-900 truncate">{user.fullName}</p>
                       <p className="text-[11px] text-stone-500 truncate">{user.email}</p>
@@ -186,9 +255,12 @@ const Navbar = () => {
 
             {/* Mobile menu button */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
               className="lg:hidden p-1.5 sm:p-2 text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition flex-shrink-0"
-              aria-label="Mở Menu"
+              aria-label={mobileMenuOpen ? 'Đóng Menu' : 'Mở Menu'}
             >
               {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
@@ -198,7 +270,7 @@ const Navbar = () => {
 
       {/* Mobile Nav Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top duration-200">
+        <nav id="mobile-nav-drawer" aria-label="Điều hướng di động" className="lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top duration-200">
           <div className="mb-3">
             <SearchAutocomplete mobile onDone={() => setMobileMenuOpen(false)} />
           </div>
@@ -271,7 +343,7 @@ const Navbar = () => {
               )}
             </div>
           )}
-        </div>
+        </nav>
       )}
     </header>
   );

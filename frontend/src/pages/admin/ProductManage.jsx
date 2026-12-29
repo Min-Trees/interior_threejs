@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, X, CheckCircle, AlertCircle, Box, Wand2 } from 'lu
 import api from '../../api/client';
 import ProductAttributeManager from '../../components/ProductAttributeManager';
 import useToast from '../../context/ToastContext';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -13,6 +14,8 @@ const ProductManage = () => {
   const { toast, confirm: confirmDialog } = useToast();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [pageInfo, setPageInfo] = useState({ pageNo: 0, totalPages: 1, totalElements: 0 });
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
@@ -80,12 +83,17 @@ const ProductManage = () => {
     isFeatured: false,
   });
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (targetPage = page) => {
     try {
       setLoading(true);
-      const res = await api.get('/products?size=50');
+      const res = await api.get(`/products?page=${targetPage}&size=24`);
       if (res.success && res.data) {
         setProducts(res.data.content || []);
+        setPageInfo({
+          pageNo: res.data.pageNo ?? targetPage,
+          totalPages: res.data.totalPages ?? 1,
+          totalElements: res.data.totalElements ?? (res.data.content?.length || 0),
+        });
       }
     } catch (err) {
       console.error('Error fetching products:', err);
@@ -95,7 +103,10 @@ const ProductManage = () => {
   };
 
   useEffect(() => {
-    fetchProducts();
+    fetchProducts(page);
+  }, [page]);
+
+  useEffect(() => {
     api.get('/categories').then((res) => {
       if (res.success) setCategories(res.data || []);
     });
@@ -213,9 +224,14 @@ const ProductManage = () => {
             <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="text-[11px] text-stone-400 uppercase bg-stone-50 border-b border-stone-100">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Bảng quản lý sản phẩm nội thất"
+            className="overflow-auto max-h-[70vh]"
+          >
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="sticky top-0 z-10 text-[11px] text-stone-500 uppercase bg-stone-50 border-b border-stone-200 shadow-xs">
                 <tr>
                   <th className="px-4 py-3">Sản phẩm</th>
                   <th className="px-4 py-3">Danh mục</th>
@@ -231,8 +247,9 @@ const ProductManage = () => {
                   <tr key={p.id} className="hover:bg-stone-50/60 transition">
                     <td className="px-4 py-3 flex items-center gap-3">
                       <img
-                        src={p.thumbnail || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=100&q=80'}
+                        src={p.thumbnail || FALLBACK_PRODUCT_IMAGE}
                         alt=""
+                        onError={handleProductImageError}
                         className="w-10 h-10 rounded-lg object-cover bg-stone-100 flex-shrink-0"
                       />
                       <div className="min-w-0">
@@ -286,6 +303,46 @@ const ProductManage = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {!loading && pageInfo.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-stone-200 bg-stone-50/70 text-xs">
+            <span className="text-stone-500">
+              Trang <strong>{pageInfo.pageNo + 1}</strong> / {pageInfo.totalPages} ({pageInfo.totalElements} sản phẩm)
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={pageInfo.pageNo <= 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Trước
+              </button>
+              {Array.from({ length: pageInfo.totalPages }).map((_, idx) => (
+                <button
+                  type="button"
+                  key={idx}
+                  onClick={() => setPage(idx)}
+                  className={`w-8 h-8 rounded-lg font-bold transition ${
+                    pageInfo.pageNo === idx
+                      ? 'bg-brand-600 text-white shadow-sm'
+                      : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={pageInfo.pageNo >= pageInfo.totalPages - 1}
+                onClick={() => setPage((p) => Math.min(pageInfo.totalPages - 1, p + 1))}
+                className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Sau
+              </button>
+            </div>
           </div>
         )}
       </div>

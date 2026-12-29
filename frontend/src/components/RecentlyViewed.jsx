@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const KEY = 'phuquy_recent_products';
 
@@ -39,7 +40,8 @@ const RecentlyViewed = () => {
         {items.map((p) => (
           <Link key={p.id} to={`/products/${p.slug}`}
             className="w-40 sm:w-48 shrink-0 bg-white rounded-2xl border border-stone-200/80 overflow-hidden hover:shadow-lg hover:border-brand-300 transition">
-            <img src={p.thumbnail || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80'}
+            <img src={p.thumbnail || FALLBACK_PRODUCT_IMAGE}
+              onError={handleProductImageError}
               alt={p.name} className="w-full h-28 object-cover bg-stone-100" />
             <div className="p-2.5">
               <p className="text-xs font-bold text-stone-800 truncate">{p.name}</p>

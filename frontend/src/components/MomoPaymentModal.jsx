@@ -20,7 +20,7 @@ const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
     const poller = setInterval(async () => {
       try {
         const res = await api.get(`/payments/status/${order.orderCode}`);
-        if (res.success && res.data?.paymentStatus === 'PAID') {
+        if (res.success && (res.data?.paymentStatus === 'PAID' || res.data?.paymentStatus === 'DEPOSIT_PAID')) {
           setIsPaid(true);
           clearInterval(poller);
           setTimeout(() => onPaymentConfirmed(), 1400);
@@ -38,7 +38,8 @@ const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
 
   const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
   const secs = (timeLeft % 60).toString().padStart(2, '0');
-  const orderAmount = order.totalAmount || 0;
+  const isDeposit = order.depositPercent > 0 && order.depositPercent < 100 && order.depositAmount > 0;
+  const orderAmount = isDeposit ? order.depositAmount : (order.totalAmount || 0);
   const orderCode = order.orderCode || 'PQ-MOMO';
 
   const momoPayload = `2|99|0909888999|PHU QUY LUXURY|phuquy@momo.vn|0|0|${Math.round(orderAmount)}|${orderCode}|transfer_myqr`;
@@ -99,9 +100,19 @@ const MomoPaymentModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
               <span className="font-mono font-bold text-pink-300">{orderCode}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-400">Số tiền:</span>
+              <span className="text-stone-400">
+                {isDeposit ? `Cần đặt cọc (${order.depositPercent}%):` : 'Số tiền:'}
+              </span>
               <span className="font-mono font-bold text-white">{orderAmount.toLocaleString('vi-VN')} đ</span>
             </div>
+            {isDeposit && (
+              <div className="flex justify-between">
+                <span className="text-stone-400">Còn lại thu khi giao:</span>
+                <span className="font-mono font-semibold text-stone-200">
+                  {Math.max(0, (order.totalAmount || 0) - orderAmount).toLocaleString('vi-VN')} đ
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

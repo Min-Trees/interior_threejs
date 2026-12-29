@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ShoppingBag, Check, Shield, Truck, Sparkles, ArrowLeft, ArrowRight, Ruler, Layers, Palette, Scale, Box, Image as ImageIcon, Star, ShieldCheck, MessageSquare } from 'lucide-react';
+import { ShoppingBag, Check, Shield, Truck, Sparkles, ArrowLeft, ArrowRight, Ruler, Layers, Palette, Scale, Box, Star, ShieldCheck, MessageSquare } from 'lucide-react';
 import { trackProductView } from '../components/RecentlyViewed';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import Furniture3DViewer from '../components/Furniture3DViewer';
 import ProductOptions from '../components/ProductOptions';
 import ProductSpecs from '../components/ProductSpecs';
 import useToast from '../context/ToastContext';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -26,7 +26,6 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [addedSuccess, setAddedSuccess] = useState(false);
-  const [viewMode, setViewMode] = useState('2D'); // '2D' hoặc '3D'
   const [variants, setVariants] = useState([]);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -178,67 +177,31 @@ const ProductDetail = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Left: Gallery & 3D Viewer */}
+        {/* Left: Gallery */}
         <div className="space-y-4">
-          {/* Tab Switcher: 2D vs 3D */}
-          <div className="flex items-center justify-between">
-            <div className="bg-stone-200/80 p-1 rounded-2xl flex items-center gap-1 text-xs font-bold">
-              <button
-                onClick={() => setViewMode('2D')}
-                className={`px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
-                  viewMode === '2D' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-stone-500" />
-                Ảnh Thực Tế (2D)
-              </button>
-              <button
-                onClick={() => setViewMode('3D')}
-                className={`px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
-                  viewMode === '3D' ? 'bg-brand-600 text-white shadow-sm' : 'text-stone-600 hover:text-brand-700'
-                }`}
-              >
-                <Box className="w-3.5 h-3.5 text-amber-300" />
-                Xem 3D 360° (Three.js)
-              </button>
-            </div>
-
-            {viewMode === '3D' && (
-              <span className="text-[11px] font-semibold text-brand-700 flex items-center gap-1 animate-pulse">
-                <Sparkles className="w-3 h-3 text-amber-500" /> Xoay 360° & Đổi chất liệu
-              </span>
-            )}
+          <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-stone-100 shadow-sm">
+            <img
+              src={selectedImage || product.thumbnail || FALLBACK_PRODUCT_IMAGE}
+              alt={product.name}
+              onError={handleProductImageError}
+              className="w-full h-full object-cover"
+            />
           </div>
 
-          {/* Viewer Area */}
-          {viewMode === '3D' ? (
-            <Furniture3DViewer product={product} />
-          ) : (
-            <>
-              <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-stone-100 border border-stone-200 shadow-sm">
-                <img
-                  src={selectedImage || product.thumbnail}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {imagesList.length > 1 && (
-                <div className="flex gap-3 overflow-x-auto pb-2">
-                  {imagesList.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setSelectedImage(img.trim())}
-                      className={`w-20 h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition ${
-                        selectedImage === img.trim() ? 'border-brand-600 scale-95' : 'border-stone-200 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={img.trim()} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
+          {imagesList.length > 1 && (
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {imagesList.map((img, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setSelectedImage(img.trim())}
+                  className={`w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 transition ring-2 ${
+                    selectedImage === img.trim() ? 'ring-brand-600 scale-95' : 'ring-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img.trim() || FALLBACK_PRODUCT_IMAGE} alt="" onError={handleProductImageError} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

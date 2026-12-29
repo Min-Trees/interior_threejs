@@ -57,11 +57,11 @@ app:
     content-model: "${GROQ_CONTENT_MODEL:openai/gpt-oss-20b}"
     timeout-ms: "${GROQ_TIMEOUT_MS:60000}"
   cors:
-    allowed-origins: "${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://*.railway.app,https://*.up.railway.app}"
+    allowed-origins: "${ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*,https://*.railway.app,https://*.up.railway.app}"
   vnpay:
     tmn-code: "${VNP_TMN_CODE:2QXUI4J4}"
     hash-secret: "${VNP_HASH_SECRET:CHANGE_ME_VNPAY_HASH_SECRET}"
-    pay-url: "${VNP_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}"
+    pay-url: "${VNP_PAY_URL:https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html}"
     return-url: "${VNP_RETURN_URL:http://localhost:5173/payment/vnpay/callback}"
     refund-api-url: "${VNP_REFUND_API_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}"
     api-user: "${VNPAY_API_USER:}"

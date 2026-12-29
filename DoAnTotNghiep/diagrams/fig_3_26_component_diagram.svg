@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="100%" height="auto">
+  <title>Sơ đồ Thành phần Hệ thống (UML Component Diagram)</title>
+  <rect x="0" y="0" width="1120" height="600" fill="#ffffff"/>
+  <defs>
+  <style>
+    text { font-family: 'Segoe UI', 'DejaVu Sans', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12px; font-weight: 400; fill: #475569; }
+    .h2 { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .body { font-size: 11.5px; font-weight: 400; fill: #1e293b; }
+    .small { font-size: 10px; font-weight: 400; fill: #475569; }
+    .edge-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+  </marker>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrow-inherit" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond-comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#334155"/>
+  </marker>
+  </defs>
+  <text x="560.0" y="30" text-anchor="middle" class="title">SƠ ĐỒ THÀNH PHẦN HỆ THỐNG (COMPONENT DIAGRAM)</text>
+  <text x="560.0" y="49" text-anchor="middle" class="subtitle">Phụ thuộc giao diện giữa các thành phần Frontend SPA, Backend Spring Beans và Kho dữ liệu</text>
+  <rect x="30" y="80" width="330" height="485" rx="10" fill="#eef2ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="42" y="69" width="340.8" height="22" rx="4" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+  <text x="50" y="84" font-size="11" font-weight="700" fill="#312e81">&lt;&lt;component&gt;&gt; Frontend SPA (Vite + React 18)</text>
+  <rect x="50" y="115" width="290" height="80" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="195.0" y="144.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">&lt;&lt;subsystem&gt;&gt; UI Pages &amp; Admin</text>
+  <text x="195.0" y="159.5" text-anchor="middle" font-size="10.5" fill="#334155">13 Customer Pages &amp; 12 Admin Views</text>
+  <text x="195.0" y="174.5" text-anchor="middle" font-size="10.5" fill="#334155">ProtectedRoute + AdminLayout</text>
+  <rect x="50" y="215" width="290" height="82" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="195.0" y="245.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">&lt;&lt;component&gt;&gt; State Contexts</text>
+  <text x="195.0" y="260.5" text-anchor="middle" font-size="10.5" fill="#334155">AuthContext, CartContext,</text>
+  <text x="195.0" y="275.5" text-anchor="middle" font-size="10.5" fill="#334155">WishlistContext, CompareContext</text>
+  <rect x="50" y="317" width="290" height="82" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="195.0" y="347.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">&lt;&lt;component&gt;&gt; 3D WebGL Engine</text>
+  <text x="195.0" y="362.5" text-anchor="middle" font-size="10.5" fill="#334155">Furniture3DViewer, RoomScene3D</text>
+  <text x="195.0" y="377.5" text-anchor="middle" font-size="10.5" fill="#334155">roomTextures.js (DRACO + HDRI)</text>
+  <rect x="50" y="419" width="290" height="115" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="195.0" y="458.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">&lt;&lt;component&gt;&gt; API &amp; Stream Client</text>
+  <text x="195.0" y="473.5" text-anchor="middle" font-size="10.5" fill="#334155">Axios Interceptor (/api/v1 + Auto Refresh)</text>
+  <text x="195.0" y="488.5" text-anchor="middle" font-size="10.5" fill="#334155">Fetch SSE Reader (/chat/stream)</text>
+  <text x="195.0" y="503.5" text-anchor="middle" font-size="10.5" fill="#334155">Short Polling Client (VietQR/MoMo 3s)</text>
+  <rect x="400" y="80" width="445" height="485" rx="10" fill="#eef4fa" fill-opacity="0.45" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="412" y="69" width="319.2" height="22" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="420" y="84" font-size="11" font-weight="700" fill="#1e3a5f">&lt;&lt;component&gt;&gt; Backend Spring Boot (:8080)</text>
+  <rect x="420" y="115" width="405" height="76" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <text x="622.5" y="142.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">&lt;&lt;component&gt;&gt; Security &amp; Exception Filter</text>
+  <text x="622.5" y="157.5" text-anchor="middle" font-size="10.5" fill="#334155">SecurityConfig + JwtAuthenticationFilter</text>
+  <text x="622.5" y="172.5" text-anchor="middle" font-size="10.5" fill="#334155">TokenBlacklistService + GlobalExceptionHandler</text>
+  <rect x="420" y="210" width="405" height="82" rx="8" fill="#eef4fa" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="622.5" y="240.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a5f">&lt;&lt;component&gt;&gt; Web REST Controllers (19)</text>
+  <text x="622.5" y="255.5" text-anchor="middle" font-size="10.5" fill="#334155">Auth, Product, Category, Cart, Order, Payment,</text>
+  <text x="622.5" y="270.5" text-anchor="middle" font-size="10.5" fill="#334155">Chat, Benchmark, RoomConcept, Return, Cms...</text>
+  <rect x="420" y="312" width="195" height="115" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="517.5" y="344.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">&lt;&lt;component&gt;&gt; Core Biz</text>
+  <text x="517.5" y="359.0" text-anchor="middle" font-size="10.5" fill="#334155">OrderService, CartService</text>
+  <text x="517.5" y="374.0" text-anchor="middle" font-size="10.5" fill="#334155">VoucherService, ReturnSvc</text>
+  <text x="517.5" y="389.0" text-anchor="middle" font-size="10.5" fill="#334155">ShippingService, AuthSvc</text>
+  <text x="517.5" y="404.0" text-anchor="middle" font-size="10.5" fill="#334155">OrderCleanupScheduler</text>
+  <rect x="630" y="312" width="195" height="115" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="727.5" y="344.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">&lt;&lt;component&gt;&gt; AI &amp; 3D</text>
+  <text x="727.5" y="359.0" text-anchor="middle" font-size="10.5" fill="#334155">RagService (BM25+RRF)</text>
+  <text x="727.5" y="374.0" text-anchor="middle" font-size="10.5" fill="#334155">GroqChatService (SSE)</text>
+  <text x="727.5" y="389.0" text-anchor="middle" font-size="10.5" fill="#334155">BenchmarkService (IR)</text>
+  <text x="727.5" y="404.0" text-anchor="middle" font-size="10.5" fill="#334155">RoomLayoutService</text>
+  <rect x="420" y="447" width="405" height="92" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="622.5" y="482.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">&lt;&lt;component&gt;&gt; JPA Repositories (26) &amp; Platform</text>
+  <text x="622.5" y="497.5" text-anchor="middle" font-size="10.5" fill="#334155">ProductRepo / VariantRepo (PESSIMISTIC_WRITE)</text>
+  <text x="622.5" y="512.5" text-anchor="middle" font-size="10.5" fill="#334155">EmailService (@Async) &amp; AuditLog (@REQUIRES_NEW)</text>
+  <rect x="880" y="80" width="210" height="485" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="892" y="69" width="268.8" height="22" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="900" y="84" font-size="11" font-weight="700" fill="#115e59">&lt;&lt;infrastructure&gt;&gt; Lưu trữ &amp; Ngoài</text>
+  <path d="M 900 125 A 85.0 10 0 0 1 1070 125 L 1070 220 A 85.0 10 0 0 1 900 220 Z" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+  <ellipse cx="985.0" cy="125" rx="85.0" ry="10" fill="#ffffff" fill-opacity="0.7" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="985.0" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">PostgreSQL DB</text>
+  <text x="985.0" y="167" text-anchor="middle" font-size="10.2" fill="#334155">26 Bảng Quan hệ</text>
+  <text x="985.0" y="181" text-anchor="middle" font-size="10.2" fill="#334155">HikariCP Pool</text>
+  <rect x="895" y="255" width="180" height="80" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="985.0" y="284.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Local File Storage</text>
+  <text x="985.0" y="299.5" text-anchor="middle" font-size="10.5" fill="#334155">/uploads/images</text>
+  <text x="985.0" y="314.5" text-anchor="middle" font-size="10.5" fill="#334155">/uploads/models (.glb)</text>
+  <rect x="895" y="358" width="180" height="88" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="985.0" y="391.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Groq Cloud &amp; SMTP</text>
+  <text x="985.0" y="406.5" text-anchor="middle" font-size="10.5" fill="#334155">LLM/Vision API</text>
+  <text x="985.0" y="421.5" text-anchor="middle" font-size="10.5" fill="#334155">Gmail STARTTLS</text>
+  <rect x="895" y="468" width="180" height="75" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="985.0" y="495.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">VNPay &amp; VietQR</text>
+  <text x="985.0" y="510.0" text-anchor="middle" font-size="10.5" fill="#334155">Payment Gateway</text>
+  <text x="985.0" y="525.0" text-anchor="middle" font-size="10.5" fill="#334155">Webhook Endpoints</text>
+  <line x1="340" y1="475" x2="420" y2="155" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="351.2" y="298.0" width="57.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="380.0" y="309.0" text-anchor="middle" font-size="10" font-weight="600" fill="#4338ca">REST/SSE</text>
+  <line x1="622" y1="292" x2="622" y2="312" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="622" y1="427" x2="622" y2="447" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="825" y1="490" x2="900" y2="180" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="846.1" y="318.0" width="32.8" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="862.5" y="329.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">JDBC</text>
+  <line x1="825" y1="365" x2="895" y2="295" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="846.7" y="313.0" width="26.6" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="860.0" y="324.0" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">I/O</text>
+  <line x1="825" y1="385" x2="895" y2="402" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="840.5" y="376.5" width="39.0" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="860.0" y="387.5" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">HTTPS</text>
+  <line x1="825" y1="405" x2="895" y2="505" stroke="#b45309" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="843.6" y="438.0" width="32.8" height="15" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="860.0" y="449.0" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">HMAC</text>
+</svg>

@@ -38,3 +38,7 @@ logs/
 Thumbs.db
 *.tmp
 *.bak
+
+# Vercel local link cache
+.vercel/
+**/.vercel/

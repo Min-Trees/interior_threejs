@@ -84,6 +84,22 @@ public class Order {
     @Column(length = 120)
     private String invoiceEmail;
 
+    // Đặt cọc trước giao hàng (100 = thanh toán đủ, 30/50 = đặt cọc %, 0 = COD/trả góp)
+    @Builder.Default
+    private Integer depositPercent = 100;
+
+    @Column(precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal depositAmount = BigDecimal.ZERO;
+
+    @Column(precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal paidAmount = BigDecimal.ZERO;
+
+    @Column(precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal remainingAmount = BigDecimal.ZERO;
+
     // Trả góp 0% (0 = thanh toán thẳng, 3/6/12 = số kỳ trả góp)
     @Builder.Default
     private Integer installmentMonths = 0;
@@ -129,8 +145,20 @@ public class Order {
 
     public enum PaymentStatus {
         UNPAID,
+        DEPOSIT_PAID,
         PAID,
         PARTIALLY_REFUNDED,
         REFUNDED
+    }
+
+    public boolean isDepositOrder() {
+        return depositPercent != null && depositPercent > 0 && depositPercent < 100;
+    }
+
+    public BigDecimal getPayableOnlineAmount() {
+        if (isDepositOrder() && depositAmount != null && depositAmount.compareTo(BigDecimal.ZERO) > 0) {
+            return depositAmount;
+        }
+        return totalAmount != null ? totalAmount : BigDecimal.ZERO;
     }
 }

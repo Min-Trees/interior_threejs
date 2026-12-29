@@ -59,13 +59,13 @@ public class VnpayConfig {
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
         }
-        if ("0:0:0:0:0:0:0:1".equals(ipAddress) || "127.0.0.1".equals(ipAddress)) {
-            ipAddress = "127.0.0.1";
-        }
         if (ipAddress != null && ipAddress.contains(",")) {
             ipAddress = ipAddress.split(",")[0].trim();
         }
-        return ipAddress != null ? ipAddress : "127.0.0.1";
+        if ("0:0:0:0:0:0:0:1".equals(ipAddress) || "::1".equals(ipAddress) || ipAddress == null || ipAddress.isBlank() || ipAddress.contains(":")) {
+            ipAddress = "127.0.0.1";
+        }
+        return ipAddress;
     }
 
     /**

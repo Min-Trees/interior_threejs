@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -194,6 +195,33 @@ public class OrderService {
         order.setVoucherCode(voucherCode);
         order.setShippingFee(shippingFee);
         order.setTotalAmount(totalAmount);
+
+        // Tính số tiền đặt cọc (nếu chọn cọc 30% / 50% qua VNPAY / VietQR / MoMo)
+        boolean supportsOnlineDeposit = request.getPaymentMethod() == Order.PaymentMethod.VNPAY
+                || request.getPaymentMethod() == Order.PaymentMethod.BANKING
+                || request.getPaymentMethod() == Order.PaymentMethod.MOMO;
+
+        int depositPct;
+        BigDecimal depositAmt;
+        if (supportsOnlineDeposit) {
+            int requestedPct = request.getDepositPercent() != null ? request.getDepositPercent() : 100;
+            if (requestedPct != 30 && requestedPct != 50 && requestedPct != 100) {
+                throw new BadRequestException("Tỷ lệ đặt cọc chỉ hỗ trợ 30%, 50% hoặc thanh toán toàn bộ 100%");
+            }
+            depositPct = requestedPct;
+            depositAmt = (depositPct == 100)
+                    ? totalAmount
+                    : totalAmount.multiply(BigDecimal.valueOf(depositPct))
+                            .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+        } else {
+            depositPct = 0;
+            depositAmt = BigDecimal.ZERO;
+        }
+        order.setDepositPercent(depositPct);
+        order.setDepositAmount(depositAmt);
+        order.setPaidAmount(BigDecimal.ZERO);
+        order.setRemainingAmount(totalAmount);
+
         order.setItems(orderItems);
 
         Order savedOrder = orderRepository.save(order);
@@ -271,6 +299,17 @@ public class OrderService {
         order.setStatus(newStatus);
         if (request.getPaymentStatus() != null) {
             order.setPaymentStatus(request.getPaymentStatus());
+            if (request.getPaymentStatus() == Order.PaymentStatus.PAID) {
+                order.setPaidAmount(order.getTotalAmount());
+                order.setRemainingAmount(BigDecimal.ZERO);
+            } else if (request.getPaymentStatus() == Order.PaymentStatus.DEPOSIT_PAID) {
+                BigDecimal dep = order.getPayableOnlineAmount();
+                order.setPaidAmount(dep);
+                order.setRemainingAmount(order.getTotalAmount().subtract(dep).max(BigDecimal.ZERO));
+            } else if (request.getPaymentStatus() == Order.PaymentStatus.UNPAID) {
+                order.setPaidAmount(BigDecimal.ZERO);
+                order.setRemainingAmount(order.getTotalAmount());
+            }
         }
         if (request.getShippingCarrier() != null && !request.getShippingCarrier().isBlank()) {
             order.setShippingCarrier(request.getShippingCarrier().trim());
@@ -296,6 +335,8 @@ public class OrderService {
             if (order.getShippedAt() == null) order.setShippedAt(LocalDateTime.now());
             if (order.getCompletedAt() == null) order.setCompletedAt(LocalDateTime.now());
             order.setPaymentStatus(Order.PaymentStatus.PAID);
+            order.setPaidAmount(order.getTotalAmount());
+            order.setRemainingAmount(BigDecimal.ZERO);
         }
 
         Order saved = orderRepository.save(order);

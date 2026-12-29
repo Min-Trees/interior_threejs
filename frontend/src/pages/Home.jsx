@@ -288,8 +288,7 @@ const Home = () => {
             <div className="pt-2">
               <button
                 onClick={() => {
-                  const btn = document.querySelector('.ai-glow-btn');
-                  if (btn) btn.click();
+                  window.dispatchEvent(new CustomEvent('open-ai-chat'));
                 }}
                 className="bg-gradient-to-r from-amber-500 to-brand-500 hover:from-amber-400 hover:to-brand-400 text-stone-950 font-bold px-6 py-3 rounded-xl shadow-lg transition text-sm flex items-center gap-2"
               >

@@ -20,6 +20,7 @@ const Products = () => {
   const [categories, setCategories] = useState([]);
   const [pageInfo, setPageInfo] = useState({ pageNo: 0, totalPages: 1, totalElements: 0 });
   const [loading, setLoading] = useState(true);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Filter states
   const categoryId = searchParams.get('categoryId') || '';
@@ -29,7 +30,7 @@ const Products = () => {
   const material = searchParams.get('material') || '';
   const sortBy = searchParams.get('sortBy') || 'createdAt';
   const sortDir = searchParams.get('sortDir') || 'desc';
-  const page = parseInt(searchParams.get('page') || '0', 10);
+  const page = Math.max(0, parseInt(searchParams.get('page') || '0', 10) || 0);
 
   // Load categories once
   useEffect(() => {
@@ -80,11 +81,19 @@ const Products = () => {
       if (v === null || v === '' || v === 'Tất cả') {
         next.delete(k);
       } else {
-        next.set(k, v);
+        next.set(k, String(v));
       }
     });
-    next.set('page', 0); // reset to first page
+    if (!Object.prototype.hasOwnProperty.call(newParams, 'page')) {
+      next.set('page', '0'); // reset to first page only when filters/sort change
+    }
     setSearchParams(next);
+  };
+
+  const goToPage = (targetPage) => {
+    const safePage = Math.max(0, Math.min(Math.max(0, pageInfo.totalPages - 1), targetPage));
+    updateFilters({ page: safePage });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePriceRange = (range) => {
@@ -133,6 +142,7 @@ const Products = () => {
 
           {/* Sort Selector */}
           <select
+            aria-label="Sắp xếp sản phẩm"
             value={`${sortBy}-${sortDir}`}
             onChange={(e) => {
               const [sb, sd] = e.target.value.split('-');
@@ -145,15 +155,81 @@ const Products = () => {
             <option value="price-desc">Giá: Cao đến Thấp</option>
             <option value="name-asc">Tên: A - Z</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            aria-expanded={mobileFiltersOpen}
+            className="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-stone-800 hover:bg-stone-50"
+          >
+            <Filter className="w-3.5 h-3.5 text-brand-600" />
+            <span>Bộ lọc</span>
+          </button>
         </div>
       </div>
+
+      {/* Active Filter Chips */}
+      {(categoryId || keyword || minPrice || maxPrice || material) && (
+        <div className="flex flex-wrap items-center gap-2 pt-4">
+          <span className="text-[11px] font-semibold text-stone-500">Đang lọc:</span>
+          {categoryId && (
+            <button
+              type="button"
+              onClick={() => updateFilters({ categoryId: '' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-semibold hover:bg-brand-100"
+            >
+              <span>Danh mục: {categories.find((c) => c.id.toString() === categoryId)?.name || categoryId}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {keyword && (
+            <button
+              type="button"
+              onClick={() => updateFilters({ keyword: '' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-semibold hover:bg-brand-100"
+            >
+              <span>Từ khóa: &ldquo;{keyword}&rdquo;</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {(minPrice || maxPrice) && (
+            <button
+              type="button"
+              onClick={() => updateFilters({ minPrice: '', maxPrice: '' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-semibold hover:bg-brand-100"
+            >
+              <span>
+                Giá: {minPrice ? `${Number(minPrice) / 1e6}tr` : '0'} - {maxPrice ? `${Number(maxPrice) / 1e6}tr` : 'trở lên'}
+              </span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {material && (
+            <button
+              type="button"
+              onClick={() => updateFilters({ material: '' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-semibold hover:bg-brand-100"
+            >
+              <span>Chất liệu: {material}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSearchParams(new URLSearchParams())}
+            className="text-[11px] font-bold text-rose-600 hover:text-rose-700 px-2 py-1"
+          >
+            Xóa tất cả
+          </button>
+        </div>
+      )}
 
       {/* Main Grid: Sidebar + Products */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 pt-8">
         {/* Sidebar Filters */}
-        <aside className="space-y-6">
+        <aside className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block space-y-5`}>
           {/* Categories Filter */}
-          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+          <div className="bg-white p-5 rounded-2xl shadow-[0_2px_12px_rgba(28,25,23,0.05)]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 mb-3 flex items-center gap-2">
               <SlidersHorizontal className="w-3.5 h-3.5 text-brand-600" /> Danh Mục
             </h3>
@@ -183,7 +259,7 @@ const Products = () => {
           </div>
 
           {/* Price Range Filter */}
-          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+          <div className="bg-white p-5 rounded-2xl shadow-[0_2px_12px_rgba(28,25,23,0.05)]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 mb-3">
               Khoảng Giá
             </h3>
@@ -210,7 +286,7 @@ const Products = () => {
           </div>
 
           {/* Material Filter */}
-          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+          <div className="bg-white p-5 rounded-2xl shadow-[0_2px_12px_rgba(28,25,23,0.05)]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900 mb-3">
               Chất Liệu
             </h3>
@@ -221,10 +297,10 @@ const Products = () => {
                   <button
                     key={m}
                     onClick={() => updateFilters({ material: m })}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition ${
+                    className={`text-xs px-3 py-1.5 rounded-lg transition ${
                       isSelected
-                        ? 'bg-brand-600 text-white border-brand-600 font-semibold shadow-sm'
-                        : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                        ? 'bg-brand-600 text-white font-semibold shadow-sm'
+                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200/70'
                     }`}
                   >
                     {m}
@@ -266,11 +342,21 @@ const Products = () => {
 
               {/* Pagination */}
               {pageInfo.totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-12">
+                <nav aria-label="Phân trang sản phẩm" className="flex items-center justify-center gap-2 mt-12">
+                  <button
+                    type="button"
+                    disabled={pageInfo.pageNo <= 0}
+                    onClick={() => goToPage(pageInfo.pageNo - 1)}
+                    className="px-3 h-9 rounded-xl text-xs font-bold bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Trước
+                  </button>
                   {Array.from({ length: pageInfo.totalPages }).map((_, idx) => (
                     <button
+                      type="button"
                       key={idx}
-                      onClick={() => updateFilters({ page: idx })}
+                      aria-current={pageInfo.pageNo === idx ? 'page' : undefined}
+                      onClick={() => goToPage(idx)}
                       className={`w-9 h-9 rounded-xl text-xs font-bold transition ${
                         pageInfo.pageNo === idx
                           ? 'bg-brand-600 text-white shadow-md'
@@ -280,7 +366,15 @@ const Products = () => {
                       {idx + 1}
                     </button>
                   ))}
-                </div>
+                  <button
+                    type="button"
+                    disabled={pageInfo.pageNo >= pageInfo.totalPages - 1}
+                    onClick={() => goToPage(pageInfo.pageNo + 1)}
+                    className="px-3 h-9 rounded-xl text-xs font-bold bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Sau
+                  </button>
+                </nav>
               )}
             </>
           )}

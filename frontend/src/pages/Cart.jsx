@@ -4,6 +4,7 @@ import { Trash2, ShoppingBag, ArrowRight, ArrowLeft, Tag, X } from 'lucide-react
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -134,8 +135,9 @@ const Cart = () => {
               {/* Image */}
               <Link to={`/products/${item.productSlug}`} className="w-24 h-24 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
                 <img
-                  src={item.productThumbnail || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=200&q=80'}
+                  src={item.productThumbnail || FALLBACK_PRODUCT_IMAGE}
                   alt={item.productName}
+                  onError={handleProductImageError}
                   className="w-full h-full object-cover"
                 />
               </Link>

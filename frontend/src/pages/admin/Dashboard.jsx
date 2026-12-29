@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 import { Link } from 'react-router-dom';
+import { FALLBACK_PRODUCT_IMAGE, handleProductImageError } from '../../utils/imageFallback';
 
 const formatPrice = (amount) => {
   if (!amount) return '0 đ';
@@ -280,7 +281,7 @@ const Dashboard = () => {
               {(analytics?.topSellingProducts || []).map((p, idx) => (
                 <div key={p.id} className="p-3 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between space-y-2">
                   <div className="relative aspect-video rounded-xl overflow-hidden bg-stone-200">
-                    <img src={p.thumbnail} alt={p.name} className="w-full h-full object-cover" />
+                    <img src={p.thumbnail || FALLBACK_PRODUCT_IMAGE} alt={p.name} onError={handleProductImageError} className="w-full h-full object-cover" />
                     <span className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-amber-500 text-stone-950 font-bold text-[10px] flex items-center justify-center shadow">
                       #{idx + 1}
                     </span>
@@ -359,7 +360,7 @@ const Dashboard = () => {
                 {lowStockProducts.slice(0, 6).map((p) => (
                   <div key={p.id} className="bg-white p-3 rounded-2xl border border-amber-200/80 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img src={p.thumbnail} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
+                      <img src={p.thumbnail || FALLBACK_PRODUCT_IMAGE} alt="" onError={handleProductImageError} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
                       <div className="min-w-0">
                         <p className="font-bold text-stone-900 truncate">{p.name}</p>
                         <p className="text-[11px] text-stone-500 font-mono">{formatPrice(p.discountPrice || p.price)}</p>

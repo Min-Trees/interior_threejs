@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import { Link } from 'react-router-dom';
 import {
   X,
   ShoppingBag,
   Check,
   Sparkles,
-  ArrowRight,
   Layers,
   Ruler,
   Palette,
@@ -24,30 +23,32 @@ const formatPrice = (amount) => {
 };
 
 export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
+  const { toast } = useToast();
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const dialogRef = useRef(null);
+  const titleId = useId();
+  const pressedOutsideRef = useRef(false);
   const [quantity, setQuantity] = useState(1);
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [adding, setAdding] = useState(false);
 
-  // Close on Escape key
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose?.();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && product) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
     }
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen, product]);
 
   if (!isOpen || !product) return null;
+
+  const isOutsideDialog = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
 
   const hasDiscount = product.discountPrice && product.discountPrice < product.price;
   const discountPercent = hasDiscount
@@ -56,6 +57,7 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
 
   const handleAddToCart = async () => {
     if (!user) {
+      onClose?.();
       window.location.href = '/login';
       return;
     }
@@ -63,23 +65,37 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
       setAdding(true);
       await addToCart(product.id, quantity);
       setAddedSuccess(true);
+      toast.success('Đã thêm sản phẩm vào giỏ hàng!');
       setTimeout(() => setAddedSuccess(false), 2000);
     } catch (err) {
-      toast.error(err.message || 'Lỗi thêm vào giỏ hàng')
+      toast.error(err.message || 'Lỗi thêm vào giỏ hàng');
     } finally {
       setAdding(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 lg:p-8 animate-in fade-in duration-200">
-      <div
-        className="relative w-full max-w-5xl bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col lg:flex-row max-h-[92vh] animate-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={() => onClose?.()}
+      onPointerDown={(e) => {
+        if (dialogRef.current) pressedOutsideRef.current = isOutsideDialog(e, dialogRef.current);
+      }}
+      onPointerUp={(e) => {
+        if (pressedOutsideRef.current && dialogRef.current && isOutsideDialog(e, dialogRef.current)) {
+          onClose?.();
+        }
+        pressedOutsideRef.current = false;
+      }}
+      className="m-auto p-0 w-[min(1024px,94dvw)] max-h-[92dvh] rounded-3xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-2xl overflow-hidden backdrop:bg-stone-950/80"
+    >
+      <div className="relative flex flex-col lg:flex-row max-h-[92dvh] overflow-hidden">
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Đóng cửa sổ 3D"
           className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-stone-900/80 hover:bg-stone-900 text-stone-300 hover:text-white backdrop-blur-md border border-stone-700 transition shadow-lg"
           title="Đóng cửa sổ 3D (Esc)"
         >
@@ -87,7 +103,7 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
         </button>
 
         {/* LEFT COLUMN: Interactive 3D Viewer */}
-        <div className="w-full lg:w-3/5 relative bg-stone-950 min-h-[360px] lg:min-h-[560px] flex items-center justify-center">
+        <div className="w-full lg:w-3/5 relative bg-stone-950 min-h-[340px] lg:min-h-[560px] flex items-center justify-center">
           <Furniture3DViewer product={product} />
         </div>
 
@@ -105,10 +121,10 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
               </span>
             </div>
 
-            {/* Product Title */}
-            <h2 className="text-xl sm:text-2xl font-extrabold font-serif leading-tight">
+            {/* Product Title (h1 inside modal dialog scope per accessibility guidance) */}
+            <h1 id={titleId} className="text-xl sm:text-2xl font-extrabold font-serif leading-tight">
               {product.name}
-            </h2>
+            </h1>
 
             {/* Price Box */}
             <div className="p-4 rounded-2xl bg-white dark:bg-stone-800/80 border border-stone-200/80 dark:border-stone-700/80 flex items-baseline gap-3 shadow-xs">
@@ -234,7 +250,7 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
               </Link>
 
               <Link
-                to="/room-concept"
+                to="/phong-3d"
                 onClick={onClose}
                 className="py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 border border-amber-500/30 text-xs font-bold text-center transition flex items-center justify-center gap-1.5 shadow"
               >
@@ -245,6 +261,6 @@ export default function ProductQuickView3DModal({ product, isOpen, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

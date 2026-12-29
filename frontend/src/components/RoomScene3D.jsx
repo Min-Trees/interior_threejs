@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -49,6 +49,10 @@ import {
   getDetailedWoodTextures,
   getBrushedMetalTextures
 } from '../utils/roomTextures';
+import {
+  ROLE_TO_MODEL_MAP,
+  resolveProductModelSource
+} from '../utils/furniture3DHelpers';
 import useToast from '../context/ToastContext';
 
 // DRACOLoader and GLTFLoader Singleton setup
@@ -62,24 +66,7 @@ const modelCacheMap = new Map();
 
 // Environment Map Cache Map
 const envCacheMap = new Map();
-const rgbeLoader = new RGBELoader();
-
-// High-fidelity Photorealistic Model Map
-const ROLE_TO_MODEL_MAP = {
-  SOFA: '/models/furniture/sofa_luxury.glb',
-  ARMCHAIR: '/models/furniture/armchair_barcelona.glb',
-  COFFEE_TABLE: '/models/furniture/coffee_table/scene.gltf',
-  TV_STAND: '/models/furniture/cabinet/scene.gltf',
-  DINING_TABLE: '/models/furniture/dining_table/scene.gltf',
-  DINING_CHAIR: '/models/furniture/dining_chair/scene.gltf',
-  BED: '/models/furniture/bed/scene.gltf',
-  WARDROBE: '/models/furniture/cabinet/scene.gltf',
-  DESK: '/models/furniture/desk/scene.gltf',
-  OFFICE_CHAIR: '/models/furniture/office_chair/scene.gltf',
-  BOOKSHELF: '/models/furniture/bookshelf/scene.gltf',
-  FLOOR_LAMP: '/models/furniture/lamp/scene.gltf',
-  PLANT: '/models/furniture/plant/scene.gltf',
-};
+const rgbeLoader = new HDRLoader();
 
 const updateHDRIEnvironment = (renderer, scene, mode) => {
   if (!renderer || !scene) return;
@@ -773,8 +760,14 @@ export default function RoomScene3D({
         group.add(shadowPlane);
       }
 
-      // Check if glTF model exists in cache or needs loading
-      const modelUrl = item.model3dUrl || ROLE_TO_MODEL_MAP[item.roomPlacementRole];
+      // Check if glTF model exists in cache or needs loading (skip non-furniture legacy paths like /models/rug.glb)
+      const resolvedUrl = resolveProductModelSource({
+        ...item,
+        name: item.productName || item.name,
+      });
+      const modelUrl = resolvedUrl && !resolvedUrl.startsWith('procedural:')
+        ? resolvedUrl
+        : (ROLE_TO_MODEL_MAP[item.roomPlacementRole] || null);
 
       const applyModel = (sourceScene) => {
         const model = sourceScene.clone(true);
@@ -790,7 +783,7 @@ export default function RoomScene3D({
         group.add(model);
       };
 
-      if (modelUrl) {
+      if (modelUrl && item.roomPlacementRole !== 'RUG') {
         if (modelCacheMap.has(modelUrl)) {
           applyModel(modelCacheMap.get(modelUrl));
         } else {

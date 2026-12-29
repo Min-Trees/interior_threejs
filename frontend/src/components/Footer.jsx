@@ -80,11 +80,11 @@ const Footer = () => {
         <div>
           <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4 font-serif">Chính Sách & Dịch Vụ</h4>
           <ul className="space-y-2.5 text-xs text-stone-400">
-            <li><a href="/chinh-sach#bao-hanh" className="hover:text-brand-400 transition">Chính sách bảo hành 3 năm</a></li>
-            <li><a href="/chinh-sach#van-chuyen" className="hover:text-brand-400 transition">Chính sách vận chuyển & lắp đặt</a></li>
-            <li><a href="/chinh-sach#bao-quan" className="hover:text-brand-400 transition">Hướng dẫn bảo quản đồ gỗ & da</a></li>
-            <li><a href="/chinh-sach#doa-tra" className="hover:text-brand-400 transition">Chính sách đổi trả trong 30 ngày</a></li>
-            <li><a href="/chinh-sach#du-an" className="hover:text-brand-400 transition">Dự án thiết kế & thi công trọn gói</a></li>
+            <li><Link to="/chinh-sach#bao-hanh" className="hover:text-brand-400 transition">Chính sách bảo hành 3 năm</Link></li>
+            <li><Link to="/chinh-sach#van-chuyen" className="hover:text-brand-400 transition">Chính sách vận chuyển & lắp đặt</Link></li>
+            <li><Link to="/chinh-sach#bao-quan" className="hover:text-brand-400 transition">Hướng dẫn bảo quản đồ gỗ & da</Link></li>
+            <li><Link to="/chinh-sach#doi-tra" className="hover:text-brand-400 transition">Chính sách đổi trả trong 30 ngày</Link></li>
+            <li><Link to="/chinh-sach#du-an" className="hover:text-brand-400 transition">Dự án thiết kế & thi công trọn gói</Link></li>
           </ul>
         </div>
 

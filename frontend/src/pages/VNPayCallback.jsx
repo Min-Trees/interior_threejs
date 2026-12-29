@@ -89,7 +89,9 @@ const VNPayCallback = () => {
         {/* Title */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-serif">
-            {isSuccess ? 'Thanh Toán VNPAY Thành Công!' : 'Giao Dịch Chưa Hoàn Tất'}
+            {isSuccess
+              ? (result?.depositOrder ? `Đặt Cọc ${result.depositPercent}% VNPAY Thành Công!` : 'Thanh Toán VNPAY Thành Công!')
+              : 'Giao Dịch Chưa Hoàn Tất'}
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-2 max-w-md mx-auto">
             {result?.message || error || 'Cảm ơn bạn đã lựa chọn Nội thất cao cấp Phú Quý.'}
@@ -128,18 +130,31 @@ const VNPayCallback = () => {
             </div>
 
             <div className="flex justify-between items-center pt-1 text-sm">
-              <span className="font-bold text-stone-900">Số tiền thanh toán:</span>
+              <span className="font-bold text-stone-900">
+                {result?.depositOrder ? `Số tiền đã đặt cọc (${result.depositPercent}%):` : 'Số tiền thanh toán:'}
+              </span>
               <span className="font-bold text-brand-700 font-mono text-base sm:text-lg">
                 {formatPrice(result.amount)}
               </span>
             </div>
+
+            {result?.depositOrder && result.remainingAmount > 0 && (
+              <div className="flex justify-between items-center border-t border-stone-200/60 pt-2 text-xs">
+                <span className="text-stone-600 font-semibold">Còn lại thanh toán khi nhận hàng (COD):</span>
+                <span className="font-mono font-bold text-amber-700">
+                  {formatPrice(result.remainingAmount)}
+                </span>
+              </div>
+            )}
 
             <div className="flex justify-between items-center pt-1 text-[11px] text-stone-500">
               <span>Trạng thái:</span>
               <span className={`font-bold px-2 py-0.5 rounded-full ${
                 isSuccess ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
               }`}>
-                {isSuccess ? 'Đã Thanh Toán & Đang Xử Lý' : 'Chưa Thanh Toán'}
+                {isSuccess
+                  ? (result?.depositOrder ? `Đã Đặt Cọc ${result.depositPercent}% & Đang Chuẩn Bị Giao` : 'Đã Thanh Toán & Đang Xử Lý')
+                  : 'Chưa Thanh Toán'}
               </span>
             </div>
           </div>

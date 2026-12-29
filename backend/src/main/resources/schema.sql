@@ -365,6 +365,10 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS tax_code VARCHAR(32),
     ADD COLUMN IF NOT EXISTS invoice_email VARCHAR(120),
     ADD COLUMN IF NOT EXISTS installment_months INT DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS deposit_percent INT DEFAULT 100,
+    ADD COLUMN IF NOT EXISTS deposit_amount NUMERIC(12, 2) DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS paid_amount NUMERIC(12, 2) DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS remaining_amount NUMERIC(12, 2) DEFAULT 0,
     ADD COLUMN IF NOT EXISTS shipping_carrier VARCHAR(80),
     ADD COLUMN IF NOT EXISTS tracking_code VARCHAR(64),
     ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMP WITHOUT TIME ZONE,
@@ -377,4 +381,20 @@ ALTER TABLE return_requests
     ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP WITHOUT TIME ZONE,
     ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMP WITHOUT TIME ZONE,
     ADD COLUMN IF NOT EXISTS completed_at TIMESTAMP WITHOUT TIME ZONE;
+
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_method_check;
+ALTER TABLE orders ADD CONSTRAINT orders_payment_method_check
+    CHECK (payment_method IN ('COD', 'BANKING', 'MOMO', 'VNPAY', 'INSTALLMENT'));
+
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_payment_status_check
+    CHECK (payment_status IN ('UNPAID', 'DEPOSIT_PAID', 'PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'));
+
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_status_check
+    CHECK (status IN ('PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'RETURNED', 'CANCELLED'));
+
+ALTER TABLE return_requests DROP CONSTRAINT IF EXISTS return_requests_status_check;
+ALTER TABLE return_requests ADD CONSTRAINT return_requests_status_check
+    CHECK (status IN ('PENDING', 'APPROVED', 'REFUNDING', 'REJECTED', 'COMPLETED'));
 

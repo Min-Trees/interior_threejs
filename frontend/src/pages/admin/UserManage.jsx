@@ -55,6 +55,7 @@ const UserManage = () => {
         setUsers((prev) =>
           prev.map((u) => (u.id === userId ? { ...u, role: res.data.role } : u))
         );
+        toast.success(`Đã cập nhật vai trò thành ${res.data.role}!`);
       }
     } catch (err) {
       toast.error(err.message || 'Không thể cập nhật phân quyền')
@@ -108,9 +109,14 @@ const UserManage = () => {
             Không tìm thấy tài khoản người dùng nào
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-stone-50 text-stone-500 border-b border-stone-200">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Bảng quản lý tài khoản và phân quyền"
+            className="overflow-auto max-h-[70vh]"
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="sticky top-0 z-10 bg-stone-50 text-stone-500 border-b border-stone-200 shadow-xs">
                 <tr>
                   <th className="py-3 px-5 font-semibold">Khách Hàng</th>
                   <th className="py-3 px-4 font-semibold">Liên Hệ</th>

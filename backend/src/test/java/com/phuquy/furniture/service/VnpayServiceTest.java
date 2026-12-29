@@ -103,4 +103,40 @@ class VnpayServiceTest {
         assertEquals(Order.OrderStatus.CONFIRMED, pendingOrder.getStatus());
         verify(paymentTransactionRepository).save(any(PaymentTransaction.class));
     }
+
+    @Test
+    @DisplayName("Đặt cọc 30% qua VietQR cập nhật DEPOSIT_PAID, paidAmount và remainingAmount chính xác")
+    void testDepositPaymentMarksDepositPaidWithRemainingBalance() {
+        Order depositOrder = Order.builder()
+                .id(2L)
+                .orderCode("PQ-261229-3030")
+                .totalAmount(new BigDecimal("15000000"))
+                .depositPercent(30)
+                .depositAmount(new BigDecimal("4500000"))
+                .paidAmount(BigDecimal.ZERO)
+                .remainingAmount(new BigDecimal("15000000"))
+                .status(Order.OrderStatus.PENDING)
+                .paymentStatus(Order.PaymentStatus.UNPAID)
+                .paymentMethod(Order.PaymentMethod.BANKING)
+                .build();
+
+        when(orderRepository.findByOrderCode("PQ-261229-3030")).thenReturn(Optional.of(depositOrder));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        VietQrWebhookDTO webhook = VietQrWebhookDTO.builder()
+                .orderCode("PQ-261229-3030")
+                .amount(new BigDecimal("4500000"))
+                .transactionNo("FT-DEPOSIT-30")
+                .bankCode("MB")
+                .build();
+
+        PaymentResultDTO result = vnpayService.processVietQrWebhook(webhook);
+
+        assertTrue(result.isSuccess());
+        assertTrue(result.isDepositOrder());
+        assertEquals(Order.PaymentStatus.DEPOSIT_PAID, depositOrder.getPaymentStatus());
+        assertEquals(Order.OrderStatus.CONFIRMED, depositOrder.getStatus());
+        assertEquals(0, new BigDecimal("4500000").compareTo(depositOrder.getPaidAmount()));
+        assertEquals(0, new BigDecimal("10500000").compareTo(depositOrder.getRemainingAmount()));
+    }
 }

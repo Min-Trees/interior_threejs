@@ -26,6 +26,9 @@ public class CreateOrderRequest {
     private String invoiceEmail;
     private Integer installmentMonths = 0;
 
+    /** Tỷ lệ đặt cọc online: 30, 50 hoặc 100 (%). Mặc định 100 = thanh toán đủ. */
+    private Integer depositPercent = 100;
+
     /** Danh sách cart item ID được chọn thanh toán. Để trống/null = đặt tất cả. */
     private java.util.List<Long> cartItemIds;
 

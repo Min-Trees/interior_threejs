@@ -19,7 +19,7 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
     const pollInterval = setInterval(async () => {
       try {
         const res = await api.get(`/payments/status/${order.orderCode}`);
-        if (res.success && res.data?.paymentStatus === 'PAID') {
+        if (res.success && (res.data?.paymentStatus === 'PAID' || res.data?.paymentStatus === 'DEPOSIT_PAID')) {
           setIsPaidSuccess(true);
           clearInterval(pollInterval);
           setTimeout(() => {
@@ -54,7 +54,8 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
   const bankName = 'MBBank (Ngân hàng Quân Đội)';
   const accountNumber = '0909123456';
   const accountHolder = 'CONG TY CP NOI THAT PHU QUY';
-  const orderAmount = order.totalAmount || 0;
+  const isDeposit = order.depositPercent > 0 && order.depositPercent < 100 && order.depositAmount > 0;
+  const orderAmount = isDeposit ? order.depositAmount : (order.totalAmount || 0);
   const orderCode = order.orderCode || 'PQ-ORDER';
 
   const qrUrl = `https://img.vietqr.io/image/MB-${accountNumber}-compact2.png?amount=${Math.round(orderAmount)}&addInfo=${orderCode}&accountName=${encodeURIComponent(accountHolder)}`;
@@ -144,7 +145,9 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
             </div>
 
             <div className="flex items-center justify-between py-1 border-b border-stone-700/50">
-              <span className="text-stone-400">Số tiền:</span>
+              <span className="text-stone-400">
+                {isDeposit ? `Số tiền cần đặt cọc (${order.depositPercent}%):` : 'Số tiền:'}
+              </span>
               <div className="flex items-center gap-2">
                 <span className="font-mono font-bold text-amber-300 text-sm">
                   {orderAmount.toLocaleString('vi-VN')} đ
@@ -157,6 +160,15 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
                 </button>
               </div>
             </div>
+
+            {isDeposit && (
+              <div className="flex items-center justify-between py-1 border-b border-stone-700/50">
+                <span className="text-stone-400">Còn lại thanh toán khi nhận hàng:</span>
+                <span className="font-mono font-semibold text-stone-200">
+                  {Math.max(0, (order.totalAmount || 0) - orderAmount).toLocaleString('vi-VN')} đ
+                </span>
+              </div>
+            )}
 
             <div className="flex items-center justify-between py-1">
               <span className="text-stone-400">Nội dung chuyển khoản:</span>
@@ -186,7 +198,15 @@ const VietQRCodeModal = ({ isOpen, onClose, order, onPaymentConfirmed }) => {
             Đóng
           </button>
           <button
-            onClick={onPaymentConfirmed}
+            onClick={async () => {
+              try {
+                await api.post(`/payments/demo/confirm?orderCode=${encodeURIComponent(orderCode)}&method=VIETQR`);
+                setIsPaidSuccess(true);
+                setTimeout(() => onPaymentConfirmed(), 900);
+              } catch {
+                onPaymentConfirmed();
+              }
+            }}
             className="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-amber-950 font-bold rounded-xl text-xs shadow-lg transition flex items-center gap-1.5"
           >
             <span>✓ Tôi đã hoàn tất chuyển khoản</span>

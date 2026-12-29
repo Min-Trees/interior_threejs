@@ -36,6 +36,10 @@ public class OrderDTO {
     private String taxCode;
     private String invoiceEmail;
     private Integer installmentMonths;
+    private Integer depositPercent;
+    private BigDecimal depositAmount;
+    private BigDecimal paidAmount;
+    private BigDecimal remainingAmount;
     private String shippingCarrier;
     private String trackingCode;
     private LocalDateTime confirmedAt;
@@ -70,6 +74,10 @@ public class OrderDTO {
                 .taxCode(order.getTaxCode())
                 .invoiceEmail(order.getInvoiceEmail())
                 .installmentMonths(order.getInstallmentMonths())
+                .depositPercent(order.getDepositPercent())
+                .depositAmount(order.getDepositAmount())
+                .paidAmount(order.getPaidAmount())
+                .remainingAmount(order.getRemainingAmount())
                 .shippingCarrier(order.getShippingCarrier())
                 .trackingCode(order.getTrackingCode())
                 .confirmedAt(order.getConfirmedAt())
