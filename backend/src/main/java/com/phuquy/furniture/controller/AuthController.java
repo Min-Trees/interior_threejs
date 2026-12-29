@@ -1,6 +1,7 @@
 package com.phuquy.furniture.controller;
 
 import com.phuquy.furniture.dto.request.ForgotPasswordRequest;
+import com.phuquy.furniture.dto.request.GoogleAuthRequest;
 import com.phuquy.furniture.dto.request.LoginRequest;
 import com.phuquy.furniture.dto.request.RegisterRequest;
 import com.phuquy.furniture.dto.request.ResetPasswordRequest;
@@ -8,6 +9,7 @@ import com.phuquy.furniture.dto.response.ApiResponse;
 import com.phuquy.furniture.dto.response.AuthResponse;
 import com.phuquy.furniture.dto.response.UserResponse;
 import com.phuquy.furniture.service.AuthService;
+import com.phuquy.furniture.service.GoogleTokenVerifier;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +28,7 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleTokenVerifier googleTokenVerifier;
     private final com.phuquy.furniture.security.TokenBlacklistService tokenBlacklistService;
     private final com.phuquy.furniture.security.JwtTokenProvider jwtTokenProvider;
 
@@ -43,6 +46,15 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<ApiResponse<AuthResponse>> loginWithGoogle(
+            @Valid @RequestBody GoogleAuthRequest request
+    ) {
+        var googleUser = googleTokenVerifier.verify(request.getCredential());
+        AuthResponse response = authService.loginWithGoogle(googleUser);
+        return ResponseEntity.ok(ApiResponse.ok("Đăng nhập bằng Google thành công", response));
     }
 
     @GetMapping("/me")

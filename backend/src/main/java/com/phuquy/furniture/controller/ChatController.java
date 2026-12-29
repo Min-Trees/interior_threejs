@@ -60,9 +60,19 @@ public class ChatController {
     @PostMapping(value = "/stream", produces = org.springframework.http.MediaType.TEXT_EVENT_STREAM_VALUE)
     public org.springframework.web.servlet.mvc.method.annotation.SseEmitter streamMessage(
             @AuthenticationPrincipal UserDetails userDetails,
-            @Valid @RequestBody ChatMessageRequest request
+            @Valid @RequestBody ChatMessageRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest
     ) {
+        String clientIp = httpRequest.getRemoteAddr();
         String userEmail = userDetails != null ? userDetails.getUsername() : null;
+        String clientId = userEmail != null ? userEmail : clientIp;
+
+        if (!rateLimiterService.tryAcquire(clientId)) {
+            throw new com.phuquy.furniture.exception.BadRequestException("Bạn đang gửi tin nhắn quá nhanh. Vui lòng đợi 30 giây để tiếp tục nhé!");
+        }
+        if (request.getMessage() != null && groqChatService.isOutOfDomain(request.getMessage())) {
+            throw new com.phuquy.furniture.exception.BadRequestException("Trợ lý AI chỉ hỗ trợ tư vấn nội thất, không gian sống và chính sách của Phú Quý.");
+        }
         return groqChatService.streamMessage(request, userEmail);
     }
 

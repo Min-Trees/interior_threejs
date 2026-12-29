@@ -51,7 +51,14 @@ public class GroqChatService {
     private final VoucherRepository voucherRepository;
     private final UserPreferenceService userPreferenceService;
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
+
+    private static RestTemplate createRestTemplate() {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(8000);
+        factory.setReadTimeout(30000);
+        return new RestTemplate(factory);
+    }
 
     @Value("${app.groq.api-key:}")
     private String groqApiKey;
@@ -201,10 +208,17 @@ public class GroqChatService {
         ChatSession session = chatSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiên trò chuyện"));
 
-        if (userEmail != null) {
+        if (session.getUser() == null) {
+            // Phiên khách không gắn tài khoản: chỉ cho phép đọc khi người gọi chưa đăng nhập
+            if (userEmail != null) {
+                throw new BadRequestException("Bạn không có quyền xem phiên trò chuyện này");
+            }
+        } else {
+            if (userEmail == null) {
+                throw new BadRequestException("Vui lòng đăng nhập để xem lịch sử phiên trò chuyện này");
+            }
             User user = userRepository.findByEmail(userEmail).orElse(null);
-            if (session.getUser() != null && user != null
-                    && !session.getUser().getId().equals(user.getId())) {
+            if (user == null || !session.getUser().getId().equals(user.getId())) {
                 throw new BadRequestException("Bạn không có quyền xem phiên trò chuyện này");
             }
         }
@@ -232,7 +246,17 @@ public class GroqChatService {
         if (sessionId != null && !sessionId.isBlank()) {
             Optional<ChatSession> opt = chatSessionRepository.findById(sessionId);
             if (opt.isPresent()) {
-                return opt.get();
+                ChatSession existing = opt.get();
+                // Không cho tái sử dụng phiên của tài khoản khác (kể cả khi browser dùng chung)
+                if (existing.getUser() != null) {
+                    if (userEmail == null || !userEmail.equalsIgnoreCase(existing.getUser().getEmail())) {
+                        log.warn("Rejecting cross-user chat session reuse: {} for {}", sessionId, userEmail);
+                    } else {
+                        return existing;
+                    }
+                } else if (userEmail == null) {
+                    return existing;
+                }
             }
         }
 
@@ -303,7 +327,7 @@ public class GroqChatService {
         return null;
     }
 
-    private boolean isOutOfDomain(String query) {
+    public boolean isOutOfDomain(String query) {
         if (query == null || query.isBlank()) return false;
         String q = query.toLowerCase();
         String[] outKeywords = {
@@ -500,16 +524,18 @@ public class GroqChatService {
                 emitter.send(SseEmitter.event().name("meta").data(objectMapper.writeValueAsString(meta)));
 
                 if (groqApiKey != null && !groqApiKey.isBlank() && !groqApiKey.equalsIgnoreCase("your_groq_api_key_here")) {
-                    streamFromGroq(request.getMessage(), finalRagContext, recentHistory, emitter, fullReply);
+                    try {
+                        streamFromGroq(request.getMessage(), finalRagContext, recentHistory, emitter, fullReply);
+                    } catch (Exception groqEx) {
+                        log.warn("Groq SSE failed ({}). Falling back to smart RAG reply.", groqEx.getMessage());
+                        if (fullReply.length() == 0) {
+                            String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts, toolExecutionResults);
+                            streamFallbackText(fallbackText, emitter, fullReply);
+                        }
+                    }
                 } else {
                     String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts, toolExecutionResults);
-                    String[] words = fallbackText.split("(?<=\\s)|(?<=\\n)");
-                    for (String word : words) {
-                        fullReply.append(word);
-                        emitter.send(SseEmitter.event().name("token")
-                                .data(objectMapper.writeValueAsString(word)));
-                        Thread.sleep(20);
-                    }
+                    streamFallbackText(fallbackText, emitter, fullReply);
                 }
 
                 // Lưu tin nhắn phản hồi vào DB
@@ -521,6 +547,12 @@ public class GroqChatService {
                         .productMetadata(productMetadataJson)
                         .build();
                 chatMessageRepository.save(assistantMsg);
+
+                if (session.getTitle() == null || session.getTitle().startsWith("Cuộc trò chuyện")) {
+                    String msg = request.getMessage() != null ? request.getMessage().trim() : "Tư vấn qua ảnh";
+                    session.setTitle(msg.length() > 40 ? msg.substring(0, 40) + "..." : msg);
+                    chatSessionRepository.save(session);
+                }
 
                 emitter.send(SseEmitter.event().name("done").data("[DONE]"));
                 emitter.complete();
@@ -535,10 +567,21 @@ public class GroqChatService {
         return emitter;
     }
 
+    private void streamFallbackText(String text, SseEmitter emitter, StringBuilder fullReply) throws Exception {
+        String[] words = text.split("(?<=\\s)|(?<=\\n)");
+        for (String word : words) {
+            fullReply.append(word);
+            emitter.send(SseEmitter.event().name("token").data(objectMapper.writeValueAsString(word)));
+            Thread.sleep(12);
+        }
+    }
+
     private void streamFromGroq(String currentMessage, String ragContext, List<ChatMessage> history, SseEmitter emitter, StringBuilder fullReply) throws Exception {
         URL url = new URL(groqApiUrl);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
+        conn.setConnectTimeout(8000);
+        conn.setReadTimeout(30000);
         conn.setRequestProperty("Authorization", "Bearer " + groqApiKey);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("Accept", "text/event-stream");

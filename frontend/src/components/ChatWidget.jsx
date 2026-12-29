@@ -47,18 +47,34 @@ const ChatWidget = () => {
   });
   const [appointSuccess, setAppointSuccess] = useState(false);
 
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  const autoScrollRef = useRef(false);
   const recognitionRef = useRef(null);
   const { addToCart } = useCart();
 
-  // Scroll to bottom
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesContainerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  };
+  const scrollToTop = () => {
+    const el = messagesContainerRef.current;
+    if (el) el.scrollTop = 0;
+  };
+  const handleMessagesScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    // Nếu người dùng cuộn lên đọc tin nhắn cũ thì ngừng tự động kéo xuống cuối
+    autoScrollRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 120;
   };
 
   useEffect(() => {
-    if (isOpen) scrollToBottom();
+    if (isOpen && autoScrollRef.current) scrollToBottom();
   }, [messages, loading, isOpen]);
+
+  // Khi vừa mở widget: đứng ở đầu để xem tin nhắn chào / nội dung trước đó
+  useEffect(() => {
+    if (isOpen) requestAnimationFrame(scrollToTop);
+  }, [isOpen]);
 
   // Listen to custom 'open-ai-chat' event from Hero/Banner & Esc key to close overlays
   useEffect(() => {
@@ -112,6 +128,8 @@ const ChatWidget = () => {
         setSessionId(sid);
         localStorage.setItem('phuquy_chat_session', sid);
         setShowHistory(false);
+        autoScrollRef.current = false;
+        requestAnimationFrame(scrollToTop);
       }
     } catch (err) {
       toast.error(err.message || 'Không tải được lịch sử phiên')
@@ -245,6 +263,8 @@ const ChatWidget = () => {
     setMessages((prev) => [...prev, userMsg, initialBotMsg]);
     setInputMessage('');
     setLoading(true);
+    autoScrollRef.current = true;
+    requestAnimationFrame(scrollToBottom);
 
     // Nếu có hình ảnh, gọi API Multimodal Vision
     if (currentImg) {
@@ -407,6 +427,7 @@ const ChatWidget = () => {
   const resetChat = () => {
     localStorage.removeItem('phuquy_chat_session');
     setSessionId(null);
+    autoScrollRef.current = false;
     setMessages([
       {
         id: 'welcome-new',
@@ -598,8 +619,11 @@ const ChatWidget = () => {
               </div>
             )}
 
-            {/* Message Stream */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 text-xs sm:text-sm">
+            <div
+              ref={messagesContainerRef}
+              onScroll={handleMessagesScroll}
+              className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 text-xs sm:text-sm"
+            >
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -695,7 +719,6 @@ const ChatWidget = () => {
                 </div>
               ))}
 
-              <div ref={messagesEndRef} />
             </div>
 
             {/* Quick suggestions */}

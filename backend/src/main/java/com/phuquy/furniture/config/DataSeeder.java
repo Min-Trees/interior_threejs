@@ -1,5 +1,7 @@
 package com.phuquy.furniture.config;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phuquy.furniture.entity.Category;
 import com.phuquy.furniture.entity.Product;
 import com.phuquy.furniture.entity.Role;
@@ -7,18 +9,24 @@ import com.phuquy.furniture.entity.RoomPlacementRole;
 import com.phuquy.furniture.entity.User;
 import com.phuquy.furniture.repository.CategoryRepository;
 import com.phuquy.furniture.repository.ProductRepository;
+import com.phuquy.furniture.repository.ProductVariantRepository;
 import com.phuquy.furniture.repository.RoleRepository;
 import com.phuquy.furniture.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import javax.sql.DataSource;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -29,16 +37,23 @@ public class DataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final com.phuquy.furniture.repository.VoucherRepository voucherRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TransactionTemplate transactionTemplate;
+    private final ObjectMapper objectMapper;
+    private final DataSource dataSource;
 
     @Override
-    @Transactional
     public void run(String... args) {
-        seedRoles();
-        seedUsers();
-        seedCategoriesAndProducts();
-        seedVouchers();
+        transactionTemplate.executeWithoutResult(status -> {
+            seedRoles();
+            seedUsers();
+            seedCategoriesAndProducts();
+            seedAdditionalCategoriesAndBaseProductsFromDataset();
+            seedVouchers();
+        });
+        seedExtended72SqlIfNeeded();
     }
 
     private void seedRoles() {
@@ -344,6 +359,147 @@ public class DataSeeder implements CommandLineRunner {
         log.info("Seeded {} furniture products successfully.", products.size());
     }
 
+    private void seedAdditionalCategoriesAndBaseProductsFromDataset() {
+        ensureCategory("ghe-an-ghe-bar", "Ghế Ăn & Ghế Bar",
+                "Ghế ăn gỗ sồi tự nhiên bọc da Nappa và ghế bar quầy đảo sang trọng",
+                "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80", 6);
+        ensureCategory("noi-that-trang-tri", "Nội Thất Trang Trí",
+                "Đèn chùm pha lê, đèn bàn, gương trang trí và đồ decor nghệ thuật",
+                "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80", 7);
+        ensureCategory("noi-that-ngoai-troi", "Nội Thất Ngoài Trời",
+                "Bàn ghế sân vườn gỗ Teak, xích đu và nội thất ban công chịu thời tiết",
+                "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80", 8);
+        ensureCategory("phong-ngu-tre-em", "Phòng Ngủ Trẻ Em",
+                "Giường tầng, cũi em bé, bàn học nâng hạ chiều cao an toàn cho trẻ nhỏ",
+                "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80", 9);
+        ensureCategory("tu-bep-thiet-bi-bep", "Tủ Bếp & Thiết Bị Bếp",
+                "Tủ bếp chống ẩm Picomat, bếp từ Bosch và máy hút mùi kính nghiêng",
+                "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=800&q=80", 10);
+
+        if (productRepository.count() >= 72) {
+            return;
+        }
+
+        ClassPathResource datasetResource = new ClassPathResource("seed/products_dataset_72.json");
+        if (!datasetResource.exists()) {
+            return;
+        }
+
+        try (InputStream is = datasetResource.getInputStream()) {
+            List<Map<String, Object>> items = objectMapper.readValue(is, new TypeReference<>() {});
+            int inserted = 0;
+            for (Map<String, Object> item : items) {
+                String slug = asString(item.get("slug"));
+                if (slug == null || slug.isBlank() || productRepository.existsBySlug(slug)) {
+                    continue;
+                }
+                String catSlug = asString(item.get("category_slug"));
+                Category cat = categoryRepository.findBySlug(catSlug)
+                        .orElseGet(() -> categoryRepository.findAll().stream().findFirst().orElse(null));
+                if (cat == null) continue;
+
+                Product p = Product.builder()
+                        .category(cat)
+                        .name(asString(item.get("name")))
+                        .slug(slug)
+                        .description(asString(item.get("description")))
+                        .price(asBigDecimal(item.get("price"), BigDecimal.ZERO))
+                        .discountPrice(asBigDecimal(item.get("discount_price"), null))
+                        .stockQuantity(asInt(item.get("stock_quantity"), 10))
+                        .material(asString(item.get("material")))
+                        .dimensions(asString(item.get("dimensions")))
+                        .color(asString(item.get("color")))
+                        .weight(asDouble(item.get("weight")))
+                        .thumbnail(asString(item.get("thumbnail")))
+                        .images(asString(item.get("images")))
+                        .isFeatured(Boolean.TRUE.equals(item.get("is_featured")))
+                        .isActive(true)
+                        .widthCm(asDouble(item.get("width_cm")))
+                        .depthCm(asDouble(item.get("depth_cm")))
+                        .heightCm(asDouble(item.get("height_cm")))
+                        .model3dUrl(asString(item.get("model_3d_url")))
+                        .roomPlacementRole(parsePlacementRole(asString(item.get("room_placement_role"))))
+                        .build();
+                productRepository.save(p);
+                inserted++;
+            }
+            if (inserted > 0) {
+                log.info("Auto-seeded {} missing products from products_dataset_72.json.", inserted);
+            }
+        } catch (Exception e) {
+            log.warn("Could not auto-seed products_dataset_72.json: {}", e.getMessage());
+        }
+    }
+
+    private void seedExtended72SqlIfNeeded() {
+        try {
+            if (productRepository.count() >= 72 && productVariantRepository.count() > 0) {
+                return;
+            }
+            ClassPathResource sqlResource = new ClassPathResource("seed/seed_products_72.sql");
+            if (!sqlResource.exists()) {
+                return;
+            }
+            ResourceDatabasePopulator populator = new ResourceDatabasePopulator(false, true, "UTF-8", sqlResource);
+            populator.execute(dataSource);
+            log.info("Executed seed_products_72.sql successfully (products={}, variants={}).",
+                    productRepository.count(), productVariantRepository.count());
+        } catch (Exception e) {
+            log.warn("Could not execute seed_products_72.sql automatically: {}", e.getMessage());
+        }
+    }
+
+    private void ensureCategory(String slug, String name, String description, String imageUrl, int order) {
+        if (categoryRepository.existsBySlug(slug)) return;
+        categoryRepository.save(Category.builder()
+                .name(name)
+                .slug(slug)
+                .description(description)
+                .imageUrl(imageUrl)
+                .displayOrder(order)
+                .build());
+    }
+
+    private String asString(Object val) {
+        return val != null ? String.valueOf(val) : null;
+    }
+
+    private BigDecimal asBigDecimal(Object val, BigDecimal fallback) {
+        if (val == null) return fallback;
+        try {
+            return new BigDecimal(String.valueOf(val));
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private Integer asInt(Object val, int fallback) {
+        if (val instanceof Number n) return n.intValue();
+        try {
+            return val != null ? Integer.parseInt(String.valueOf(val)) : fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private Double asDouble(Object val) {
+        if (val instanceof Number n) return n.doubleValue();
+        try {
+            return val != null ? Double.parseDouble(String.valueOf(val)) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private RoomPlacementRole parsePlacementRole(String role) {
+        if (role == null || role.isBlank()) return null;
+        try {
+            return RoomPlacementRole.valueOf(role.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private void seedVouchers() {
         if (voucherRepository.count() > 0) return;
 
@@ -399,6 +555,9 @@ public class DataSeeder implements CommandLineRunner {
     private void backfillProduct3DDimensions() {
         List<Product> products = productRepository.findAll();
         for (Product p : products) {
+            if (p.getModel3dUrl() != null && !p.getModel3dUrl().isBlank() && p.getWidthCm() != null) {
+                continue;
+            }
             String slug = p.getSlug() != null ? p.getSlug() : "";
             boolean updated = false;
 

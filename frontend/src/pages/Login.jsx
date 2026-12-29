@@ -4,6 +4,7 @@ import { Armchair, Mail, Lock, ArrowRight, Shield, User, X, KeyRound } from 'luc
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 import useToast from '../context/ToastContext';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const Login = () => {
   const { toast, confirm: confirmDialog } = useToast();
@@ -163,6 +164,8 @@ const Login = () => {
             {loading ? 'Đang xác thực...' : 'Đăng Nhập'} <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <GoogleAuthButton mode="login" />
 
         {/* Quick Demo Credentials */}
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-2">

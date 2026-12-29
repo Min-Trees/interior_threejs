@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Armchair, Mail, Lock, User, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -133,6 +134,8 @@ const Register = () => {
             {loading ? 'Đang khởi tạo tài khoản...' : 'Hoàn Tất Đăng Ký'} <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <GoogleAuthButton mode="register" />
 
         <div className="text-center text-xs text-stone-500">
           Đã có tài khoản?{' '}

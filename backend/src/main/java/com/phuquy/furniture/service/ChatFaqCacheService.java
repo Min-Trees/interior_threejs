@@ -17,8 +17,8 @@ public class ChatFaqCacheService {
         // Khởi tạo các câu hỏi thường gặp đã được thẩm định
         faqCache.put("chính sách bảo hành",
                 "🛡️ **Chính Sách Bảo Hành Chính Hãng Phú Quý:**\n" +
-                "- Bảo hành **5 năm** cho toàn bộ khung xương gỗ sồi/gỗ óc chó và đệm mút cao cấp.\n" +
-                "- Bảo hành **2 năm** cho bề mặt da bò Ý cao cấp, phụ kiện bản lề, ray trượt thông minh.\n" +
+                "- Bảo hành **3 năm** cho toàn bộ khung xương gỗ sồi/gỗ óc chó, bề mặt da bò Ý và đệm mút cao cấp.\n" +
+                "- Bảo hành **3 năm** cho phụ kiện bản lề, ray trượt thông minh và hệ thống nâng hạ điện tử.\n" +
                 "- **Bảo trì trọn đời:** Định kỳ kiểm tra, dưỡng da và đánh bóng gỗ miễn phí mỗi 6 tháng tại nhà!");
 
         faqCache.put("bảo hành bao lâu", faqCache.get("chính sách bảo hành"));

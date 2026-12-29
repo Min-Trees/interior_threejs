@@ -34,32 +34,32 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [token]);
 
+  const applyAuth = (authData) => {
+    const { token: jwtToken, refreshToken, user: userData } = authData;
+    setToken(jwtToken);
+    setUser(userData);
+    localStorage.setItem('phuquy_token', jwtToken);
+    if (refreshToken) localStorage.setItem('phuquy_refresh_token', refreshToken);
+    localStorage.setItem('phuquy_user', JSON.stringify(userData));
+    return userData;
+  };
+
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
-    if (res.success && res.data) {
-      const { token: jwtToken, refreshToken, user: userData } = res.data;
-      setToken(jwtToken);
-      setUser(userData);
-      localStorage.setItem('phuquy_token', jwtToken);
-      if (refreshToken) localStorage.setItem('phuquy_refresh_token', refreshToken);
-      localStorage.setItem('phuquy_user', JSON.stringify(userData));
-      return userData;
-    }
+    if (res.success && res.data) return applyAuth(res.data);
     throw new Error(res.message || 'Đăng nhập thất bại');
   };
 
   const register = async (userData) => {
     const res = await api.post('/auth/register', userData);
-    if (res.success && res.data) {
-      const { token: jwtToken, refreshToken, user: newUser } = res.data;
-      setToken(jwtToken);
-      setUser(newUser);
-      localStorage.setItem('phuquy_token', jwtToken);
-      if (refreshToken) localStorage.setItem('phuquy_refresh_token', refreshToken);
-      localStorage.setItem('phuquy_user', JSON.stringify(newUser));
-      return newUser;
-    }
+    if (res.success && res.data) return applyAuth(res.data);
     throw new Error(res.message || 'Đăng ký thất bại');
+  };
+
+  const loginWithGoogle = async (credential) => {
+    const res = await api.post('/auth/google', { credential });
+    if (res.success && res.data) return applyAuth(res.data);
+    throw new Error(res.message || 'Đăng nhập bằng Google thất bại');
   };
 
   const logout = () => {
@@ -72,6 +72,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('phuquy_token');
     localStorage.removeItem('phuquy_refresh_token');
     localStorage.removeItem('phuquy_user');
+    localStorage.removeItem('phuquy_chat_session');
   };
 
   const updateProfile = async (profileData) => {
@@ -88,7 +89,7 @@ export const AuthProvider = ({ children }) => {
   const isAdmin = user && ['ROLE_ADMIN', 'ROLE_STAFF', 'ROLE_WAREHOUSE', 'ROLE_ACCOUNTANT'].includes(user.role);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, isAuthenticated, login, register, logout, updateProfile, isAdmin }}>
+    <AuthContext.Provider value={{ user, token, loading, isAuthenticated, login, register, loginWithGoogle, logout, updateProfile, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );
