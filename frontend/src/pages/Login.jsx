@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Armchair, Mail, Lock, ArrowRight, Shield, User, X, KeyRound } from 'lucide-react';
+import { Armchair, Mail, Lock, ArrowRight, X, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 import useToast from '../context/ToastContext';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const Login = () => {
-  const { toast, confirm: confirmDialog } = useToast();
+  const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -87,11 +87,6 @@ const Login = () => {
     }
   };
 
-  const handleQuickLogin = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-  };
-
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full bg-white rounded-3xl border border-stone-200 shadow-xl p-8 space-y-6">
@@ -166,29 +161,6 @@ const Login = () => {
         </form>
 
         <GoogleAuthButton mode="login" />
-
-        {/* Quick Demo Credentials */}
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
-            ⚡ Tài khoản Demo mẫu (Bấm để điền nhanh):
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin@phuquy.com', 'admin123')}
-              className="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-200/70 hover:bg-amber-300 text-amber-950 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <Shield className="w-3.5 h-3.5" /> Quản Trị Viên (Admin)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('khachhang@gmail.com', 'customer123')}
-              className="flex-1 py-1.5 px-2.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <User className="w-3.5 h-3.5" /> Khách Hàng Mẫu
-            </button>
-          </div>
-        </div>
 
         <div className="text-center text-xs text-stone-500">
           Chưa có tài khoản?{' '}
