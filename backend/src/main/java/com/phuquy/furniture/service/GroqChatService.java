@@ -50,6 +50,7 @@ public class GroqChatService {
     private final OrderRepository orderRepository;
     private final VoucherRepository voucherRepository;
     private final UserPreferenceService userPreferenceService;
+    private final org.springframework.transaction.PlatformTransactionManager transactionManager;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = createRestTemplate();
 
@@ -486,79 +487,116 @@ public class GroqChatService {
      */
     public SseEmitter streamMessage(ChatMessageRequest request, String userEmail) {
         SseEmitter emitter = new SseEmitter(120_000L);
-        ExecutorService executor = Executors.newSingleThreadExecutor();
+        String userQuery = request.getMessage() != null ? request.getMessage().trim() : "";
 
-        // 1. Session & save user message
-        ChatSession session = getOrCreateSession(request.getSessionId(), userEmail);
-        ChatMessage userMsg = ChatMessage.builder()
-                .session(session)
-                .sender(ChatMessage.MessageSender.USER)
-                .content(request.getMessage())
-                .build();
-        chatMessageRepository.save(userMsg);
+        ChatSession session = null;
+        List<Product> relevantProducts = Collections.emptyList();
+        List<ChatProductCardDTO> productCards = Collections.emptyList();
+        List<ChatMessage> recentHistory = Collections.emptyList();
+        String toolExecutionResults = "";
+        String baseRagContext = "";
+        String knowledgeContext = "";
+        String setupError = null;
 
-        // 2. RAG & Tools
-        List<Product> relevantProducts = ragService.retrieveRelevantProducts(request.getMessage(), 4);
-        String baseRagContext = ragService.buildRagContext(relevantProducts);
-        String knowledgeContext = ragService.buildKnowledgeContext(ragService.retrieveRelevantKnowledge(request.getMessage(), 2));
-        String toolExecutionResults = detectAndExecuteTools(request.getMessage(), userEmail);
+        try {
+            // 1. Session & save user message
+            session = getOrCreateSession(request.getSessionId(), userEmail);
+            chatMessageRepository.save(ChatMessage.builder()
+                    .session(session)
+                    .sender(ChatMessage.MessageSender.USER)
+                    .content(userQuery)
+                    .build());
+
+            // 2. RAG & Tools
+            String ragQuery = userQuery.isBlank() ? "sofa bàn ghế phòng khách hiện đại cao cấp" : userQuery;
+            relevantProducts = ragService.retrieveRelevantProducts(ragQuery, 4);
+            baseRagContext = ragService.buildRagContext(relevantProducts);
+            knowledgeContext = ragService.buildKnowledgeContext(ragService.retrieveRelevantKnowledge(ragQuery, 2));
+            toolExecutionResults = detectAndExecuteTools(userQuery, userEmail);
+
+            List<ChatMessage> history = chatMessageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
+            int historySize = history.size();
+            recentHistory = new ArrayList<>(history.subList(Math.max(0, historySize - 6), historySize));
+            productCards = relevantProducts.stream()
+                    .map(ChatProductCardDTO::fromEntity)
+                    .collect(Collectors.toList());
+        } catch (Exception ex) {
+            log.error("Chat SSE setup failed, using safe fallback: {}", ex.getMessage(), ex);
+            setupError = ex.getMessage();
+        }
+
+        final String finalSetupError = setupError;
+        final List<Product> finalProducts = relevantProducts;
+        final ChatSession finalSession = session;
+        final List<ChatProductCardDTO> finalProductCards = productCards;
+        final List<ChatMessage> finalRecentHistory = recentHistory;
+        final String finalToolResults = toolExecutionResults;
         final String finalRagContext = baseRagContext
                 + (!knowledgeContext.isBlank() ? "\n" + knowledgeContext : "")
                 + (!toolExecutionResults.isBlank() ? "\n" + toolExecutionResults : "");
+        final String finalQuery = userQuery;
 
-        List<ChatMessage> history = chatMessageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
-        int historySize = history.size();
-        List<ChatMessage> recentHistory = history.subList(Math.max(0, historySize - 6), historySize);
-
-        List<ChatProductCardDTO> productCards = relevantProducts.stream()
-                .map(ChatProductCardDTO::fromEntity)
-                .collect(Collectors.toList());
-
+        ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             StringBuilder fullReply = new StringBuilder();
             try {
-                // Gửi event meta chứa sessionId và danh sách sản phẩm trước
-                Map<String, Object> meta = new HashMap<>();
-                meta.put("sessionId", session.getId());
-                meta.put("products", productCards);
-                emitter.send(SseEmitter.event().name("meta").data(objectMapper.writeValueAsString(meta)));
+                if (finalSession != null) {
+                    Map<String, Object> meta = new HashMap<>();
+                    meta.put("sessionId", finalSession.getId());
+                    meta.put("products", finalProductCards);
+                    emitter.send(SseEmitter.event().name("meta").data(objectMapper.writeValueAsString(meta)));
+                }
 
-                if (groqApiKey != null && !groqApiKey.isBlank() && !groqApiKey.equalsIgnoreCase("your_groq_api_key_here")) {
+                if (finalSetupError == null && groqApiKey != null && !groqApiKey.isBlank()
+                        && !groqApiKey.equalsIgnoreCase("your_groq_api_key_here")) {
                     try {
-                        streamFromGroq(request.getMessage(), finalRagContext, recentHistory, emitter, fullReply);
+                        streamFromGroq(finalQuery, finalRagContext, finalRecentHistory, emitter, fullReply);
                     } catch (Exception groqEx) {
                         log.warn("Groq SSE failed ({}). Falling back to smart RAG reply.", groqEx.getMessage());
                         if (fullReply.length() == 0) {
-                            String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts, toolExecutionResults);
-                            streamFallbackText(fallbackText, emitter, fullReply);
+                            streamFallbackText(generateSmartFallbackReply(finalQuery, finalProducts, finalToolResults), emitter, fullReply);
                         }
                     }
                 } else {
-                    String fallbackText = generateSmartFallbackReply(request.getMessage(), relevantProducts, toolExecutionResults);
-                    streamFallbackText(fallbackText, emitter, fullReply);
+                    streamFallbackText(generateSmartFallbackReply(finalQuery, finalProducts, finalToolResults), emitter, fullReply);
                 }
 
-                // Lưu tin nhắn phản hồi vào DB
-                String productMetadataJson = objectMapper.writeValueAsString(productCards);
-                ChatMessage assistantMsg = ChatMessage.builder()
-                        .session(session)
-                        .sender(ChatMessage.MessageSender.ASSISTANT)
-                        .content(fullReply.toString())
-                        .productMetadata(productMetadataJson)
-                        .build();
-                chatMessageRepository.save(assistantMsg);
-
-                if (session.getTitle() == null || session.getTitle().startsWith("Cuộc trò chuyện")) {
-                    String msg = request.getMessage() != null ? request.getMessage().trim() : "Tư vấn qua ảnh";
-                    session.setTitle(msg.length() > 40 ? msg.substring(0, 40) + "..." : msg);
-                    chatSessionRepository.save(session);
+                // Lưu tin nhắn phản hồi vào DB trong transaction riêng (thread executor không có @Transactional)
+                if (finalSession != null) {
+                    try {
+                        String productMetadataJson = objectMapper.writeValueAsString(finalProductCards);
+                        final String replyText = fullReply.toString();
+                        final ChatSession sessionToSave = finalSession;
+                        final String queryForTitle = finalQuery;
+                        new org.springframework.transaction.support.TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                            ChatMessage assistantMsg = ChatMessage.builder()
+                                    .session(sessionToSave)
+                                    .sender(ChatMessage.MessageSender.ASSISTANT)
+                                    .content(replyText)
+                                    .productMetadata(productMetadataJson)
+                                    .build();
+                            chatMessageRepository.save(assistantMsg);
+                            if (sessionToSave.getTitle() == null || sessionToSave.getTitle().startsWith("Cuộc trò chuyện")) {
+                                String snippet = queryForTitle.length() > 40 ? queryForTitle.substring(0, 40) + "..." : queryForTitle;
+                                sessionToSave.setTitle(snippet.isBlank() ? "Tư vấn qua ảnh" : snippet);
+                                chatSessionRepository.save(sessionToSave);
+                            }
+                        });
+                    } catch (Exception dbEx) {
+                        log.warn("Không lưu được lịch sử chat SSE: {}", dbEx.getMessage());
+                    }
                 }
 
                 emitter.send(SseEmitter.event().name("done").data("[DONE]"));
                 emitter.complete();
             } catch (Exception e) {
-                log.error("SSE Streaming error: {}", e.getMessage());
-                emitter.completeWithError(e);
+                log.error("SSE Streaming error: {}", e.getMessage(), e);
+                try {
+                    emitter.send(SseEmitter.event().name("done").data("[DONE]"));
+                    emitter.complete();
+                } catch (Exception ignored) {
+                    emitter.completeWithError(e);
+                }
             } finally {
                 executor.shutdown();
             }

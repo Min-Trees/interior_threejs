@@ -67,13 +67,31 @@ public class ChatController {
         String userEmail = userDetails != null ? userDetails.getUsername() : null;
         String clientId = userEmail != null ? userEmail : clientIp;
 
+        // Với endpoint SSE, luôn trả về luồng event thay vì ném exception
+        // (tránh lỗi chuyển đổi ApiResponse sang text/event-stream trên một số môi trường).
         if (!rateLimiterService.tryAcquire(clientId)) {
-            throw new com.phuquy.furniture.exception.BadRequestException("Bạn đang gửi tin nhắn quá nhanh. Vui lòng đợi 30 giây để tiếp tục nhé!");
+            return plainSseReply("Bạn đang gửi tin nhắn quá nhanh. Vui lòng đợi 30 giây để tiếp tục nhé!");
         }
         if (request.getMessage() != null && groqChatService.isOutOfDomain(request.getMessage())) {
-            throw new com.phuquy.furniture.exception.BadRequestException("Trợ lý AI chỉ hỗ trợ tư vấn nội thất, không gian sống và chính sách của Phú Quý.");
+            return plainSseReply("Dạ, chuyên gia AI Phú Quý chỉ phụ trách tư vấn nội thất, thiết kế không gian sống và chính sách của showroom Phú Quý ạ. Anh/Chị có đang cần tìm món đồ nào cho tổ ấm không?");
         }
         return groqChatService.streamMessage(request, userEmail);
+    }
+
+    private org.springframework.web.servlet.mvc.method.annotation.SseEmitter plainSseReply(String text) {
+        org.springframework.web.servlet.mvc.method.annotation.SseEmitter emitter =
+                new org.springframework.web.servlet.mvc.method.annotation.SseEmitter(10_000L);
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        try {
+            emitter.send(org.springframework.web.servlet.mvc.method.annotation.SseEmitter.event()
+                    .name("token").data(mapper.writeValueAsString(text)));
+            emitter.send(org.springframework.web.servlet.mvc.method.annotation.SseEmitter.event()
+                    .name("done").data("[DONE]"));
+            emitter.complete();
+        } catch (Exception e) {
+            emitter.completeWithError(e);
+        }
+        return emitter;
     }
 
     @GetMapping("/sessions")
